@@ -26,6 +26,8 @@
 <!-- syllabus:start -->
 <h2 id="syllabus">Syllabus and slides</h2>
 <p>The course week by week. Open a week to read its slides in the browser. Slides that have an interactive explainer link straight to it, and you can present them full screen or download the PDF.</p>
+<details class="sylbox" id="sylbox">
+<summary><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M10 8.5l4 1.5-4 1.5z"/></svg></span><span class="sx-t"><b>Lecture slides, week by week</b><small>14 lectures · they open in the browser</small></span><span class="sx-go"><span class="sx-c">Show the slides</span><span class="sx-o">Hide the slides</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
 <ol class="syl">
   <li><span class="wk">1</span><div class="bd"><a class="tp" href="slides/#01">Basic concepts of cryptography. Classical ciphers</a><div class="mt">Lecture 01 · 50 slides · Textbook pp. 62–66, 83–106</div><div class="dm"><span>Interactive:</span><a href="demos/classic.html#caesar">Classical ciphers</a></div></div><a class="op" href="slides/#01" aria-label="Slides for week 1">Slides →</a></li>
   <li><span class="wk">2</span><div class="bd"><a class="tp" href="slides/#02">Introduction to cryptanalysis. Cryptanalysis of substitution ciphers</a><div class="mt">Lecture 02 · 76 slides · Kasiski examples · 28 slides</div><div class="dm"><span>Interactive:</span><a href="demos/classic.html#kasiski">Kasiski: breaking Vigenère</a></div></div><a class="op" href="slides/#02" aria-label="Slides for week 2">Slides →</a></li>
@@ -43,6 +45,30 @@
   <li><span class="wk">14</span><div class="bd"><a class="tp" href="slides/#14">Post-quantum cryptography</a><div class="mt">Lecture 14 · 28 slides</div><div class="dm"><span>Interactive:</span><a href="demos/lattice.html#lat">Lattices</a></div></div><a class="op" href="slides/#14" aria-label="Slides for week 14">Slides →</a></li>
   <li class="nos"><span class="wk">15</span><div class="bd"><span class="tp">Final projects and presentations</span><div class="mt">No slides: project presentations</div></div></li>
 </ol>
+</details>
+<script>
+(()=>{const d=document.getElementById('sylbox'),sum=d.querySelector('summary'),list=d.querySelector('ol.syl'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+  let anim=null,gen=0;
+  const save=()=>{try{sessionStorage.setItem('syl-open',d.open?'1':'0')}catch(e){}};
+  const isOpen=()=>d.open&&!d.classList.contains('closing');
+  // only the part of the list that fits on the screen is animated; the rest, below the fold, appears or goes at once
+  function set(open){
+    const from=d.open?list.getBoundingClientRect().height:0,room=Math.max(160,innerHeight-sum.getBoundingClientRect().bottom);
+    const g=++gen;if(anim){anim.cancel();anim=null}
+    // the end of a run; the timer finishes it too if the browser delays the finish event
+    const end=()=>{if(g!==gen)return;gen++;if(anim){anim.cancel();anim=null}if(!open){d.open=false;d.classList.remove('closing')}save()};
+    if(RM.matches||!list.animate){d.classList.remove('closing');d.open=open;save();return}
+    if(open){d.classList.remove('closing');d.open=true;const to=Math.min(list.scrollHeight,room);
+      anim=list.animate([{height:Math.min(from,to)+'px',opacity:from?1:0},{height:to+'px',opacity:1}],{duration:300,easing:'cubic-bezier(.33,1,.68,1)'});
+      anim.onfinish=end;setTimeout(end,400);save()}
+    else{d.classList.add('closing');
+      anim=list.animate([{height:Math.min(from,room)+'px',opacity:1},{height:'0px',opacity:0}],{duration:200,easing:'cubic-bezier(.32,0,.67,0)'});
+      anim.onfinish=end;setTimeout(end,300)}}
+  try{if(sessionStorage.getItem('syl-open')==='1')d.open=true}catch(e){}
+  sum.addEventListener('click',e=>{e.preventDefault();set(!isOpen())});
+  const fromHash=()=>{if(location.hash==='#syllabus'&&!isOpen())set(true)};fromHash();addEventListener('hashchange',fromHash);
+  document.addEventListener('click',e=>{if(e.target.closest('a[href="#syllabus"]')&&!isOpen())set(true)})})();
+</script>
 
 <h3 id="reading">Reading</h3>
 <ul class="refs">
