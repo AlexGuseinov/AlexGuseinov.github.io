@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primality tests: Fermat and Miller–Rabin</title>
+<style>
+:root{
+  --bg:#f6f5f1;--panel:#ffffff;--ink:#1c1b19;--muted:#5f5e58;--faint:#9a988f;--line:#e3e1d9;--line2:#c4c1b6;
+  --accent:#1d5fa6;--accentBg:#e8f0fa;--onAccent:#ffffff;--okBg:#e3f2e8;--ok:#1f7a45;
+  --xor:#c8372d;--xorBg:#fbe9e7;--key:#7d55c7;--keyBg:#f0eafb;--amb:#b8690f;--ambBg:#fbefdc;
+  --n0:#2f6fd0;--n1:#2f9e6a;--n2:#b8690f;--n3:#7d55c7;--n4:#c8372d;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --math:"STIX Two Text",Cambria,Georgia,"Times New Roman",serif;
+  --cs:32px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141416;--panel:#1d1d20;--ink:#ecebe6;--muted:#a9a8a1;--faint:#6d6c67;--line:#2c2c31;--line2:#4d4d55;
+  --accent:#8ab8ee;--accentBg:#1c2a3b;--onAccent:#0d1722;--okBg:#173323;--ok:#5fd08f;
+  --xor:#f07a70;--xorBg:#3a1f1d;--key:#b49aec;--keyBg:#272036;--amb:#f0a35e;--ambBg:#3a2716;
+  --n0:#5a8fe8;--n1:#45b882;--n2:#f0a35e;--n3:#b49aec;--n4:#f07a70;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 16px}
+header.wrap{padding-top:18px;padding-bottom:4px}
+h1{font-size:25px;line-height:1.2;margin:0 0 4px}
+.sub{margin:0;color:var(--muted);font-size:14px}
+.by{margin:4px 0 0;color:var(--muted);font-size:14px}
+.by b{color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 12px}
+.tabs button{font-size:15px;padding:8px 14px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;align-items:start}
+.panel{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+.stage{padding:16px;min-width:0}
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{display:contents}.c-ctrl{order:1}#explain{order:2}.stage{order:3}#extra{order:4}}
+@media (max-width:560px){:root{--cs:25px}.stage{padding:12px 10px}}
+
+button{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:7px 14px}
+.seg button.on{background:var(--accent);color:var(--onAccent)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.row+.row{margin-top:10px}
+[hidden]{display:none!important}
+select,input[type=text],input[type=number]{font:14px var(--mono);padding:6px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink)}
+input[type=text]{width:70px;text-transform:uppercase}input[type=number]{width:74px}
+label.inl{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+input[type=range]{width:110px;accent-color:var(--accent)}
+.prog{font-size:13px;color:var(--muted)}
+.pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+#explain{font-size:16px}
+#explain p{margin:0 0 8px}
+#explain p:last-child{margin-bottom:0}
+#explain .step{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+#extra{font-size:14px}
+#extra h3,.h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+#extra p{margin:0 0 8px}
+.fm{display:block;font:12.5px/1.6 var(--mono);padding:7px 10px;margin:6px 0;border-radius:7px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow-wrap:anywhere}
+.note{display:block;padding:8px 10px;border-radius:7px;background:var(--okBg);font-size:14px;border-left:3px solid var(--ok)}
+.warn{display:block;padding:8px 10px;border-radius:7px;background:var(--xorBg);font-size:14px;border-left:3px solid var(--xor)}
+.cy{color:var(--ok);font-weight:700}.cn{color:var(--xor);font-weight:700}
+.inbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.flh{font-size:13px;color:var(--muted)}
+.flh b{color:var(--ink)}
+.err{color:var(--xor);font-size:13px;flex-basis:100%}
+.err:empty{display:none}
+.sec{margin-top:22px}
+.pics-s{font-size:13px;color:var(--muted);max-width:68ch;margin:0 0 10px}
+.scroll{overflow-x:auto;max-width:100%}
+footer.wrap{color:var(--faint);font-size:12px;padding-top:16px;padding-bottom:24px}
+.qz{margin-top:12px;padding:10px 12px;border-radius:9px;border-left:3px solid var(--accent);background:var(--accentBg)}
+.qzt{font:700 12.5px var(--sans);color:var(--accent);margin-bottom:3px}
+.qz p{margin:0 0 7px;font-size:14px}
+.qzo{display:flex;flex-direction:column;gap:5px}
+.qzo button{text-align:left;font-size:13.5px;padding:5px 10px;background:var(--panel)}
+.qzo button:disabled{opacity:1}
+.qzo button.ok{background:var(--okBg);border-color:var(--ok);font-weight:600}
+.qzo button.no{background:var(--xorBg);border-color:var(--xor)}
+.qzo button.dim{opacity:.5}
+.qz .qzw{margin:8px 0 0}
+@keyframes come{from{opacity:0;transform:translateY(4px)}}
+.nw{animation:come .35s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.chk{list-style:none;margin:14px auto 0;padding:0;max-width:440px;font-size:14.5px}
+.chk li{display:flex;gap:10px;align-items:baseline;padding:5px 2px;border-bottom:1px solid var(--line)}
+.chk li.todo{color:var(--faint)}
+.chk li b{flex:none;width:18px;text-align:center}
+.chk li.now{background:var(--ambBg)}
+.verdict{margin:14px auto 0;max-width:560px;text-align:center}
+.verdict span{display:inline-block;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14.5px}
+.verdict .y{background:var(--okBg);color:var(--ok)}.verdict .n{background:var(--xorBg);color:var(--xor)}
+.calc{margin:14px auto 0;max-width:560px;display:grid;gap:6px}
+.calc div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent);font:13.5px var(--mono)}
+.calc div b{font:600 13px var(--sans);color:var(--muted)}
+.calc div.now{background:var(--ambBg)}
+table.map{border-collapse:collapse;width:100%;font-size:14.5px}
+table.map th,table.map td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.map th{font-size:13px;color:var(--muted);font-weight:600}
+table.map td:first-child{white-space:nowrap;font-weight:600}
+table.map .ex{font:14px var(--mono)}
+.tag{display:inline-block;font:600 11.5px var(--sans);padding:2px 8px;border-radius:10px;margin-right:6px}
+.tag.g{background:var(--accentBg);color:var(--accent)}.tag.r{background:var(--ambBg);color:var(--amb)}.tag.f{background:var(--okBg);color:var(--ok)}
+dl.words{margin:0}
+dl.words dt{font-weight:700;margin-top:8px}
+dl.words dt:first-child{margin-top:0}
+dl.words dd{margin:0;color:var(--muted)}
+.chk li[data-step]{cursor:pointer}
+.chk li[data-step]:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pickline{margin:10px auto 0;max-width:600px;text-align:center;font:13.5px var(--mono);color:var(--muted);min-height:22px}
+.pickline b{color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
+/* the longer read under the picture */
+.doc{padding:22px 26px 26px}
+.doc h2{font:700 24px/1.25 var(--math);margin:0 0 8px}
+.doc h3{font-size:16px;font-weight:700;margin:22px 0 6px}
+.doc p,.doc .pts{max-width:72ch;font-size:15.5px;margin:0 0 10px}
+.doc .lead{font-size:17px}
+.doc .pts{padding-left:22px}.doc .pts li{margin:0 0 6px}
+.doc .fine{font-size:13.5px;color:var(--muted)}
+.exb{margin:8px 0 12px;padding:9px 12px;border-radius:8px;border-left:3px solid var(--accent);background:var(--accentBg);font-size:15px;max-width:72ch;overflow-wrap:anywhere}
+.exb>b{display:block;font-size:12.5px;color:var(--accent);margin-bottom:2px}
+.exb.no{border-color:var(--xor);background:var(--xorBg)}.exb.no>b{color:var(--xor)}
+.exb.use{border-color:var(--ok);background:var(--okBg)}.exb.use>b{color:var(--ok)}
+.m{font:13.5px/1.7 var(--mono)}
+.pl{font:italic 16px var(--math)}.pl sup{font-style:normal;font-size:.68em}
+table.cmp3{border-collapse:collapse;font-size:14.5px;margin:6px 0 4px}
+table.cmp3 th,table.cmp3 td{padding:7px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp3 th{font-size:13px;color:var(--muted);font-weight:600}
+table.cmp3 td:first-child{color:var(--muted);white-space:nowrap}
+/* wide screens: the documentation follows the picture directly, and the side panel runs along both */
+@media (min-width:1001px){.layout{grid-template-rows:auto 1fr}.stage{grid-column:1;grid-row:1}.doc{grid-column:1;grid-row:2}.panel{grid-column:2;grid-row:1/span 2}}
+@media (max-width:1000px){.doc{order:4}#extra{order:5}}
+@media (max-width:560px){.doc{padding:16px 16px 18px}}
+/* one colour per job a number has in a division */
+.ra{color:var(--n0)}.rb{color:var(--n3)}.rq{color:var(--n2)}.rr{color:var(--n1)}.rz{color:var(--faint)}.rx{color:var(--n4)}
+input[type=text].num{width:180px;text-transform:none;font:500 17px/1.3 var(--mono);padding:8px 11px;border-radius:9px;transition:border-color .15s,box-shadow .15s}
+input[type=text].num:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line2))}
+input[type=text].num:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+input[type=text].num::placeholder{font:400 14px var(--sans);color:var(--faint)}
+.inbar .flh{font-size:14px;min-height:22px}
+.eqv{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 13px/20px var(--mono);white-space:nowrap;vertical-align:middle}
+.eqv:empty{display:none}
+.inbar .hint2{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+@media (max-width:560px){input[type=text].num{width:150px}}
+.inbar .row button{font-size:13px;padding:6px 10px}
+.doc a,#explain a,#extra a{color:var(--accent)}
+.doc ul,.doc ol{max-width:72ch;font-size:15.5px;margin:0 0 10px;padding-left:22px}
+.doc li{margin:0 0 5px}
+.exb.bk{border-color:var(--key);background:var(--keyBg)}.exb.bk>b{color:var(--key)}
+.exb ul{margin:0;padding-left:18px;font-size:14.5px}
+/* a step's computation: the words on top, the numbers under them */
+.bench{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end;justify-content:center;margin:16px auto 0;padding:10px 16px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);max-width:660px}
+.bench .bt{display:flex;flex-direction:column;align-items:center;gap:1px}
+.bench .bt i{font:12px var(--sans);font-style:normal;color:var(--muted)}
+.bench .bt b{font:700 23px var(--mono)}
+.bench .op{font:22px var(--mono);color:var(--muted);padding-bottom:1px}
+.bench.sm .bt b,.bench.sm .op{font-size:18px}
+.bnote{font-size:14px;color:var(--muted);text-align:center;margin:8px auto 0;max-width:660px}
+.bnote b{color:var(--ink);font-family:var(--mono);font-weight:600}
+@media (max-width:560px){.bench .bt b,.bench .op{font-size:19px}.bench.sm .bt b,.bench.sm .op{font-size:16px}.bench{gap:6px 8px;padding:9px 10px 10px}}
+/* a number as rows of dots */
+svg.dots{display:block;width:100%;height:auto;margin:0 auto}
+.dots .d{fill:var(--n0)}
+.dots .d.r{fill:var(--n1)}
+.dots .grp{fill:color-mix(in srgb,var(--n3) 9%,var(--panel));stroke:var(--n3);stroke-width:1.4}
+.dots .rem{fill:color-mix(in srgb,var(--n1) 12%,var(--panel));stroke:var(--n1);stroke-width:1.6}
+.dots .gl{font:13px var(--mono);fill:var(--n3)}
+.dots .rl{font:700 13px var(--mono);fill:var(--n1)}
+.dots .al{font:700 13px var(--mono);fill:var(--n0)}
+.dots g[data-step]{cursor:pointer}
+.dots g[data-step]:hover .grp,.dots g[data-step]:hover .rem{stroke-width:2.6}
+/* a number as a length */
+svg.nl{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
+.nl .whole{fill:color-mix(in srgb,var(--n0) 14%,var(--panel));stroke:var(--n0);stroke-width:1.4}
+.nl .seg{fill:color-mix(in srgb,var(--n3) 12%,var(--panel));stroke:var(--n3);stroke-width:1.4}
+.nl .rem{fill:color-mix(in srgb,var(--n1) 24%,var(--panel));stroke:var(--n1);stroke-width:1.6}
+.nl [data-step]{cursor:pointer}
+.nl .ax{stroke:var(--line2);stroke-width:1.4}
+.nl .tk{font:11.5px var(--mono);fill:var(--muted);text-anchor:middle}
+.nl .lb{font:700 13px var(--mono);text-anchor:middle}
+.nl .lb.b{fill:var(--n3)}.nl .lb.r{fill:var(--n1)}.nl .lb.a{fill:var(--n0)}.nl .lb.x{fill:var(--n4)}
+.nl .arc{fill:none;stroke-width:2}
+.nl .arc.r{stroke:var(--n1)}.nl .arc.x{stroke:var(--n4);stroke-dasharray:4 4}
+.nl .pt{fill:var(--n0);stroke:var(--panel);stroke-width:2}
+/* divisors */
+.strip{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:0 auto;max-width:700px}
+.strip i{font-style:normal;min-width:36px;text-align:center;border-radius:6px;background:color-mix(in srgb,var(--ink) 5%,transparent);padding:3px 4px 4px;font:700 14px/1.25 var(--mono)}
+.strip i small{display:block;font:11px var(--mono);color:var(--muted);font-weight:400}
+.strip i.z{background:var(--okBg);color:var(--ok)}
+.strip i.one{background:var(--okBg);color:var(--ok);outline:2px solid var(--ok);outline-offset:-2px}
+.strip i.mg{background:var(--xorBg);color:var(--xor)}
+.cap2{font-size:13.5px;color:var(--muted);text-align:center;margin:0 0 8px}
+.cap2 b{color:var(--ink)}
+.dvr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:start;margin:0 0 12px}
+.dvr .dl{font-size:13.5px;color:var(--muted);padding-top:5px}
+.dvr .dl b{color:var(--ink);font-family:var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chips button,.chips i{font:600 13.5px var(--mono);font-style:normal;padding:4px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
+.chips i.more{border-style:dashed;color:var(--muted);font-weight:400}
+.chips .c{background:var(--ambBg);border-color:var(--amb);color:var(--amb)}
+.chips .g{background:var(--okBg);border-color:var(--ok);color:var(--ok);font-size:16px;padding:4px 12px}
+.chips .pk{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:700px){.dvr{grid-template-columns:minmax(0,1fr);gap:4px}.dvr .dl{padding:0}}
+/* Euclid: the lines of divisions, and the rectangle cut into squares */
+.duo2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.duo2.one{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1180px){.duo2{grid-template-columns:minmax(0,1fr)}}
+.lad{display:grid;grid-template-columns:repeat(7,auto);justify-content:center;gap:2px 8px;font:700 20px var(--mono);align-items:center}
+.lad .row{display:contents;cursor:pointer}
+.lad .n{text-align:right;padding:3px 7px;border-radius:7px}
+.lad .o{color:var(--muted);font-weight:400}
+.lad .arw{color:var(--faint);font:400 17px var(--sans);text-align:center;line-height:1.05}
+.lad .row.cur .n{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.lad .row:hover .n{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.lad .row.fut>*,.lad .arw.fut{visibility:hidden}
+.lad .n.g{outline:2.5px solid var(--n1);outline-offset:1px;background:var(--okBg);color:var(--n1)}
+.lad.sm{font-size:16px}
+@media (max-width:560px){.lad{font-size:16px;gap:2px 4px}.lad .n{padding:3px 4px}.lad.sm{font-size:13.5px}}
+svg.til{display:block;width:100%;max-width:580px;height:auto;margin:0 auto}
+.til rect.sq{stroke-width:1.5;cursor:pointer}
+.til rect.sq:hover{stroke-width:3}
+.til .c0{fill:color-mix(in srgb,var(--n0) 16%,var(--panel));stroke:var(--n0)}
+.til .c1{fill:color-mix(in srgb,var(--n3) 16%,var(--panel));stroke:var(--n3)}
+.til .c2{fill:color-mix(in srgb,var(--n2) 18%,var(--panel));stroke:var(--n2)}
+.til .c3{fill:color-mix(in srgb,var(--n4) 14%,var(--panel));stroke:var(--n4)}
+.til rect.gq{fill:color-mix(in srgb,var(--n1) 32%,var(--panel));stroke:var(--n1)}
+.til .rest{fill:none;stroke:var(--muted);stroke-dasharray:6 5;stroke-width:1.5}
+.til .frame{fill:none;stroke:var(--line2);stroke-width:1.2}
+.til text{font:600 13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.til text.dm{font:12.5px var(--mono);fill:var(--muted)}
+.til text.rs{font:12.5px var(--mono);fill:var(--muted);font-weight:400}
+table.pairs{border-collapse:collapse;margin:14px auto 0;font:14px var(--mono)}
+table.pairs th,table.pairs td{padding:5px 14px;border-bottom:1px solid var(--line);text-align:left}
+table.pairs th{font:600 12.5px var(--sans);color:var(--muted)}
+/* extended Euclid: the table, and the lines of the backward way */
+table.xt{border-collapse:collapse;margin:0 auto;font:15.5px var(--mono)}
+table.xt th,table.xt td{padding:7px 16px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.xt th{font:600 12.5px var(--sans);color:var(--muted);vertical-align:bottom}
+table.xt th small{display:block;font-weight:400}
+table.xt tr[data-step]{cursor:pointer}
+table.xt tr[data-step]:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+table.xt tr.cur td{background:var(--ambBg)}
+table.xt tr.ans td{background:var(--okBg);font-weight:700}
+table.xt tr.zero td{color:var(--faint)}
+table.xt tr.fut td{visibility:hidden}
+table.xt td.ck{color:var(--muted);font-size:13px;text-align:left}
+table.xt .hid{visibility:hidden}
+table.xt td.pick{outline:2.5px solid var(--n1);outline-offset:-3px}
+/* tab 8: the calculator */
+.cxw .blk{padding:4px 0 18px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.cxw .blk:last-child{border-bottom:0;margin-bottom:0;padding-bottom:4px}
+.cxw h3{font:600 14px var(--sans);color:var(--muted);text-align:center;margin:0}
+.cxw .bench{margin-top:10px}
+.elines{font:15px/1.75 var(--mono);text-align:center;margin:10px auto 0;max-height:250px;overflow:auto;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:660px;margin:12px auto 0}
+.two>div{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-width:0}
+.two>div.main{border-color:var(--n1);box-shadow:inset 0 0 0 1px var(--n1)}
+.two small{display:block;font:600 12.5px var(--sans);color:var(--muted)}
+.two .big{display:block;font:700 26px var(--mono);color:var(--n1);margin:2px 0}
+.two .ck{font:13.5px/1.5 var(--mono);overflow-wrap:anywhere}
+.two .from{display:inline-block;font:600 11.5px var(--sans);padding:1px 8px;border-radius:10px;background:var(--ambBg);color:var(--amb);margin-top:6px}
+details.how{max-width:660px;margin:14px auto 0}
+details.how summary{cursor:pointer;color:var(--accent);font-size:14px;text-align:center;margin-bottom:10px}
+@media (max-width:560px){.two{grid-template-columns:minmax(0,1fr)}.elines{font-size:13.5px}}
+@media (max-width:640px){table.xt{font-size:13.5px}table.xt th,table.xt td{padding:6px 8px}table.xt .ck{display:none}}
+.calc div{grid-template-columns:118px minmax(0,1fr)}
+.bw{max-width:620px;margin:0 auto;display:grid;gap:6px}
+.bw .h3{margin:10px 0 0}
+.bw .h3:first-child{margin-top:0}
+.bw div.ln{font:15.5px var(--mono);padding:7px 12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent);overflow-wrap:anywhere}
+.bw div.ln.cur{background:var(--ambBg)}
+.bw div.ln.ans{background:var(--okBg);font-weight:700}
+.bw div.ln.fut{visibility:hidden}
+.bw div.ln small{display:block;font:12px var(--sans);color:var(--muted);font-weight:400}
+.bw mark{background:none;color:var(--n4);font-weight:700}
+@media (max-width:560px){.bw div.ln{font-size:13.5px;padding:6px 9px}}
+/* your turn */
+.ex{max-width:640px;margin:0 auto}
+.ex h3{font-size:18px;margin:0 0 4px}
+.ex .task{font-size:15px;color:var(--muted);margin:0 0 14px}
+.exl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:700 20px var(--mono);margin:0 0 8px}
+.exl input[type=text]{width:78px;font:700 18px var(--mono);text-align:center;padding:5px 6px;text-transform:none}
+.exl input[type=text].w{width:120px}
+.exl .o{color:var(--muted);font-weight:400}
+.exl.done{opacity:.8}
+.exl .n{padding:2px 4px}
+.fb{margin:10px 0 0;padding:9px 12px;border-radius:8px;font-size:14.5px}
+.fb.ok{background:var(--okBg);border-left:3px solid var(--ok)}
+.fb.no{background:var(--xorBg);border-left:3px solid var(--xor)}
+.exb2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.score{font-size:13.5px;color:var(--muted);margin-top:12px}
+@media (max-width:560px){.exl{font-size:17px}.exl input[type=text]{width:64px;font-size:16px}}
+table.map td:first-child{white-space:normal}
+table.map td .m{white-space:nowrap}
+/* ===== the Chinese remainder theorem and Fermat's little theorem: parts of this page ===== */
+.mx{font-family:var(--math);font-style:normal}
+.mx i,ol.fl i,.dfm i,.lr .s i,.lanes .s i,table.sw td:first-child i,.bt i i{font-family:var(--math);font-style:italic}
+.cp{color:var(--n0)}.cq{color:var(--n3)}.cx{color:var(--n1)}.ce{color:var(--n2)}
+@keyframes pop{from{opacity:0;transform:scale(.55)}}
+.pop{animation:pop .32s cubic-bezier(.2,.8,.3,1.2) both}
+.fade{animation:come .35s ease-out both}
+.msg{max-width:560px;margin:18px auto;text-align:center;color:var(--muted);font-size:15px}
+.badb{max-width:580px;margin:8px auto;padding:14px 18px;border-radius:10px;background:var(--xorBg);border-left:3px solid var(--xor)}
+.badb h3{margin:0 0 6px;font-size:16px}
+.badb ul{list-style:none;padding:0;margin:0 0 10px}
+.badb li{margin:5px 0;font-size:15px}
+.badb .row button{font-size:13px}
+/* the formulas of the tab, in order, in the side panel */
+ol.fl{margin:0;padding:0;list-style:none;counter-reset:f}
+ol.fl li{counter-increment:f;display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:baseline;padding:6px 8px;border-radius:8px;font:15.5px/1.5 var(--math);cursor:pointer;transition:background .2s}
+ol.fl li::before{content:counter(f);font:600 12px var(--sans);color:var(--muted)}
+ol.fl li:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+ol.fl li.cur{background:var(--ambBg)}
+ol.fl li small{display:block;font:12.5px/1.4 var(--sans);color:var(--muted)}
+.fnote{font-size:13px;color:var(--muted);margin:10px 0 0}
+.dfm{font:19px/1.65 var(--math);text-align:center;margin:10px 0 14px;max-width:72ch;overflow-x:auto}
+.dfm .l{display:block}
+.dtab{border-collapse:collapse;font-size:14.5px;margin:6px 0 12px}
+.dtab th,.dtab td{padding:6px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dtab th{font-size:13px;color:var(--muted);font-weight:600}
+.dtab td.m,.dtab td .m{font:13.5px/1.6 var(--mono)}
+.dtab td:first-child{font-family:var(--math)}
+.dtab td:first-child i{font-style:italic}
+/* tab 1: the table of remainder pairs */
+.rtw{overflow-x:auto;padding:2px}
+.rt{display:grid;grid-template-columns:28px repeat(var(--c),minmax(0,1fr));gap:3px;max-width:calc(var(--c) * 50px + 31px);margin:0 auto}
+.rt .rh{display:grid;place-items:center;font:600 12.5px var(--mono);padding:3px 0;border-radius:6px}
+.rt .rh.row{color:var(--n0)}.rt .rh.col{color:var(--n3)}
+.rt .rh.on{background:var(--ambBg)}
+.rt .rh.cn{color:var(--faint);font:italic 15px var(--math)}
+.rt .c{aspect-ratio:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 5px;border-radius:7px;background:color-mix(in srgb,var(--ink) 5%,transparent);font:600 13.5px/1.15 var(--mono);cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .15s}
+.rt .c:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.rt .c.tg{outline:2px dashed var(--amb);outline-offset:-2px;background:var(--ambBg)}
+.rt .c.ans{outline:2.5px solid var(--ok);outline-offset:-2px;background:var(--okBg);color:var(--ok)}
+.rt .c.emp{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--ink) 8%,transparent) 5px 6px)}
+.rt .c.pk{box-shadow:0 0 0 2px var(--accent)}
+.rt .c .q{color:var(--amb);font-weight:700}
+.rt .c .mo{font-size:.8em;color:var(--muted);font-weight:400}
+@media (max-width:560px){.rt{grid-template-columns:20px repeat(var(--c),minmax(0,1fr));gap:2px}.rt .c{font-size:11px;border-radius:5px;gap:0 3px}.rt .rh{font-size:11px}}
+/* tab 2: the candidates, and the two switch numbers */
+.strip i.one{font-weight:700}
+.strip.cand i{min-width:52px;font-size:15px}
+table.sw{border-collapse:collapse;margin:0 auto;font:15px var(--mono)}
+table.sw th,table.sw td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+table.sw th{font:600 12.5px var(--sans);color:var(--muted)}
+table.sw td:first-child{text-align:left;font-family:var(--math);font-size:16px}
+table.sw td b{font-size:17px}
+table.sw td small{display:block;font:11.5px var(--mono);color:var(--muted)}
+table.sw tr.cur td{background:var(--ambBg)}
+table.sw tr.sum td{border-top:2px solid var(--line2)}
+table.sw .q{color:var(--amb);font-weight:700}
+@media (max-width:560px){table.sw{font-size:13px}table.sw th,table.sw td{padding:6px 6px}table.sw td:first-child{font-size:14px}}
+/* tab 3: the factors of a power, and bundles of p − 1 of them */
+.chrow{display:flex;flex-wrap:wrap;gap:10px 10px;justify-content:center;align-items:flex-start;max-width:800px;margin:4px auto 0}
+.chrow.flat{gap:4px;max-width:760px}
+.ch{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;border-radius:6px;font:700 13px var(--mono);font-style:normal;background:color-mix(in srgb,var(--n0) 12%,var(--panel));color:var(--n0);border:1px solid color-mix(in srgb,var(--n0) 32%,transparent)}
+.ch.wide{padding:0 8px}
+.ch.more{background:none;border:1px dashed var(--line2);color:var(--muted);font:400 13px var(--sans);padding:0 10px}
+.bdw{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.bd{position:relative;display:grid;grid-template-columns:repeat(var(--w),auto);gap:3px;padding:5px;border-radius:9px;border:1.5px solid var(--line2);background:var(--panel)}
+.bd .ch{transition:opacity .35s}
+.bd.one .ch{opacity:.2}
+.bd .eq1{position:absolute;inset:0;display:grid;place-items:center;font:800 22px var(--mono);color:var(--ok)}
+.bd.left{border-color:var(--amb);background:var(--ambBg)}
+.bd.gap{display:grid;place-items:center;min-height:64px;padding:5px 14px;border-style:dashed;color:var(--muted);font:13px var(--sans);background:none}
+.bdw small{font:12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.bdw small b{color:var(--ok)}
+.bdw.left small{color:var(--amb);font-weight:700}
+@media (max-width:560px){.ch{min-width:21px;height:21px;font-size:11.5px;padding:0 3px}.chrow{gap:8px 8px}}
+/* a table of powers: every row is the remainder before it times a */
+.pwbox{position:relative;max-height:330px;overflow:auto;max-width:560px;margin:16px auto 0;border:1px solid var(--line);border-radius:10px}
+table.pwt{border-collapse:collapse;width:100%;font:14.5px var(--mono)}
+table.pwt th,table.pwt td{padding:6px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.pwt th{position:sticky;top:0;background:var(--panel);font:600 12.5px var(--sans);color:var(--muted);z-index:1}
+table.pwt td:last-child,table.pwt th:last-child{text-align:right}
+table.pwt td:last-child{font-weight:700}
+table.pwt tr:last-child td{border-bottom:0}
+table.pwt tr.ans td{background:var(--okBg)}
+table.pwt tr.ans td:last-child{color:var(--ok)}
+table.pwt tr.one td{background:var(--okBg)}
+table.pwt tr.one td:last-child{color:var(--ok)}
+table.pwt tr.bad td{background:var(--xorBg)}
+table.pwt tr.bad td:last-child{color:var(--xor)}
+table.pwt td small{color:var(--muted);font-size:12px}
+@media (max-width:560px){table.pwt{font-size:12.5px}table.pwt th,table.pwt td{padding:5px 7px}}
+.two .pwbox{margin:6px 0 0;max-height:260px}
+.two h4{margin:0;font:600 13px var(--sans);text-align:center}
+/* tab 4: RSA decryption as two lanes, mod p and mod q */
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;max-width:700px;margin:0 auto}
+.lanes .top,.lanes .bot{grid-column:1/-1;justify-self:center;text-align:center;padding:10px 18px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);min-width:min(100%,330px);max-width:100%;transition:background .3s,border-color .3s}
+.lanes .s{font:16px var(--math);color:var(--muted)}
+.lanes .v{font:600 16px/1.45 var(--mono);overflow-wrap:anywhere}
+.lanes .meta{font:13px var(--mono);color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.lanes .bot{border-color:color-mix(in srgb,var(--n1) 55%,transparent)}
+.lanes .bot.cur{background:var(--okBg);border-color:var(--n1)}
+.lanes .top.cur{background:var(--ambBg);border-color:var(--amb)}
+.lanes .fut{visibility:hidden}
+svg.fk{grid-column:1/-1;display:block;width:100%;height:30px;overflow:visible}
+svg.fk line{stroke-width:2;fill:none}
+svg.fk .lp{stroke:var(--n0)}svg.fk .lq{stroke:var(--n3)}
+svg.fk.off line{stroke:var(--line2);stroke-dasharray:4 4}
+.lane{border-radius:12px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lane.lp{background:color-mix(in srgb,var(--n0) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--n0) 30%,transparent)}
+.lane.lq{background:color-mix(in srgb,var(--n3) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--n3) 30%,transparent)}
+.lane .lh{font:700 14px var(--mono);text-align:center}
+.lr{padding:7px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);transition:background .3s,border-color .3s}
+.lr .s{font:15px/1.4 var(--math);color:var(--muted)}
+.lr .v{font:600 14.5px/1.45 var(--mono);overflow-wrap:anywhere}
+.lr .v .to{color:var(--muted);font-weight:400}
+.lr.cur{background:var(--ambBg);border-color:var(--amb)}
+.lr.fut{visibility:hidden}
+@media (max-width:560px){.lanes{gap:0 8px}.lane{padding:8px 6px 10px}.lr{padding:6px 7px}.lr .v{font-size:12.5px}.lr .s{font-size:13.5px}.lanes .v{font-size:14px}}
+.cmpw{max-width:620px;margin:16px auto 0;overflow-x:auto}
+.cmpw table.cmp3{margin:0 auto}
+.cmpw table.cmp3 td{font-family:var(--mono);font-size:14px}
+.cmpw table.cmp3 td:first-child{font-family:var(--sans)}
+button.link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font:inherit;cursor:pointer}
+.strip i.more{background:none;color:var(--muted);align-self:center}
+.two table.pwt{font-size:13.5px}.two table.pwt th,.two table.pwt td{padding:5px 8px}
+.lanes .bot.wait{border-style:dashed;border-color:var(--line2);box-shadow:none}
+.lanes .bot.wait .v{font:500 14px var(--sans);color:var(--faint)}
+#explain p,.bnote,.doc p,.exb{overflow-wrap:anywhere}
+.strip.proof{justify-content:flex-start;margin:6px 0 12px;max-width:72ch}
+.strip.proof i{min-width:64px}
+/* ===== primality tests: parts of this page (added after the CRT page's parts) ===== */
+.cand{max-width:560px;margin:4px auto 0;text-align:center}
+.cand .big{font:700 34px/1.2 var(--mono);overflow-wrap:anywhere}
+.cand small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.verdict2{max-width:560px;margin:16px auto 0;padding:12px 16px;border-radius:12px;text-align:center;border:1.5px solid var(--line2)}
+.verdict2 b{display:block;font-size:19px}
+.verdict2 span{display:block;font-size:14px;color:var(--muted);margin-top:3px}
+.verdict2.comp{background:var(--xorBg);border-color:var(--xor)}.verdict2.comp b{color:var(--xor)}
+.verdict2.prob{background:var(--okBg);border-color:var(--ok)}.verdict2.prob b{color:var(--ok)}
+.verdict2.lie{background:var(--ambBg);border-color:var(--amb)}.verdict2.lie b{color:var(--amb)}
+/* a grid of all bases a = 2 … p − 2 */
+.bgrid{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:740px;margin:12px auto 0}
+.bgrid i{display:block;width:13px;height:13px;border-radius:3px;background:color-mix(in srgb,var(--ink) 10%,transparent);cursor:pointer;font-style:normal}
+.bgrid.num i{width:34px;height:24px;font:600 11.5px/24px var(--mono);text-align:center;color:var(--ink)}
+.bgrid i.cf{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--n4) 60%,var(--panel)) 0 3px,var(--panel) 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--n4) 45%,transparent)}
+.bgrid i.w{background:color-mix(in srgb,var(--n4) 62%,var(--panel))}
+.bgrid i.l{background:var(--amb);color:var(--panel)}
+.bgrid i.t{background:color-mix(in srgb,var(--n1) 65%,var(--panel))}
+.bgrid i.c{background:color-mix(in srgb,var(--n4) 62%,var(--panel));box-shadow:inset 0 0 0 2px var(--amb)}
+.bgrid i.pk{outline:2px solid var(--accent);outline-offset:1px}
+.bgrid.num i.w,.bgrid.num i.c,.bgrid.num i.t{color:var(--panel)}
+@media (prefers-color-scheme:dark){.bgrid.num i.l,.bgrid.num i.w,.bgrid.num i.c,.bgrid.num i.t{color:#111}}
+@media (max-width:560px){.bgrid i{width:10px;height:10px;border-radius:2px}.bgrid{gap:2px}.bgrid.num i{width:28px;height:22px;font-size:10.5px;line-height:22px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:var(--muted);margin:12px auto 0;max-width:700px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend span i{display:inline-block;width:13px;height:13px;border-radius:3px}
+.legend b{color:var(--ink);font-family:var(--mono)}
+.legend .cf i{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--n4) 60%,var(--panel)) 0 3px,var(--panel) 3px 6px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--n4) 45%,transparent)}
+.legend .w i{background:color-mix(in srgb,var(--n4) 62%,var(--panel))}
+.legend .l i{background:var(--amb)}
+.legend .t i{background:color-mix(in srgb,var(--n1) 65%,var(--panel))}
+.legend .c i{background:color-mix(in srgb,var(--n4) 62%,var(--panel));box-shadow:inset 0 0 0 2px var(--amb)}
+.legend .n i{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+/* halving p − 1 */
+.halves{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin:14px auto 0;max-width:720px}
+.halves b{font:700 17px var(--mono);padding:5px 10px;border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow-wrap:anywhere}
+.halves b.odd{background:var(--okBg);color:var(--ok);outline:2px solid var(--ok);outline-offset:-2px}
+.halves span{font:13px var(--sans);color:var(--muted)}
+/* the chain a^r, a^(2r), …, a^(p−1) */
+.chain{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:8px 4px;margin:16px auto 0;max-width:760px}
+.ck{min-width:84px;max-width:100%;padding:7px 10px 8px;border-radius:10px;border:1.5px solid var(--line2);background:var(--panel);text-align:center;transition:opacity .3s}
+.ck small{display:block;font:12.5px var(--mono);color:var(--muted)}
+.ck b{display:block;font:700 18px/1.3 var(--mono);overflow-wrap:anywhere}
+.ck em{display:block;font:600 12px var(--sans);font-style:normal}
+.ck.one{border-color:var(--ok);background:var(--okBg)}.ck.one b,.ck.one em{color:var(--ok)}
+.ck.neg{border-color:var(--n0);background:color-mix(in srgb,var(--n0) 12%,var(--panel))}.ck.neg b,.ck.neg em{color:var(--n0)}
+.ck.root{border-color:var(--xor);background:var(--xorBg)}.ck.root b,.ck.root em{color:var(--xor)}
+.ck.stop{box-shadow:0 0 0 3px var(--amb)}
+.ck.after{opacity:.45;border-style:dashed}
+.ck.fut{visibility:hidden}
+.ck.fermat{box-shadow:0 0 0 3px color-mix(in srgb,var(--n3) 70%,transparent)}
+.sqa{align-self:center;font:13px var(--mono);color:var(--muted);padding:0 2px}
+.sqa.fut{visibility:hidden}
+@media (max-width:560px){.ck{min-width:64px;padding:6px 7px}.ck b{font-size:15px}.ck small{font-size:11.5px}}
+/* how often one round lies */
+.meter{max-width:560px;margin:16px auto 0}
+.meter .bar{position:relative;height:22px;border-radius:6px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:visible}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--amb)}
+.meter .mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--xor)}
+.meter .mark span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:600 12px var(--sans);color:var(--xor);white-space:nowrap}
+.meter p{margin:10px 0 0;font-size:13.5px;color:var(--muted);text-align:center}
+.meter p b{color:var(--ink);font-family:var(--mono)}
+table.rounds{border-collapse:collapse;margin:16px auto 0;font:14.5px var(--mono)}
+table.rounds th,table.rounds td{padding:6px 16px;border-bottom:1px solid var(--line);text-align:right}
+table.rounds th{font:600 12.5px var(--sans);color:var(--muted)}
+table.rounds td:first-child,table.rounds th:first-child{text-align:center}
+/* long candidates (up to 40 digits) must wrap on phones: digit groups are joined by no-break spaces */
+.bench .bt{min-width:0;max-width:100%}
+.bench .bt b{overflow-wrap:anywhere;max-width:100%}
+.verdict2 b,.verdict2 span,.pickline{overflow-wrap:anywhere}
+/* the algorithms of slides 24 and 26, line for line with their indentation */
+.doc ol.alg{max-width:72ch;font-size:15px;padding-left:30px;margin:4px 0 6px}
+.doc ol.alg li{margin:0 0 3px}
+.doc ol.alg li.i1{margin-left:1.5em}.doc ol.alg li.i2{margin-left:3em}.doc ol.alg li.i3{margin-left:4.5em}.doc ol.alg li.i4{margin-left:6em}
+</style>
+</head>
+<body><div style="font:14px/1.4 system-ui,-apple-system,sans-serif;padding:8px 16px;border-bottom:1px solid rgba(128,128,128,.25)"><a href="../" style="color:inherit;opacity:.75;text-decoration:none">&larr; Fundamentals of Cryptography</a></div>
+<header class="wrap">
+  <h1>Primality tests: Fermat and Miller–Rabin</h1>
+  <p class="sub">How RSA key generation decides, without factoring it, that a 300-digit number is almost certainly prime: the Fermat test, the composite numbers that fool it, the square roots of 1, and the Miller–Rabin test that is used in practice</p>
+  <p class="by">Fundamentals of Cryptography · <b>Ali Huseynli</b>, Teaching Assistant · AzTU Cybersecurity Department · Fall 2026</p>
+  <nav class="tabs" id="tabs">
+    <button data-tab="fermat" class="on">1 · The Fermat test</button>
+    <button data-tab="liars">2 · Liars and Carmichael numbers</button>
+    <button data-tab="roots">3 · Square roots of 1</button>
+    <button data-tab="mr">4 · Miller–Rabin, one round</button>
+    <button data-tab="rounds">5 · Many rounds</button>
+  </nav>
+</header>
+
+<section class="wrap"><div class="card inbar" id="bar" hidden></div></section>
+
+<main class="wrap layout">
+  <div class="card stage" id="stage"></div>
+  <aside class="panel">
+    <div class="card c-ctrl" id="ctrl">
+      <div class="row">
+        <button id="bReset" title="Back to the start">⟲</button>
+        <button id="bBack" title="One step back (← key)">◀ Back</button>
+        <button id="bStep" title="One step forward (→ key)">Step ▶</button>
+        <button id="bPlay" class="pri" title="Play / pause (space)">▶ Play</button>
+      </div>
+      <div class="row"><label class="inl">Speed <input type="range" id="spd" min="0.5" max="2.5" step="0.25" value="1"></label></div>
+      <div class="prog" id="prog" style="margin-top:8px"></div>
+      <div class="pbar"><i id="pfill"></i></div>
+    </div>
+    <div class="card" id="explain"></div>
+    <div class="card" id="extra"></div>
+  </aside>
+  <section class="card doc" id="doc" hidden></section>
+</main>
+<footer class="wrap">© 2026 Ali Huseynli · AzTU Cybersecurity Department · Keys: → step, ← back, space play/pause. Works offline: every power, chain and grid on this page is computed in your browser from the numbers you type.</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const say=(h,...ps)=>`<div class="step">${h}</div>`+ps.filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+const fm=s=>`<span class="fm">${s}</span>`;
+const Y='<b class="cy">✓</b>',N='<b class="cn">✗</b>';
+const list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):String(a[0]);
+
+/* ---------- whole numbers of any size ---------- */
+const B=BigInt;
+const abs=n=>n<0n?-n:n;
+// a number as text: a real minus sign, and digits in groups of three once there are more than four
+const fmt=n=>{n=B(n);const s=abs(n).toString();return(n<0n?'−':'')+(s.length>4?s.replace(/\B(?=(\d{3})+$)/g,' '):s)};
+const par=n=>B(n)<0n?`(${fmt(n)})`:fmt(n);          // a negative number in brackets, for use inside a formula
+const mod=(a,n)=>((a%n)+n)%n;                       // the remainder that is never negative
+const fdiv=(a,b)=>(a-mod(a,b))/b;                   // the quotient that belongs to it
+const digits=n=>abs(B(n)).toString().length;
+const plural=(n,w)=>`${fmt(n)} ${w}${B(n)===1n?'':'s'}`;
+// a ÷ b as a calculator shows it
+function dec(a,b,places=3){let r=a%b,s='';for(let i=0;i<places&&r>0n;i++){r*=10n;s+=(r/b).toString();r%=b}return fmt(a/b)+(s?'.'+s:'')+(r>0n?'…':'')}
+
+// Euclid's algorithm: every line a = q · b + r, until the remainder is 0
+function euclid(a,b){const rows=[];while(b>0n){const q=a/b,r=a%b;rows.push({a,b,q,r});a=b;b=r}return{rows,g:a}}
+const gcd=(a,b)=>euclid(a,b).g;
+// the extended algorithm as a table: every row says r = s · a + t · b
+function extended(a,b){const R=[{r:a,s:1n,t:0n,q:null},{r:b,s:0n,t:1n,q:null}];
+  while(R.at(-1).r>0n){const x=R.at(-2),y=R.at(-1),q=x.r/y.r;R.push({q,r:x.r-q*y.r,s:x.s-q*y.s,t:x.t-q*y.t})}
+  return R}
+const modpow=(b,e,m)=>{let r=1n%m;b=mod(b,m);while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r};
+// every divisor of n, by trying d = 1, 2, 3, … up to √n. Only for numbers small enough to try
+const LISTMAX=10n**12n,DIVS=new Map();
+function divisors(n){if(n>LISTMAX||n<1n)return null;const key=n.toString();if(DIVS.has(key))return DIVS.get(key);
+  const v=Number(n),lo=[],hi=[];for(let d=1;d*d<=v;d++)if(v%d===0){lo.push(d);if(d*d!==v)hi.push(v/d)}
+  const out=lo.concat(hi.reverse()).map(B);DIVS.set(key,out);return out}
+const isPrime=n=>n>1n&&n<=LISTMAX&&divisors(n).length===2;
+// a sum of multiples, written with the positive part first: [[4, '54'], [−1, '198']] → 4 · 54 − 1 · 198
+function lin(terms){const t=terms.filter(u=>u[0]!==0n);if(!t.length)return'0';t.sort((p,q)=>(p[0]<0n?1:0)-(q[0]<0n?1:0));
+  return t.map((u,i)=>`${i?(u[0]<0n?' − ':' + '):(u[0]<0n?'−':'')}${fmt(abs(u[0]))} · ${u[1]}`).join('')}
+
+/* ---------- a typed number may also be a short calculation: 7*25, 2^10 + 1, (3 × 26 + 5) ---------- */
+function evalInt(raw){
+  const s=String(raw).replace(/[\s_,]/g,'').replace(/[×·∙⋅xX]/g,'*').replace(/[−–]/g,'-').replace(/[÷:]/g,'/').replace(/\*\*/g,'^');
+  if(!s)return{empty:true};
+  if(!/^[\d+\-*/^()]+$/.test(s))return{err:'use digits and + − × ÷ ^ ( ) only, for example 7*25 or 2^10 + 1.'};
+  const BIG=2400;let i=0;
+  const fail=m=>{throw new Error(m)};
+  const chk=v=>{if((v<0n?-v:v).toString().length>BIG)fail('the number grows too large.');return v};
+  const at=()=>{
+    if(s[i]==='('){i++;const v=expr();if(s[i]!==')')fail('a bracket is not closed.');i++;return v}
+    const m=/^\d+/.exec(s.slice(i));
+    if(!m)fail(i>=s.length?'the calculation is not finished.':`a number is missing before ${s[i]==='*'?'×':s[i]==='/'?'÷':s[i]}.`);
+    i+=m[0].length;if(m[0].length>BIG)fail('the number grows too large.');return BigInt(m[0]);
+  };
+  const pw=()=>{
+    const b=at();if(s[i]!=='^')return b;i++;
+    const e=un();if(e<0n)fail('a power needs an exponent from 0 up.');
+    const ab=b<0n?-b:b;if(ab>1n&&BigInt(ab.toString(2).length-1)*e>8000n)fail('the number grows too large.');
+    return chk(b**e);
+  };
+  const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+'){i++;return un()}return pw()};
+  const term=()=>{let v=un();while(s[i]==='*'||s[i]==='/'){const o=s[i++],w=un();
+    if(o==='*')v=chk(v*w);else{if(w===0n)fail('division by 0 has no meaning.');if(v%w!==0n)fail(`${v} ÷ ${w} is not a whole number.`);v=v/w}}return v};
+  const expr=()=>{let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=term();v=chk(o==='+'?v+w:v-w)}return v};
+  try{
+    const v=expr();if(i<s.length)fail(s[i]===')'?'a bracket is closed that was never opened.':`a sign is missing before ${s.slice(i,i+3)}.`);
+    return{v,calc:!/^[+-]?\d+$/.test(s)};
+  }catch(e){return{err:e.message}}
+}
+// the value of a calculation, shown beside the label of its field
+const eqShort=v=>{const ng=v<0n,t=(ng?-v:v).toString(),g=t.length>20?`${t.slice(0,8)}…${t.slice(-6)} (${t.length} digits)`:t.replace(/\B(?=(\d{3})+$)/g,',');return'= '+(ng?'−':'')+g};
+function setEq(inp,r){
+  const f=inp.closest('.fld');if(!f)return;let h=f.querySelector('.eqv');
+  if(!h){h=document.createElement('span');h.className='eqv';h.setAttribute('aria-live','polite');(f.querySelector('.flh')||f).appendChild(h)}
+  h.textContent=r&&r.calc&&r.v!==undefined?eqShort(r.v):'';
+}
+function quiz(id){
+  const z=QZ[id];if(!z)return'';const p=ST.q[id];
+  return`<div class="qz" id="qz-${id}"><div class="qzt">Test yourself</div><p>${z.q}</p><div class="qzo">${z.o.map((t,i)=>`<button data-qz="${id},${i}" class="${p==null?'':i===z.a?'ok':i===p?'no':'dim'}"${p==null?'':' disabled'}>${t}</button>`).join('')}</div>${p!=null?`<p class="qzw"><b class="${p===z.a?'cy':'cn'}">${p===z.a?'Right.':'Not quite.'}</b> ${z.why}</p>`:''}</div>`;
+}
+
+/* ======================================================================
+   Primality tests: the Fermat test and the Miller–Rabin test
+   Every number on this page is computed here, in BigInt, from what the reader types.
+   Notation as in lecture 8, slides 24–26: candidate p, base a, p − 1 = 2^u · r with r odd.
+   ====================================================================== */
+const ST={tab:'fermat',step:{},fp:91n,fa:2n,lp:561n,rn:561n,mp:561n,ma:2n,sp:561n,pick:{},q:{},playT:null,playing:false};
+const T={};
+const stage=$('#stage');
+let QUIET=false;          // true while a click only marks something: then nothing fades in again
+
+// the pieces of a bench: a word with its number under it, and the signs between
+const bt=(word,cls,n)=>`<span class="bt"><i>${word}</i><b class="${cls}">${typeof n==='bigint'?fmt(n):n}</b></span>`;
+const op=s=>`<span class="op">${s}</span>`;
+const bench=(parts,cls='')=>`<div class="bench${cls?' '+cls:''}">${parts.join('')}</div>`;
+const numIn=(key,label,v,ph='a number or 2^61-1')=>`<label class="fld"><span class="flh">${label}</span><input type="text" class="num" inputmode="text" autocomplete="off" spellcheck="false" placeholder="${ph}" data-in="${key}" value="${v}"></label>`;
+const calcHint='<p class="hint2">You can type a calculation too, for example 2^61 − 1, 7*13 or 3 · 11 · 17.</p>';
+const calcHintSmall='<p class="hint2">You can type a calculation too, for example 7*13 or 3 · 11 · 17.</p>';
+const loadBtn=(spec,text)=>`<button data-load="${spec}">${text}</button>`;
+const exRow=btns=>`<div class="fld"><span class="flh">Examples</span><div class="row">${btns.join('')}</div></div>`;
+
+/* ---------- small helpers ---------- */
+const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=n=>{const s=B(n).toString();return s.length<=7?[...s].map(c=>SUPD[+c]).join(''):`<sup>${fmt(n)}</sup>`};
+const P=(a,k)=>`${fmt(a)}${sup(k)}`;                          // a power written with numbers: 2⁹⁰
+const sb=(x,s)=>`<i>${x}</i><sub><i>${s}</i></sub>`;
+const dl=(a,b)=>`${fmt(a)} = ${fmt(a/b)} · ${fmt(b)} + ${fmt(a%b)}`;   // a = q · b + r, for a ≥ 0
+const ordn=n=>{n=B(n);const h=n%100n,t=n%10n;return fmt(n)+(h>=11n&&h<=13n?'th':t===1n?'st':t===2n?'nd':t===3n?'rd':'th')};
+const badBox=(title,items,fix)=>`<div class="badb"><h3>${title}</h3><ul>${items.map(x=>`<li>${N} ${x}</li>`).join('')}</ul>${fix||''}</div>`;
+const pct=(x,y)=>{if(x===0)return'0%';const v=100*x/y;return(v<1?v.toFixed(2):v.toFixed(1))+'%'};
+const rng=p=>p===5n?'a = 2, 3':`a = 2, 3, …, ${fmt(p-2n)}`;   // the bases the tests use
+function fl(k,items,after=''){
+  const cur=items.reduce((c,f,i)=>k>=f.k?i:c,-1);
+  return`<h3>The formulas, in order</h3><ol class="fl">${items.map((f,i)=>`<li data-step="${f.k}" class="${i===cur?'cur':''}" title="Go to step ${f.k}"><span>${f.h}${f.s?`<small>${f.s}</small>`:''}</span></li>`).join('')}</ol>${after}`;
+}
+const MEMO=new Map();const memo=(key,f)=>{if(!MEMO.has(key)){if(MEMO.size>60)MEMO.clear();MEMO.set(key,f())}return MEMO.get(key)};
+const factorsOf=n=>memo('f'+n,()=>{const f=[];let m=n;for(let d=2n;d*d<=m;d++)while(m%d===0n){f.push(d);m/=d}if(m>1n)f.push(m);return f});
+const factorLine=n=>{const f=factorsOf(n),c=new Map();f.forEach(q=>c.set(q,(c.get(q)||0)+1));return[...c].map(([q,e])=>e>1?`${fmt(q)}${sup(e)}`:fmt(q)).join(' · ')};
+const KNOWN=10n**12n;                                    // up to here the page can find the truth by trying divisors
+const truth=p=>p<=KNOWN?(isPrime(p)?'prime':'composite'):null;
+const sqrtLine=p=>{const s=Math.sqrt(Number(p));if(s>=1e6)return'';const[i,f]=s.toFixed(1).split('.');return`√${fmt(p)} ≈ ${fmt(B(i))}.${f}`};
+
+/* ---------- the tests ---------- */
+// p − 1 = 2^u · r with r odd, by halving
+function dec2(p){let r=p-1n,u=0;const halves=[r];while(r>0n&&r%2n===0n){r/=2n;u++;halves.push(r)}return{u,r,halves}}
+const ferPass=(p,a)=>modpow(a,p-1n,p)===1n;
+// one round of Miller–Rabin as on slide 26, and the whole chain a^r, a^(2r), …, a^(2^u · r) = a^(p−1)
+function mrRun(p,a){
+  const{u,r,halves}=dec2(p),ch=[],m1=p-1n;let z=modpow(a,r,p);ch.push(z);
+  for(let j=1;j<=u;j++){z=z*z%p;ch.push(z)}
+  let stop=null,res,why,root=null;
+  if(ch[0]===1n||ch[0]===m1){stop=0;res=true;why=ch[0]===1n?'start1':'startm1'}
+  else{for(let j=1;j<=u-1;j++){if(ch[j]===1n){stop=j;res=false;why='root';root=ch[j-1];break}if(ch[j]===m1){stop=j;res=true;why='m1';break}}
+    if(stop===null){stop=Math.max(0,u-1);res=false;why='end';if(ch[u]===1n)root=ch[u-1]}}
+  return{u,r,halves,ch,stop,res,why,root,fer:ch[u]===1n};
+}
+const mrPass=(p,a)=>mrRun(p,a).res;
+// left-to-right square and multiply for a^e mod p, as on the RSA page: every row keeps only the remainder
+function smRows(a,e,p){
+  const bits=e.toString(2),rows=[];let z=a%p,x=1n;rows.push({op:'start',x,z,calc:fmt(a%p)});
+  for(let i=1;i<bits.length;i++){const sq=z*z;x*=2n;rows.push({op:'square',x,z:sq%p,calc:`${fmt(z)}² = ${fmt(sq)}`,big:sq>=p});z=sq%p;
+    if(bits[i]==='1'){const mu=z*(a%p);x+=1n;rows.push({op:'times a',x,z:mu%p,calc:`${fmt(z)} · ${fmt(a%p)} = ${fmt(mu)}`,big:mu>=p});z=mu%p}}
+  return{bits,rows,z};
+}
+function smTable(a,e,p){
+  const S=smRows(a,e,p);
+  return`<div class="pwbox"><table class="pwt"><thead><tr><th>Power</th><th>Calculation</th><th>Remainder mod ${fmt(p)}</th></tr></thead><tbody>${S.rows.map((w,i)=>`<tr${i===S.rows.length-1?' class="ans"':''}><td>${P(a,w.x)}</td><td>${w.op==='start'?`${fmt(a)}`:w.calc}${w.big?` <small>→ remainder</small>`:''}</td><td>${fmt(w.z)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const candErr=(p,label)=>p%2n===0n?`${label} = ${fmt(p)} is even, so 2 divides it. Primality tests are run on odd candidates.`:null;
+
+/* ======================================================================
+   1 · the Fermat test (slide 24)
+   ====================================================================== */
+function ferS(){
+  const p=ST.fp,a=ST.fa,bad=[];
+  const ce=candErr(p,'p');if(ce)bad.push(ce);
+  if(a<2n||a>p-2n)bad.push(`a = ${fmt(a)} is not between 2 and p − 2 = ${fmt(p-2n)}.`);
+  if(bad.length)return{ok:false,bad,p,a};
+  const v=modpow(a,p-1n,p),tr=truth(p),fac=tr==='composite'?factorLine(p):null,bits=(p-1n).toString(2).length;
+  let liar=null,wit=null;
+  if(tr==='composite'&&p<=5000n){for(let b=2n;b<=p-2n&&(!liar||!wit);b++){const pass=ferPass(p,b);if(pass&&!liar)liar=b;if(!pass&&!wit&&gcd(b,p)===1n)wit=b}}
+  return{ok:true,p,a,v,tr,fac,bits,liar,wit,pass:v===1n};
+}
+T.fermat={
+  n(){return ferS().ok?5:1},
+  bar:()=>numIn('fp','<b>p</b> · the candidate',ST.fp)+numIn('fa','<b>a</b> · the base, 2 … p − 2',ST.fa)+
+    exRow([loadBtn('fp=91,fa=2','91, a = 2'),loadBtn('fp=91,fa=3','91, a = 3'),loadBtn('fp=97,fa=5','97, a = 5'),loadBtn('fp=341,fa=2','341, a = 2'),loadBtn('fp=561,fa=2','561, a = 2'),loadBtn('fp=2305843009213693951,fa=3','2⁶¹ − 1, a = 3')])+'<div class="err" id="err"></div>'+calcHint,
+  view(k){
+    const S=ferS();
+    if(!S.ok)return badBox('These numbers do not fit the test',S.bad,`<div class="row">${loadBtn('fp=91,fa=2','Back to p = 91, a = 2')}</div>`);
+    const{p,a,v,tr,fac,bits,pass}=S;
+    let h=`<div class="cand"><div class="big">${fmt(p)}</div><small>the candidate p: ${plural(B(fmt(p).replace(/\D/g,'').length),'digit')}, ${plural(B(p.toString(2).length),'bit')}</small></div>`;
+    if(k>=1)h+=bench([bt('the base to the power p − 1','',P(a,p-1n)),op('mod'),bt('p','cq',p),op('='),bt(k>=2?'the remainder':'?',k>=2?(pass?'cx':'rx'):'',k>=2?fmt(v):'?')],k===1||k===2?'fade':'');
+    if(k===2)h+=bits<=20?`<p class="cap2" style="margin-top:16px">Square and multiply: ${fmt(p-1n)} = ${(p-1n).toString(2)}<sub>2</sub>. After the first bit, every bit squares, and a 1 bit also multiplies by ${fmt(a)}.</p>${smTable(a,p-1n,p)}`
+      :`<p class="bnote">${fmt(p-1n)} has ${bits} bits, so square and multiply needs about ${bits} squarings and fewer multiplications (see <a href="rsa.html#sm">square and multiply</a>).</p>`;
+    if(k>=3)h+=`<div class="verdict2 ${pass?'prob':'comp'}${k===3?' fade':''}"><b>${pass?`${fmt(p)} is likely prime`:`${fmt(p)} is composite, for certain`}</b><span>${pass?`the base ${fmt(a)} found nothing wrong`:`the base ${fmt(a)} is a witness`}</span></div>`;
+    if(k===4){const t=tr==='prime'?`<b>${fmt(p)} is prime</b><span>no divisor from 2 up to ${sqrtLine(p)||'its square root'}: the answer was right</span>`
+        :tr==='composite'?(pass?`<b>${fmt(p)} = ${fac}: a = ${fmt(a)} lied</b><span>the test said “likely prime” about a composite number</span>`:`<b>${fmt(p)} = ${fac}</b><span>the witness was right</span>`)
+        :`<b>Too big to check by trying divisors here</b><span>${fmt(p)} has ${fmt(p).replace(/\D/g,'').length} digits</span>`;
+      h+=`<div class="verdict2 ${tr==='composite'&&pass?'lie':tr===null?'':'prob'} fade">${t}</div>`}
+    return h;
+  },
+  say(k){
+    const S=ferS();
+    if(!S.ok)return say('Check the numbers','The candidate p must be odd and at least 5, and the base a must lie between 2 and p − 2, as in lecture 8, slide 24.');
+    const{p,a,v,tr,fac,bits,pass,liar,wit}=S,Pp=fmt(p),A=fmt(a);
+    if(k===0)return say('The question',`Is p = ${Pp} prime?`,p<10n**6n?`Trying divisors works for a number this small: up to ${sqrtLine(p)}.`:`Trying divisors means trying numbers up to √p, which has about ${Math.ceil(fmt(p).replace(/\D/g,'').length/2)} digits.`,'For an RSA prime with about 309 digits that is impossible, so RSA key generation never factors its candidates. It uses a test that answers “composite” or “likely prime” without finding a factor (lecture 8, slide 23).');
+    if(k===1)return say('Step 1 · Fermat’s idea','If p is prime, Fermat’s little theorem says that for every base a from 1 to p − 1 (the test uses only 2 to p − 2)',fm('a<sup>p−1</sup> mod p = 1'),`So we pick a base, here a = ${A}, and compute ${P(a,p-1n)} mod ${Pp}. If the result is not 1, p cannot be prime. (Why the theorem holds: <a href="crt.html#fermat">the CRT and Fermat page</a>, tab 3.)`);
+    if(k===2)return say('Step 2 · compute the power',fm(`${P(a,p-1n)} mod ${Pp} = ${fmt(v)}`),bits<=20?`The table builds the power from the bits of ${fmt(p-1n)} and keeps only remainders, so the numbers never grow beyond ${fmt((p-1n)*(p-1n))}.`:`Square and multiply does it in about ${bits} squarings, even though the power itself would have far too many digits to write down.`);
+    if(k===3)return pass?say('Step 3 · the answer: likely prime',`The remainder is 1, exactly what a prime must give. The test says: <b>${Pp} is likely prime</b>.`,'“Likely”, because some composite numbers also give 1 for some bases. Step 4 shows whether that happened here.')
+      :say('Step 3 · the answer: composite',`The remainder is ${fmt(v)}, not 1. A prime always gives 1, so <b>${Pp} is not prime</b>, and this answer is certain.`,`A base that proves p composite is called a <b>witness</b>. ${gcd(a,p)>1n?`This base even shares the factor ${fmt(gcd(a,p))} with ${Pp}, which is why the remainder cannot be 1 (tab 2). Usually a witness shows no factor at all.`:`Notice that we know ${Pp} is composite without knowing any of its factors.`}`);
+    const tail=tr==='composite'&&pass?`The test said “likely prime”, yet ${Pp} = ${fac}. The base ${A} is a <b>liar</b> for ${Pp}. One also says that ${Pp} is a Fermat pseudoprime to base ${A}.${wit?` The base ${fmt(wit)} would have caught it: ${P(wit,p-1n)} mod ${Pp} = ${fmt(modpow(wit,p-1n,p))}.`:''}`
+      :tr==='composite'?`${Pp} = ${fac}, so the witness told the truth.${liar?` Not every base does: with a = ${fmt(liar)} the result is 1, and the test would have said “likely prime”.`:''}`
+      :tr==='prime'?`${Pp} is prime: no number from 2 up to ${sqrtLine(p)||'its square root'} divides it. For a prime every base gives 1, so the test can never call it composite.`
+      :`${Pp} is too big to check by trying divisors here.`;
+    return say('Step 4 · how sure is the answer?',tail,'The two answers are not equally safe: “composite” is always true, “likely prime” can be wrong (slide 23). Tab 2 counts how many bases lie.');
+  },
+  extra:k=>fl(k,[
+    {k:1,h:`<i>p</i> prime &nbsp;⇒&nbsp; <i>a</i><sup><i>p</i>−1</sup> ≡ 1 (mod <i>p</i>)`,s:'Fermat’s little theorem (a from 1 to p − 1); the test uses a = 2, …, p − 2'},
+    {k:2,h:`compute <i>a</i><sup><i>p</i>−1</sup> mod <i>p</i>`,s:'by square and multiply'},
+    {k:3,h:`≠ 1 &nbsp;⇒&nbsp; composite (certain); &nbsp;= 1 &nbsp;⇒&nbsp; likely prime`}
+  ],'<p class="fnote">x ≡ y (mod p) means that x and y leave the same remainder mod p. Lecture 8, slide 24 repeats the test s times with random bases.</p>')
+};
+
+/* ======================================================================
+   2 · liars and Carmichael numbers: the Fermat test for every base at once
+   ====================================================================== */
+function liarsS(){return memo('L'+ST.lp,liarsS0)}
+function liarsS0(){
+  const p=ST.lp,bad=[];const ce=candErr(p,'p');if(ce)bad.push(ce);
+  if(p>2000n)bad.push(`p = ${fmt(p)} is too big for the picture: it draws one square per base, for p up to 2000.`);
+  if(bad.length)return{ok:false,bad,p};
+  const tr=truth(p),cls=[];let ncf=0,nw=0,nl=0;
+  for(let a=2n;a<=p-2n;a++){const g=gcd(a,p);if(g>1n){cls.push('cf');ncf++}else if(ferPass(p,a)){cls.push('l');nl++}else{cls.push('w');nw++}}
+  const total=Number(p-3n),fac=tr==='composite'?factorLine(p):null;
+  const carm=tr==='composite'&&nw===0&&nl>0;
+  return{ok:true,p,tr,cls,ncf,nw,nl,total,fac,carm};
+}
+function gridPic(S,k,kind){
+  const{p,cls}=S,num=p<=150n,pk=ST.pick.a;
+  return`<div class="bgrid${num?' num':''}">${cls.map((c,i)=>{const a=B(i+2);let cl='';
+    if(kind==='fer'){cl=k>=2?(S.tr==='prime'?'t':c):k===1&&c==='cf'?'cf':''}
+    else{cl=S.mr[i]}
+    return`<i class="${cl}${pk===a?' pk':''}" data-a="${a}" title="a = ${a}">${num?a:''}</i>`}).join('')}</div>`;
+}
+function liarPick(S){
+  const a=ST.pick.a;if(!a||a<2n||a>S.p-2n)return'<p class="hint">Click a square to see what that base does.</p>';
+  const g=gcd(a,S.p),v=modpow(a,S.p-1n,S.p);
+  return`<p class="pickline">a = <b>${fmt(a)}</b>: ${g>1n?`gcd(${fmt(a)}, ${fmt(S.p)}) = ${fmt(g)}, a common factor, so ${P(a,S.p-1n)} mod ${fmt(S.p)} is a multiple of ${fmt(g)} and can never be 1 (here it is ${fmt(v)}): a witness`:`${P(a,S.p-1n)} mod ${fmt(S.p)} = <b>${fmt(v)}</b>${v===1n?(S.tr==='prime'?' (as for every base of a prime)':': a liar'):': a witness'}`}</p>`;
+}
+const legend=items=>`<div class="legend">${items.map(([c,t,n])=>`<span class="${c}"><i></i>${t}${n!=null?` <b>${n}</b>`:''}</span>`).join('')}</div>`;
+T.liars={
+  n(){return liarsS().ok?4:1},
+  bar:()=>numIn('lp','<b>p</b> · an odd candidate up to 2000',ST.lp,'a number or 3*11*17')+
+    exRow([loadBtn('lp=561','561 = 3 · 11 · 17'),loadBtn('lp=91','91 = 7 · 13'),loadBtn('lp=341','341 = 11 · 31'),loadBtn('lp=1105','1105'),loadBtn('lp=1729','1729'),loadBtn('lp=97','97, a prime')])+'<div class="err" id="err"></div>'+calcHintSmall,
+  view(k){
+    const S=liarsS();
+    if(!S.ok)return badBox('This candidate does not fit',S.bad,`<div class="row">${loadBtn('lp=561','Back to 561')}</div>`);
+    const{p,tr,ncf,nw,nl,total}=S;
+    let h=`<p class="cap2">One square for each base ${rng(p)}: <b>${fmt(total)}</b> bases${p<=150n?'':' (click one to see it)'}</p>`+gridPic(S,k,'fer');
+    if(k===0)h+=legend([['n','not tested yet',null]]);
+    if(k===1)h+=legend([['cf','common factor with p: always a witness',ncf],['n','the rest',total-ncf]]);
+    if(k>=2)h+=tr==='prime'?legend([['t','gives 1: “likely prime”, and true',total]]):legend([['cf','common factor: witness',ncf],['w','gives another remainder: witness',nw],['l','gives 1: a liar',nl]]);
+    return h+liarPick(S);
+  },
+  say(k){
+    const S=liarsS();
+    if(!S.ok)return say('Check the candidate','The picture draws one square per base, so it needs an odd candidate from 5 to 2000.');
+    const{p,tr,ncf,nw,nl,total,fac,carm}=S,Pp=fmt(p),co=total-ncf;
+    if(k===0)return say('The question',`For how many of the bases ${rng(p)} does the Fermat test lie about p = ${Pp}?`,`A base <b>lies</b> when p is composite but ${'a<sup>p−1</sup>'} mod p = 1 anyway. Each square in the picture is one base.`);
+    if(k===1)return ncf?say('Step 1 · bases with a common factor',`${ncf===1?'One base shares':`${fmt(ncf)} bases share`} a factor with ${Pp}${fac?` = ${fac}`:''}. They are always witnesses: if g = gcd(a, p) is bigger than 1, every power of a is a multiple of g, and so is p. The remainder a<sup>p−1</sup> mod p is a<sup>p−1</sup> minus a multiple of p, so it is a multiple of g too, and never 1.`,`That leaves ${fmt(co)} bases with no common factor.`)
+      :say('Step 1 · bases with a common factor',tr==='prime'?`No base from 2 to ${fmt(p-2n)} shares a factor with ${Pp}: a prime has no factors to share.`:`No base shares a factor with ${Pp}.`,`All ${fmt(total)} bases have to be tested.`);
+    if(k===2)return tr==='prime'?say('Step 2 · test the other bases',`Every base gives a<sup>p−1</sup> mod ${Pp} = 1, as Fermat’s little theorem promises for a prime. All ${fmt(total)} answers are “likely prime”, and they are right.`)
+      :nl===0?say('Step 2 · test the other bases',`Of the ${fmt(co)} bases with no common factor, none gives 1, and all ${fmt(co)} give another remainder (witnesses).`,'So no base lies about it.')
+      :say('Step 2 · test the other bases',nw===0?`Of the ${fmt(co)} bases with no common factor, all <b>${fmt(nl)}</b> give 1 (liars), and none gives another remainder.`:`Of the ${fmt(co)} bases with no common factor, <b>${fmt(nl)}</b> give 1 (liars) and ${fmt(nw)} give another remainder (witnesses).`,`So one random base lies with chance ${fmt(nl)} / ${fmt(total)} ≈ ${pct(nl,total)}.`);
+    if(tr==='prime')return say('Step 3 · what this means',`For a prime there is nothing to catch: the Fermat test always says “likely prime”. The danger is only on the other side, composite numbers that pass.`);
+    return carm?say('Step 3 · a Carmichael number',`<b>Every</b> base with no common factor lies about ${Pp} = ${fac}. Such a composite number is called a <b>Carmichael number</b>, and ${p===561n?'561 is the smallest one':`${Pp} is one of them`}.`,`The Fermat test catches it only by hitting a common factor, here with chance ${fmt(ncf)} / ${fmt(total)} ≈ ${pct(ncf,total)}. For a Carmichael number made of a few large primes that chance is tiny, and more rounds hardly help.`,'This is why lecture 8, slide 24 ends with: the Miller–Rabin test is preferred.')
+      :say('Step 3 · what this means',nl===0?`${Pp} is composite, and no base lies about it: every base is a witness.`:`${Pp} is composite, and ${pct(nl,total)} of the bases lie about it. Each random base finds a witness with chance ${pct(total-nl,total)}; ten random bases all lie only with chance about ${sci((nl/total)**10)}.`,`But some composite numbers, the Carmichael numbers, fool every base that has no common factor with them. Try 561, 1105 or 1729 above the picture.`);
+  },
+  extra:k=>fl(k,[
+    {k:1,h:`gcd(<i>a</i>, <i>p</i>) &gt; 1 &nbsp;⇒&nbsp; <i>a</i><sup><i>p</i>−1</sup> mod <i>p</i> ≠ 1`,s:'a common factor is always a witness'},
+    {k:2,h:`<i>p</i> composite and <i>a</i><sup><i>p</i>−1</sup> ≡ 1 (mod <i>p</i>) &nbsp;⇒&nbsp; <i>a</i> is a liar`},
+    {k:3,h:`Carmichael: <i>a</i><sup><i>p</i>−1</sup> ≡ 1 for every <i>a</i> with gcd(<i>a</i>, <i>p</i>) = 1, yet <i>p</i> is composite`}
+  ],'<p class="fnote">A composite p for which the base a lies is also called a Fermat pseudoprime to base a.</p>')
+};
+
+/* ======================================================================
+   3 · square roots of 1
+   ====================================================================== */
+const DEMO=13n;
+function rootsS(){return memo('R'+ST.rn,rootsS0)}
+function rootsS0(){
+  const n=ST.rn,bad=[];
+  if(n%2n===0n)bad.push(`n = ${fmt(n)} is even. This tab uses odd numbers, the only ones a primality test meets.`);
+  if(n>100001n)bad.push(`n = ${fmt(n)} is too big: the page finds the roots by trying every x, for n up to 100 001.`);
+  if(bad.length)return{ok:false,bad,n};
+  const roots=[];for(let x=1n;x<n;x++)if(x*x%n===1n)roots.push(x);
+  const tr=truth(n),fac=tr==='composite'?factorLine(n):null,odd=roots.filter(x=>x!==1n&&x!==n-1n);
+  const w=odd[0]??null;
+  return{ok:true,n,roots,tr,fac,odd,w,g1:w?gcd(w-1n,n):null,g2:w?gcd(w+1n,n):null};
+}
+const sqStrip=(n,hl=true)=>`<div class="strip" style="margin-top:8px">${range(1,Number(n)-1).map(i=>{const x=B(i),v=x*x%n;return`<i class="${hl&&v===1n?'one':''}"><small>${i}²</small>${fmt(v)}</i>`}).join('')}</div>`;
+T.roots={
+  n(){return rootsS().ok?5:1},
+  bar:()=>numIn('rn','<b>n</b> · an odd number',ST.rn,'a number or 3*11*17')+exRow([loadBtn('rn=561','561'),loadBtn('rn=15','15'),loadBtn('rn=21','21'),loadBtn('rn=91','91'),loadBtn('rn=97','97, a prime'),loadBtn('rn=25','25 = 5²')])+'<div class="err" id="err"></div>'+calcHintSmall,
+  view(k){
+    const S=rootsS();
+    if(!S.ok)return badBox('This number does not fit',S.bad,`<div class="row">${loadBtn('rn=561','Back to 561')}</div>`);
+    const{n,roots,odd,w,g1,g2}=S;
+    let h='';
+    if(k===0)h+=bench([bt('x','','?'),op('·'),bt('x','','?'),op('mod'),bt('n','cq',n),op('='),bt('','cx',1n)]);
+    if(k===1||k===2)h+=`<p class="cap2">x² mod ${DEMO} for every x from 1 to 12: the prime ${DEMO} as a first example</p>`+sqStrip(DEMO);
+    if(k===2)h+=bench([bt('x² − 1','','(x − 1) · (x + 1)'),op('⇒'),bt('p divides one factor','cx','x = 1 or x = p − 1')],'sm fade');
+    if(k>=3){h+=n<=64n?`<p class="cap2">x² mod ${fmt(n)} for every x from 1 to ${fmt(n-1n)}</p>${sqStrip(n)}`:`<p class="cap2">All x from 1 to ${fmt(n-1n)} with x² mod ${fmt(n)} = 1: found by trying every x</p>`;
+      h+=`<div class="chips" style="justify-content:center;margin-top:12px">${roots.map(x=>`<i class="${x===1n||x===n-1n?'':'c'}${w===x&&k>=4?' pk':''}">${fmt(x)}</i>`).join('')}</div>`}
+    if(k===4&&w)h+=bench([bt('a square root of 1','rx',w),op('⇒'),bt(`gcd(${fmt(w-1n)}, n)`,'cx',g1),op('·'),bt(`gcd(${fmt(w+1n)}, n)`,'cx',g2),op('='),bt('n','cq',n)],'sm fade');
+    return h;
+  },
+  say(k){
+    const S=rootsS();
+    if(!S.ok)return say('Check the number','Use an odd number from 3 to 100 001.');
+    const{n,roots,tr,fac,odd,w,g1,g2}=S,Nn=fmt(n);
+    if(k===0)return say('The question',`Which numbers x from 1 to ${fmt(n-1n)} have x² mod ${Nn} = 1? In other words, what are the square roots of 1 modulo ${Nn}?`,`Two are always there: x = 1, and x = ${fmt(n-1n)}, because ${fmt(n-1n)} ≡ −1 and (−1)² = 1. This tab asks whether there are more, and why that matters for Miller–Rabin.`);
+    if(k===1)return say(`Step 1 · a prime: ${DEMO}`,`For the prime ${DEMO}, only x = 1 and x = 12 give remainder 1.`,'This is no accident. It holds for every prime, and step 2 shows why.');
+    if(k===2)return say('Step 2 · why a prime has only ±1',`Write x² − 1 = (x − 1)(x + 1). If x² mod p = 1, then p divides (x − 1)(x + 1).`,'A prime that divides a product divides one of the factors. So p divides x − 1, which means x = 1, or p divides x + 1, which means x = p − 1.',fm('p prime, x² ≡ 1 (mod p)  ⇒  x ≡ 1 or x ≡ −1 (mod p)'));
+    if(k===3)return odd.length?say(`Step 3 · now n = ${Nn}`,`Modulo ${Nn}${fac?` = ${fac}`:''} there are <b>${roots.length}</b> square roots of 1: ${roots.map(fmt).join(', ')}.`,`The ones in orange are neither 1 nor −1. ${tr==='composite'?`The argument of step 2 fails here, because ${Nn} is not prime: it can divide the product (x − 1)(x + 1) without dividing either factor.`:''}`)
+      :say(`Step 3 · now n = ${Nn}`,`Modulo ${Nn}${fac?` = ${fac}`:''} only 1 and ${fmt(n-1n)} square to 1.`,tr==='prime'?`${Nn} is prime, so step 2 applies.`:`${Nn} is composite, but a power of one prime behaves like a prime here: it still has only the two square roots ±1. (Miller–Rabin catches such numbers in another way: for most bases a<sup>n−1</sup> mod n is not even 1, so the Fermat part of the test fails.)`);
+    return w?say('Step 4 · the consequence',`Call such an extra root z, the name Miller–Rabin uses in tab 4. If z² ≡ 1 (mod n) with z neither 1 nor n − 1, then n is <b>certainly composite</b>. Here z = ${fmt(w)}: ${fmt(w)}² = ${fmt(w*w)} = ${dl(w*w,n).split(' = ')[1]}.`,`Even better, such a z gives factors: n divides (z − 1)(z + 1) but neither factor, so it shares a factor bigger than 1 with each. gcd(${fmt(w-1n)}, ${Nn}) = ${fmt(g1)} and gcd(${fmt(w+1n)}, ${Nn}) = ${fmt(g2)}, and ${fmt(g1)} · ${fmt(g2)} = ${Nn}.`,'Miller–Rabin (tab 4) is built to look for exactly such a z.')
+      :say('Step 4 · the consequence',`There is no square root of 1 other than ±1 modulo ${Nn}. ${tr==='prime'?'That is what every prime looks like.':`So this particular trick cannot catch it, but Miller–Rabin still can: in tab 4, try p = ${Nn} with a = 2 (${P(2n,n-1n)} mod ${Nn} = ${fmt(modpow(2n,n-1n,n))}, not even 1).`}`,'In general: if z² ≡ 1 (mod n) with z neither 1 nor n − 1, then n is certainly composite. Miller–Rabin (tab 4) is built to look for such a z.');
+  },
+  extra:k=>fl(k,[
+    {k:2,h:`<i>p</i> prime: &nbsp;<i>x</i><sup>2</sup> ≡ 1 &nbsp;⇒&nbsp; <i>x</i> ≡ ±1 (mod <i>p</i>)`,s:'because p divides (x − 1)(x + 1)'},
+    {k:4,h:`<i>z</i><sup>2</sup> ≡ 1, &nbsp;<i>z</i> ≢ ±1 (mod <i>n</i>) &nbsp;⇒&nbsp; <i>n</i> composite`,s:'and gcd(z − 1, n), gcd(z + 1, n) are factors'}
+  ],'<p class="fnote">−1 and n − 1 leave the same remainder mod n, because they differ by n: −1 = (−1) · n + (n − 1). So −1 ≡ n − 1 (mod n), and −1 is a short name for n − 1.</p>')
+};
+
+/* ======================================================================
+   4 · Miller–Rabin, one round (slides 25–26)
+   ====================================================================== */
+function mrS(){
+  const p=ST.mp,a=ST.ma,bad=[];const ce=candErr(p,'p');if(ce)bad.push(ce);
+  if(p<5n)bad.push('p must be at least 5.');
+  if(!ce&&p>=5n&&(a<2n||a>p-2n))bad.push(`a = ${fmt(a)} is not between 2 and p − 2 = ${fmt(p-2n)}.`);
+  if(bad.length)return{ok:false,bad,p,a};
+  const R=mrRun(p,a),tr=truth(p),fac=tr==='composite'?factorLine(p):null;
+  return{ok:true,p,a,tr,fac,...R,g1:R.root?gcd(R.root-1n,p):null,g2:R.root?gcd(R.root+1n,p):null};
+}
+function halvesPic(S){
+  return`<div class="halves">${S.halves.map((x,i)=>`${i?'<span>÷ 2 →</span>':''}<b class="${i===S.halves.length-1?'odd':''}">${fmt(x)}</b>`).join('')}</div>`;
+}
+function chainPic(S,k){
+  const{p,a,u,r,ch,stop,why,root}=S,last=k<2?-1:k===2?0:k>=5||(k===4&&why==='end')?u:stop,m1=p-1n;
+  let h='<div class="chain">';
+  ch.forEach((v,j)=>{const e=r*(1n<<BigInt(j)),vis=j<=last,after=k>=5&&j>stop;
+    const cls=['ck',v===1n?'one':v===m1?'neg':'',root!==null&&v===root&&j===(why==='root'?stop-1:u-1)&&k>=4?'root':'',j===stop&&k>=3&&k<5?'stop':'',after?'after':'',j===u&&k>=5?'fermat':'',vis?'':'fut'].filter(Boolean).join(' ');
+    if(j)h+=`<span class="sqa${vis?'':' fut'}">²→</span>`;
+    h+=`<div class="${cls}"><small>${P(a,e)}${j===u?' = a<sup>p−1</sup>':''}</small><b>${fmt(v)}</b>${v===m1?'<em>= p − 1 ≡ −1</em>':v===1n?'<em>= 1</em>':''}</div>`});
+  return h+'</div>';
+}
+function mrVerdict(S){
+  const{p,a,res,why,tr,fac}=S;
+  if(res)return tr==='composite'?`<div class="verdict2 lie fade"><b>likely prime, but ${fmt(p)} = ${fac}</b><span>a = ${fmt(a)} is a strong liar</span></div>`:`<div class="verdict2 prob fade"><b>${fmt(p)} is likely prime</b><span>${tr==='prime'?`and it is prime: no divisor up to ${sqrtLine(p)||'its square root'}`:'for this base'}</span></div>`;
+  return`<div class="verdict2 comp fade"><b>${fmt(p)} is composite, for certain</b><span>a = ${fmt(a)} is a witness${fac?`: ${fmt(p)} = ${fac}`:''}</span></div>`;
+}
+T.mr={
+  n(){return mrS().ok?6:1},
+  bar:()=>numIn('mp','<b>p</b> · the candidate',ST.mp)+numIn('ma','<b>a</b> · the base, 2 … p − 2',ST.ma)+
+    exRow([loadBtn('mp=561,ma=2','561, a = 2'),loadBtn('mp=97,ma=2','97, a = 2'),loadBtn('mp=97,ma=5','97, a = 5'),loadBtn('mp=2047,ma=2','2047, a = 2'),loadBtn('mp=2047,ma=3','2047, a = 3'),loadBtn('mp=221,ma=174','221, a = 174'),loadBtn('mp=91,ma=3','91, a = 3'),loadBtn('mp=18446744073709551557,ma=2','2⁶⁴ − 59, a = 2')])+'<div class="err" id="err"></div>'+calcHint,
+  view(k){
+    const S=mrS();
+    if(!S.ok)return badBox('These numbers do not fit the test',S.bad,`<div class="row">${loadBtn('mp=561,ma=2','Back to p = 561, a = 2')}</div>`);
+    const{p,a,u,r,root,g1,g2,why}=S;
+    let h=bench([bt('the candidate p','cq',p),op('&nbsp;'),bt('the base a','',a)]);
+    if(k>=1)h+=`<p class="cap2" style="margin-top:14px">Halve p − 1 until the result is odd</p>`+halvesPic(S)+`<p class="bnote">${fmt(p-1n)} = ${u===1?'2':`2${sup(u)}`} · ${fmt(r)}: &nbsp;<b>u = ${u}</b>, &nbsp;<b>r = ${fmt(r)}</b></p>`;
+    if(k>=2)h+=chainPic(S,k);
+    if(k>=4)h+=mrVerdict(S);
+    if(k===4&&root!==null)h+=bench([bt('a square root of 1','rx',root),op('⇒'),bt(`gcd(${fmt(root-1n)}, p)`,'cx',g1),op('·'),bt(`gcd(${fmt(root+1n)}, p)`,'cx',g2),op('='),bt('p','cq',p)],'sm fade');
+    return h;
+  },
+  say(k){
+    const S=mrS();
+    if(!S.ok)return say('Check the numbers','The candidate p must be odd and at least 5, and the base a must lie between 2 and p − 2 (slide 26).');
+    const{p,a,u,r,ch,stop,res,why,root,fer,tr,fac,g1,g2}=S,Pp=fmt(p),A=fmt(a),m1=p-1n;
+    if(k===0)return say('The question',`Is p = ${Pp} prime? One round of Miller–Rabin uses one base, here a = ${A}.`,'It computes the same power as the Fermat test, a<sup>p−1</sup> mod p, but in pieces: a chain a<sup>r</sup> → a<sup>2r</sup> → … → a<sup>p−1</sup>, each piece the square of the one before. It looks at every piece, and the pieces reveal more than the last value alone.');
+    if(k===1)return say('Step 1 · write p − 1 = 2ᵘ · r',`Halve ${fmt(m1)} until the result is odd. That takes u = ${u} halving${u===1?'':'s'} and leaves r = ${fmt(r)}:`,fm(`${fmt(m1)} = ${u===1?'2':`2${sup(u)}`} · ${fmt(r)}`),`So a<sup>p−1</sup> = a<sup>r</sup> squared ${u===1?'once':u===2?'twice':`${u} times`}: (a<sup>r</sup>)<sup>2</sup>${u>2?', then that squared, and so on.':u===2?', then that squared.':'.'}`);
+    if(k===2)return say('Step 2 · the first piece: z = aʳ mod p',fm(`z = ${P(a,r)} mod ${Pp} = ${fmt(ch[0])}`),ch[0]===1n?`z = 1. A prime can give this: the chain starts at 1, every later square is 1 too, and there is no piece before the first 1 to check (slide 26, line 4). The round ends here with “likely prime”.`:ch[0]===m1?`z = ${fmt(m1)} = p − 1, which is −1 mod p. Every square after it is 1. The round ends here with “likely prime”.`:u===1?`z is neither 1 nor p − 1 = ${fmt(m1)}. Here u − 1 = 0, so step 3 may not square at all: z can no longer become p − 1.`:`z is neither 1 nor p − 1 = ${fmt(m1)}, so we go on squaring (step 3).`);
+    if(k===3){if(stop===0)return say('Step 3 · square, at most u − 1 times',why==='end'?`u − 1 = 0, so there is nothing to square, and z = ${fmt(ch[0])} is not p − 1: the round says “composite” (slide 26, lines 9–10).`:'Nothing to square: the round already ended at step 2.');
+      return say('Step 3 · square, at most u − 1 times',`Square z again and again, at most u − 1 = ${u-1} time${u-1===1?'':'s'} (slide 26, lines 5–8):`,fm(ch.slice(0,stop+1).map(fmt).join(' → ')),why==='m1'?`After ${stop} squaring${stop===1?'':'s'}, z = ${fmt(m1)} = p − 1: stop, the round says “likely prime”.`:why==='root'?`After ${stop} squaring${stop===1?'':'s'}, z = 1, and the piece before it, ${fmt(root)}, was neither 1 nor p − 1: stop, “composite”.`:`The squarings ran out and z never became p − 1: “composite” (slide 26, lines 9–10).`,'Why only u − 1 squarings? The u-th square would be a<sup>p−1</sup> itself. If z is still neither 1 nor p − 1 by then, that last square is either not 1 (the Fermat check fails) or a 1 that comes from a square root of 1 other than ±1 (tab 3). Either way the answer is “composite”, so the last square is never needed.');}
+    if(k===4){
+      if(why==='start1'||why==='startm1'||why==='m1')return say('Step 4 · the answer: likely prime',`The chain ${why==='start1'?'starts at 1':'reached p − 1, which is −1 (mod p)'}. That is exactly how a prime behaves (step 5 explains why), so this base finds nothing wrong: <b>${Pp} is likely prime</b>.`,tr==='composite'?`But ${Pp} = ${fac}. The base ${A} is a <b>strong liar</b>: a base for which Miller–Rabin says “likely prime” about a composite number. Tab 5 shows how rare they are, and why several random bases are used.`:tr==='prime'?`And ${Pp} really is prime.`:'');
+      if(why==='root')return say('Step 4 · the answer: composite',`${fmt(root)}² ≡ 1 (mod ${Pp}), yet ${fmt(root)} is neither 1 nor −1. Tab 3 showed that a prime has no such square root of 1, so <b>${Pp} is composite</b>, for certain.`,`As a bonus the root gives factors (tab 3): gcd(${fmt(root-1n)}, ${Pp}) = ${fmt(g1)} and gcd(${fmt(root+1n)}, ${Pp}) = ${fmt(g2)}, and ${fmt(g1)} · ${fmt(g2)} = ${Pp}.`);
+      return root!==null?say('Step 4 · the answer: composite',`The chain never reached p − 1. The piece before a<sup>p−1</sup> is ${fmt(root)}, and ${fmt(root)}² ≡ 1 (mod ${Pp}): a square root of 1 other than ±1, which a prime cannot have. So <b>${Pp} is composite</b>, for certain.`,`As a bonus the root gives factors (tab 3): gcd(${fmt(root-1n)}, ${Pp}) = ${fmt(g1)} and gcd(${fmt(root+1n)}, ${Pp}) = ${fmt(g2)}, and ${fmt(g1)} · ${fmt(g2)} = ${Pp}.`)
+        :say('Step 4 · the answer: composite',`The chain never reached p − 1, and a<sup>p−1</sup> mod ${Pp} = ${fmt(ch[u])} is not even 1, so the Fermat check already fails (a prime would give 1): <b>${Pp} is composite</b>.`,'The answer “composite” is certain.');}
+    const fermatSays=fer?`The Fermat test looks only at the last box, a<sup>p−1</sup> mod p = 1, and would say “likely prime”.`:`The Fermat test looks only at the last box, a<sup>p−1</sup> mod p = ${fmt(ch[u])}, and would also say “composite”.`;
+    return say('Step 5 · why this works',`For a prime p the last box a<sup>p−1</sup> is 1 (Fermat), and the box before the first 1 must be −1 (tab 3), unless the chain starts at 1. Miller–Rabin checks exactly this.`,fermatSays+(fer&&!res&&root!==null?` Miller–Rabin also looks at the box before the first 1, here ${fmt(root)}: it is neither 1 nor −1, and that gives ${Pp} away.`:''));
+  },
+  extra:k=>fl(k,[
+    {k:1,h:`<i>p</i> − 1 = 2<sup><i>u</i></sup> · <i>r</i>, &nbsp;<i>r</i> odd`},
+    {k:2,h:`<i>z</i> = <i>a</i><sup><i>r</i></sup> mod <i>p</i>`},
+    {k:3,h:`<i>z</i> = <i>z</i><sup>2</sup> mod <i>p</i>, at most <i>u</i> − 1 times`,s:'stop early when z = 1 or z = p − 1'},
+    {k:4,h:`starts at 1, or reaches <i>p</i> − 1 ⇒ likely prime; &nbsp;otherwise ⇒ composite`,s:'slide 26, lines 4–11'}
+  ],'<p class="fnote">Lecture 8, slide 26 writes the same steps as an algorithm and repeats them s times with random bases. Slide 25 states the theorem behind it.</p>')
+};
+
+/* ======================================================================
+   5 · many rounds: how often one round lies
+   ====================================================================== */
+function roundsS(){return memo('S'+ST.sp,roundsS0)}
+function roundsS0(){
+  const p=ST.sp,bad=[];const ce=candErr(p,'p');if(ce)bad.push(ce);
+  if(p>2000n)bad.push(`p = ${fmt(p)} is too big for the picture: it draws one square per base, for p up to 2000.`);
+  if(bad.length)return{ok:false,bad,p};
+  const tr=truth(p),cls=[],mr=[];let ncf=0,nfl=0,nsl=0;
+  for(let a=2n;a<=p-2n;a++){const g=gcd(a,p),f=g===1n&&ferPass(p,a),m=g===1n&&mrPass(p,a);
+    if(g>1n){cls.push('cf');ncf++}else if(f){cls.push('l');nfl++}else cls.push('w');
+    mr.push(tr==='prime'?'t':g>1n?'cf':m?'l':f?'c':'w');if(m)nsl++}
+  const total=Number(p-3n),fac=tr==='composite'?factorLine(p):null;
+  return{ok:true,p,tr,cls,mr,ncf,nfl,nsl,total,fac};
+}
+const sci=x=>{if(x===0)return'0';if(x>=1e-3)return x.toPrecision(2).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');const[m,e]=x.toExponential(1).split('e');return`${m} · 10<sup>${e.replace('-','−')}</sup>`};
+const POW4=s=>s<=5?`1/${4**s}`:`≈ ${sci(Math.pow(4,-s))}`;
+T.rounds={
+  n(){return roundsS().ok?5:1},
+  bar:()=>numIn('sp','<b>p</b> · an odd candidate up to 2000',ST.sp,'a number or 3*11*17')+
+    exRow([loadBtn('sp=561','561'),loadBtn('sp=703','703 = 19 · 37'),loadBtn('sp=1105','1105'),loadBtn('sp=91','91'),loadBtn('sp=221','221'),loadBtn('sp=1891','1891 = 31 · 61'),loadBtn('sp=97','97, a prime')])+'<div class="err" id="err"></div>'+calcHintSmall,
+  view(k){
+    const S=roundsS();
+    if(!S.ok)return badBox('This candidate does not fit',S.bad,`<div class="row">${loadBtn('sp=561','Back to 561')}</div>`);
+    const{p,tr,ncf,nfl,nsl,total}=S;
+    let h=`<p class="cap2">One square for each base ${rng(p)}${k>=2?': the Miller–Rabin verdict':k===1?': the Fermat verdict':''}</p>`;
+    if(k<2)h+=gridPic({...S,cls:S.cls},k===0?0:2,'fer');else h+=gridPic(S,k,'mr');
+    if(k===0)h+=legend([['n','not tested yet',null]]);
+    if(k===1)h+=tr==='prime'?legend([['t','“likely prime”, and true',total]]):legend([['cf','common factor',ncf],['w','Fermat witness',total-ncf-nfl],['l','Fermat liar',nfl]]);
+    if(k>=2)h+=tr==='prime'?legend([['t','“likely prime”, and true',total]]):legend([['cf','common factor',ncf],['w','witness for both tests',total-ncf-nfl],['c','Fermat liar caught by Miller–Rabin',nfl-nsl],['l','strong liar',nsl]]);
+    if(k===3&&tr!=='prime'){const f=nsl/total;h+=`<div class="meter${QUIET?'':' fade'}"><div class="bar"><div class="fill" style="width:${Math.min(100,100*f)}%"></div><div class="mark" style="left:25%"><span>¼ (the bound)</span></div></div><p>strong liars: <b>${fmt(nsl)}</b> of <b>${fmt(total)}</b> bases = <b>${pct(nsl,total)}</b></p></div>`}
+    if(k===4){const rows=[1,2,5,10,20,40];h+=`<table class="rounds${QUIET?'':' fade'}"><thead><tr><th>rounds s</th><th>at most 4<sup>−s</sup></th>${tr==='composite'?`<th>for ${fmt(p)}</th>`:''}</tr></thead><tbody>${rows.map(s=>`<tr><td>${s}</td><td>${POW4(s)}</td>${tr==='composite'?`<td>${sci((nsl/total)**s)}</td>`:''}</tr>`).join('')}</tbody></table>`}
+    return h+liarPick2(S);
+  },
+  say(k){
+    const S=roundsS();
+    if(!S.ok)return say('Check the candidate','The picture draws one square per base, so it needs an odd candidate from 5 to 2000.');
+    const{p,tr,ncf,nfl,nsl,total,fac}=S,Pp=fmt(p);
+    if(k===0)return say('The question',`One round of Miller–Rabin uses one base. For how many of the bases ${rng(p)} does it lie about p = ${Pp}?`,'A base that makes a composite p pass is called a <b>strong liar</b>.');
+    if(k===1)return tr==='prime'?say('Step 1 · first the Fermat test',`${Pp} is prime, so every base gives 1 and every answer is “likely prime”, correctly.`)
+      :say('Step 1 · first the Fermat test',nfl===0?`As in tab 2: none of the ${fmt(total)} bases is a Fermat liar for ${Pp}${fac?` = ${fac}`:''}.`:`As in tab 2: <b>${fmt(nfl)}</b> of the ${fmt(total)} bases are Fermat liars for ${Pp}${fac?` = ${fac}`:''}.`);
+    if(k===2)return tr==='prime'?say('Step 2 · now Miller–Rabin','For a prime, Miller–Rabin also says “likely prime” for every base: the chain always behaves as tab 4 describes.')
+      :say('Step 2 · now Miller–Rabin',nfl===0?`${Pp} has no Fermat liars, so Miller–Rabin has nothing left to catch: no base says “likely prime”.`:nsl===0?`Miller–Rabin catches all ${fmt(nfl)} of those liars: no base still says “likely prime”, so ${Pp} has no strong liars.`:nsl===nfl?`Miller–Rabin catches none of those ${fmt(nfl)} liars: ${nfl===1?'it still says':nfl===2?'both still say':`all ${fmt(nfl)} still say`} “likely prime”, so every Fermat liar of ${Pp} is also a strong liar${nsl<=12?`, a = ${S.mr.map((c,i)=>c==='l'?i+2:null).filter(x=>x!==null).join(', ')}`:''}.`:`Miller–Rabin catches ${fmt(nfl-nsl)} of those ${fmt(nfl)} liars. Only <b>${fmt(nsl)}</b> base${nsl===1?'':'s'} still say${nsl===1?'s':''} “likely prime”: the strong liars${nsl<=12?`, a = ${S.mr.map((c,i)=>c==='l'?i+2:null).filter(x=>x!==null).join(', ')}`:''}.`,'Every strong liar is also a Fermat liar, because the last box of its chain is 1.');
+    if(k===3)return tr==='prime'?say('Step 3 · the bound','The bound is about composite numbers; a prime has no liars because every answer is true.')
+      :say('Step 3 · at most a quarter',`${nsl===0?'Here no base is a strong liar.':`Here ${pct(nsl,total)} of the bases are strong liars.`} For every odd composite number the share is at most one quarter (Rabin and Monier, 1980). Even the Carmichael numbers that fool the Fermat test cannot get past that.`);
+    return say('Step 4 · several rounds',`Each round takes a new random base. A composite p passes s rounds only if every one of them hits a strong liar, so the chance is at most (1/4)<sup>s</sup> = 4<sup>−s</sup> (slide 26).`,tr==='composite'?(nsl===0?`For ${Pp} itself no base lies, so the chance is 0.`:`For ${Pp} itself it is (${fmt(nsl)}/${fmt(total)})<sup>s</sup>${nsl/total<1/16?', much smaller':nsl/total>0.2?', only a little smaller':', smaller'}.`):'','RSA key generation therefore runs several rounds on every candidate that survives division by small primes: see <a href="rsa.html#kg">key generation</a> on the RSA page.');
+  },
+  extra:k=>fl(k,[
+    {k:2,h:`strong liar ⇒ Fermat liar`,s:'not the other way round'},
+    {k:3,h:`<i>p</i> odd composite ⇒ at most ¼ of the bases are strong liars`,s:'Rabin, Monier (1980)'},
+    {k:4,h:`<i>s</i> rounds: P(composite passes) ≤ 4<sup>−<i>s</i></sup>`,s:'lecture 8, slide 26'}
+  ])
+};
+function liarPick2(S){
+  const a=ST.pick.a;if(!a||a<2n||a>S.p-2n)return'<p class="hint">Click a square to see its chain.</p>';
+  const R=mrRun(S.p,a),g=gcd(a,S.p);
+  return`<p class="pickline">a = <b>${fmt(a)}</b>: ${g>1n?`common factor ${fmt(g)} with ${fmt(S.p)}: a witness`:`chain ${R.ch.map(fmt).join(' → ')}: ${R.res?(S.tr==='prime'?'likely prime (true)':'<b>a strong liar</b>'):R.fer?'a Fermat liar, caught by Miller–Rabin':'a witness for both tests'}`}</p>`;
+}
+
+/* ======================================================================
+   The longer read under each picture, with the reader's own numbers
+   ====================================================================== */
+const box=(t,b,c='')=>`<div class="exb ${c}"><b>${t}</b><div>${b}</div></div>`;
+const EX=b=>box('Example',b),NO=b=>box('Careful',b,'no'),USE=b=>box('In cryptography',b,'use'),HIS=b=>box('History',b);
+const DF=(...ls)=>`<div class="dfm">${ls.map(l=>`<span class="l">${l}</span>`).join('')}</div>`;
+const PAAR='Paar, Pelzl, Güneysu, <cite>Understanding Cryptography</cite>, 2nd ed. (Springer, 2024)';
+const LEC8=(s,t)=>`Lecture 8, <a href="../slides/#08/${s}">slide${t?'s':''} ${s}${t?'–'+t:''}</a>`;
+// Carmichael numbers below a bound, by Korselt's criterion (square-free, and q − 1 divides n − 1 for every prime q dividing n)
+const carmichaels=lim=>memo('C'+lim,()=>{const out=[];for(let n=9n;n<lim;n+=2n){const f=factorsOf(n);if(f.length<2||new Set(f.map(String)).size!==f.length)continue;if(f.every(q=>(n-1n)%(q-1n)===0n))out.push(n)}return out});
+const REFS={
+  fermat:[`${PAAR}, chapter 7, on finding large primes for RSA: section 7.6, “Finding Large Primes”, with 7.6.1 “How Common Are Primes?” and 7.6.2 “Primality Tests”.`,`${LEC8(22,24)}: finding large primes, primality tests, the Fermat test.`,`Why Fermat’s little theorem holds: <a href="crt.html#fermat">the CRT and Fermat page</a>, tab 3. Square and multiply: <a href="rsa.html#sm">the RSA page</a>.`],
+  liars:[`${PAAR}, chapter 7: section 7.6, “Finding Large Primes”, with 7.6.1 “How Common Are Primes?” and 7.6.2 “Primality Tests”.`,`R. D. Carmichael, “Note on a new number theory function”, <cite>Bulletin of the American Mathematical Society</cite> 16(5), pp. 232–238, 1910. <a href="https://doi.org/10.1090/S0002-9904-1910-01892-9">doi:10.1090/S0002-9904-1910-01892-9</a>`,`W. R. Alford, A. Granville, C. Pomerance, “There are infinitely many Carmichael numbers”, <cite>Annals of Mathematics</cite> 139(3), pp. 703–722, 1994. <a href="https://doi.org/10.2307/2118576">doi:10.2307/2118576</a>`,`${LEC8(24)}: “For some numbers (the Carmichael numbers) this test outputs ‘p is likely prime’, although these numbers are composite.”`],
+  roots:[`${PAAR}, chapter 7: section 7.6, “Finding Large Primes”, with 7.6.1 “How Common Are Primes?” and 7.6.2 “Primality Tests”.`,`${LEC8(25)}: the theorem behind the Miller–Rabin test. Counting the square roots of 1 uses the Chinese remainder theorem: <a href="crt.html#crt">the CRT page</a>.`],
+  mr:[`${PAAR}, chapter 7: section 7.6, “Finding Large Primes”, with 7.6.1 “How Common Are Primes?” and 7.6.2 “Primality Tests”.`,`${LEC8(25,26)}: the theorem and the algorithm. On slide 25 the second power should read a<sup>r · 2<sup>j</sup></sup>, the values reached by squaring a<sup>r</sup> again and again.`,`M. R. Albrecht, J. Massimo, K. G. Paterson, J. Somorovsky, “Prime and Prejudice: Primality Testing Under Adversarial Conditions”, <cite>ACM CCS 2018</cite>, pp. 281–298. <a href="https://doi.org/10.1145/3243734.3243787">doi:10.1145/3243734.3243787</a>`,`G. L. Miller, “Riemann’s hypothesis and tests for primality”, <cite>Journal of Computer and System Sciences</cite> 13(3), pp. 300–317, 1976. <a href="https://doi.org/10.1016/S0022-0000(76)80043-8">doi:10.1016/S0022-0000(76)80043-8</a>`,`M. O. Rabin, “Probabilistic algorithm for testing primality”, <cite>Journal of Number Theory</cite> 12(1), pp. 128–138, 1980. <a href="https://doi.org/10.1016/0022-314X(80)90084-0">doi:10.1016/0022-314X(80)90084-0</a>`],
+  rounds:[`${PAAR}, chapter 7: section 7.6, “Finding Large Primes”, with 7.6.1 “How Common Are Primes?” and 7.6.2 “Primality Tests”.`,`${LEC8(26)}: “A composite number is accepted as prime with probability at most 4<sup>−s</sup>.”`,`M. O. Rabin, “Probabilistic algorithm for testing primality”, <cite>Journal of Number Theory</cite> 12(1), pp. 128–138, 1980. <a href="https://doi.org/10.1016/0022-314X(80)90084-0">doi:10.1016/0022-314X(80)90084-0</a>`,`L. Monier, “Evaluation and comparison of two efficient probabilistic primality testing algorithms”, <cite>Theoretical Computer Science</cite> 12(1), pp. 97–108, 1980. <a href="https://doi.org/10.1016/0304-3975(80)90007-9">doi:10.1016/0304-3975(80)90007-9</a>`,`NIST, FIPS 186-5, <cite>Digital Signature Standard (DSS)</cite>, 2023: Appendix B.3 and Table B.1, the Miller–Rabin rounds for RSA primes. <a href="https://doi.org/10.6028/NIST.FIPS.186-5">doi:10.6028/NIST.FIPS.186-5</a>`,`I. Damgård, P. Landrock, C. Pomerance, “Average case error estimates for the strong probable prime test”, <cite>Mathematics of Computation</cite> 61(203), pp. 177–194, 1993. <a href="https://doi.org/10.1090/S0025-5718-1993-1189518-9">doi:10.1090/S0025-5718-1993-1189518-9</a>`]};
+const MORE=id=>box('Read more','<ul>'+REFS[id].filter(x=>!/^[A-Z]+REF$/.test(x)).map(x=>'<li>'+x+'</li>').join('')+'</ul>','bk');
+
+T.fermat.doc=()=>{
+  let S=ferS();const own=S.ok;if(!own){const keep=[ST.fp,ST.fa];[ST.fp,ST.fa]=[91n,2n];S=ferS();[ST.fp,ST.fa]=keep}
+  const{p,a,v,pass,tr,fac}=S,v3=modpow(3n,90n,91n),v2=modpow(2n,90n,91n),m1=modpow(p-1n,p-1n,p);
+  return`<h2>The Fermat primality test</h2>
+  <p class="lead">If p is prime, then a<sup>p−1</sup> mod p = 1 for every base a from 2 to p − 2. The Fermat test turns this around: it picks a base and computes the power. A result other than 1 proves that p is composite.</p>
+  ${DF(`<i>a</i><sup><i>p</i>−1</sup> mod <i>p</i> ≠ 1 &nbsp;⇒&nbsp; <i>p</i> is composite`)}
+  <h3>The algorithm (lecture 8, slide 24)</h3>
+  <ol class="alg"><li>Repeat s times:</li><li class="i1">choose a random base a from {2, 3, …, p − 2};</li><li class="i1">if a<sup>p−1</sup> mod p ≠ 1, return “p is composite”.</li><li>Return “p is likely prime”.</li></ol>
+  <p>s is the security parameter: more rounds, more bases, more chances to find a witness.</p>
+  <h3>Witnesses and liars</h3>
+  <p>A base with a<sup>p−1</sup> mod p ≠ 1 is a <b>witness</b>: it proves p composite. If p is composite and a<sup>p−1</sup> mod p = 1 anyway, the base is a <b>liar</b>. The same number can have both: for 91 = 7 · 13, the base 2 gives 2<sup>90</sup> mod 91 = ${v2} (a witness) and the base 3 gives 3<sup>90</sup> mod 91 = ${v3} (a liar).</p>
+  ${EX(`${own?'Your numbers':'With p = 91 and a = 2'}: ${P(a,p-1n)} mod ${fmt(p)} = ${fmt(v)}, so the test says “${pass?'likely prime':'composite'}”${tr==='composite'?`; in fact ${fmt(p)} = ${fac}`:tr==='prime'?`; in fact ${fmt(p)} is prime`:''}.`)}
+  <h3>Why the bases 1 and p − 1 are left out</h3>
+  <p>1<sup>p−1</sup> = 1 for every p. And p − 1 ≡ −1 (mod p), so (p − 1)<sup>p−1</sup> ≡ (−1)<sup>p−1</sup> = 1 (mod p) because p − 1 is even${own?` (here ${P(p-1n,p-1n)} mod ${fmt(p)} = ${fmt(m1)})`:''}. These two bases say “likely prime” about every odd number, so they can never be witnesses.</p>
+  <h3>The power is cheap</h3>
+  <p>a<sup>p−1</sup> itself is far too long to write down: for a 1024-bit candidate it has hundreds of digits in its exponent alone. Square and multiply never writes it: it squares about once per bit of p − 1 and keeps only remainders mod p. One test costs about as much as one RSA decryption with the same modulus size.</p>
+  ${NO(`A witness proves that p is composite, but it usually does not give a factor of p: only a base that shares a factor with p does, through gcd(a, p) (tab 2). And “likely prime” is not a proof: tab 2 shows composite numbers that fool every base with no common factor.`)}
+  ${USE(`RSA key generation draws random numbers of the right size and tests them for primality (lecture 8, slide 22). In practice it takes odd numbers, throws out those with a small prime factor, and runs a probabilistic test on the rest. That test is Miller–Rabin (tab 4), not the plain Fermat test, because of the Carmichael numbers of tab 2.`)}
+  ${HIS(`Fermat stated his little theorem in a letter of 1640 (see <a href="crt.html#fermat">the CRT and Fermat page</a>). In 1819 Sarrus showed that 341 = 11 · 31 divides 2<sup>340</sup> − 1 although it is not prime, so the base 2 cannot tell 341 from a prime.`)}
+  ${MORE('fermat')}`;
+};
+T.liars.doc=()=>{
+  const C=carmichaels(10000n),k561=[3n,11n,17n].map(q=>`560 = ${fmt(560n/(q-1n))} · ${fmt(q-1n)}`);
+  let S=liarsS();const own=S.ok;
+  return`<h2>Liars, pseudoprimes and Carmichael numbers</h2>
+  <p class="lead">A composite number p with a<sup>p−1</sup> mod p = 1 is called a <b>Fermat pseudoprime</b> to base a, and a is a <b>liar</b> for p. The smallest odd one for base 2 is 341 = 11 · 31; for base 3 it is 91 = 7 · 13.</p>
+  <h3>Carmichael numbers</h3>
+  <p>A <b>Carmichael number</b> is a composite number for which every base with no common factor is a liar. The ones below 10 000 are ${list(C.map(fmt))}. Other composite numbers are much easier to catch: at least half of their bases with no common factor are witnesses.</p>
+  <h3>How to recognise one: Korselt’s criterion</h3>
+  ${DF(`<i>p</i> is a Carmichael number &nbsp;⇔&nbsp; <i>p</i> is composite, has no repeated prime factor, and <i>q</i> − 1 divides <i>p</i> − 1 for every prime <i>q</i> dividing <i>p</i>`)}
+  <p>For 561 = 3 · 11 · 17: ${k561.join(', ')}. Why this makes every base with no common factor a liar: take a with gcd(a, 561) = 1. For each prime factor q, q does not divide a, so Fermat gives a<sup>q−1</sup> ≡ 1 (mod q), and since q − 1 divides 560, also a<sup>560</sup> ≡ 1 (mod q). A number that leaves remainder 1 modulo 3, 11 and 17 leaves remainder 1 modulo 561: that is the Chinese remainder theorem (<a href="crt.html#crt">the CRT page</a>).</p>
+  ${NO(`More rounds of the Fermat test help very little against a Carmichael number whose prime factors are large: only a base with a common factor catches it, and such bases are then very rare. (561 has small factors: 240 of its 558 bases share one, so 5 rounds miss it only with chance (318/558)<sup>5</sup> ≈ 6%.) That is why slide 24 ends with “the Miller–Rabin test is preferred”.`)}
+  ${EX(!own?'Choose an odd candidate up to 2000 above the picture.':S.tr==='prime'?`${fmt(S.p)} is prime: all ${fmt(S.total)} bases give 1, and every answer “likely prime” is true. A prime has no liars.`:`${fmt(S.p)} = ${S.fac}: ${fmt(S.ncf)} bases share a factor, ${fmt(S.nw)} other bases are witnesses and ${fmt(S.nl)} are liars, out of ${fmt(S.total)}.`)}
+  ${HIS(`Václav Šimerka listed the first seven Carmichael numbers, 561 to 8911, in 1885, but his work went unnoticed. A. Korselt stated the criterion above in 1899, without an example. R. D. Carmichael published 561 = 3 · 11 · 17 in 1910, and the numbers were named after him. In 1994 Alford, Granville and Pomerance proved that there are infinitely many of them.`)}
+  ${MORE('liars')}`;
+};
+T.roots.doc=()=>{
+  const r15=[1n,4n,11n,14n],r561=memo('sqrt1-561',()=>{const o=[];for(let x=1n;x<561n;x++)if(x*x%561n===1n)o.push(x);return o});
+  return`<h2>Square roots of 1</h2>
+  <p class="lead">Modulo a prime p, the only numbers whose square is 1 are 1 and p − 1. Modulo a composite number there can be more, and any extra one proves that the number is composite and even shows a factor.</p>
+  ${DF(`<i>p</i> prime: &nbsp;<i>x</i><sup>2</sup> ≡ 1 (mod <i>p</i>) &nbsp;⇒&nbsp; <i>x</i> ≡ 1 or <i>x</i> ≡ −1 (mod <i>p</i>)`)}
+  <h3>Why</h3>
+  <p>x<sup>2</sup> ≡ 1 means that p divides x<sup>2</sup> − 1 = (x − 1)(x + 1). A prime that divides a product divides one of its factors, so x ≡ 1 or x ≡ −1. The step “divides one of the factors” is exactly what fails for a composite number: 15 divides 3 · 5 without dividing 3 or 5.</p>
+  <h3>How many roots a composite number has</h3>
+  <p>For an odd number n with k different prime factors there are 2<sup>k</sup> square roots of 1: modulo each prime power the root can be +1 or −1, and the Chinese remainder theorem (<a href="crt.html#crt">the CRT page</a>) joins every combination into one number below n. So 15 = 3 · 5 has 4 roots (${r15.map(fmt).join(', ')}) and 561 = 3 · 11 · 17 has 8 (${r561.map(fmt).join(', ')}). A prime power such as 25 = 5² has k = 1, so only ±1.</p>
+  <h3>A root gives factors</h3>
+  <p>If z<sup>2</sup> ≡ 1 (mod n) but z is neither 1 nor n − 1, then n divides (z − 1)(z + 1) but neither factor, so gcd(z − 1, n) and gcd(z + 1, n) are factors of n bigger than 1. For odd n their product is n itself. For 561 and z = 67: gcd(66, 561) = 33 and gcd(68, 561) = 17, and 33 · 17 = 561.</p>
+  ${USE(`Miller–Rabin (tab 4) is a hunt for such a z. The same gcd step ends the strongest factoring methods, the quadratic sieve and the number field sieve: they search for x and y with x<sup>2</sup> ≡ y<sup>2</sup> (mod n) but x ≢ ±y, and then gcd(x − y, n) is a factor.`)}
+  ${NO(`Not every composite number has a root other than ±1: prime powers such as 9, 25 or 27 do not. Miller–Rabin still catches them, because for almost every base a<sup>n−1</sup> mod n is not even 1.`)}
+  ${MORE('roots')}`;
+};
+T.mr.doc=()=>{
+  let S=mrS();const own=S.ok;if(!own){const keep=[ST.mp,ST.ma];[ST.mp,ST.ma]=[561n,2n];S=mrS();[ST.mp,ST.ma]=keep}
+  const{p,a,u,r,ch,res,why,tr,fac}=S;
+  return`<h2>The Miller–Rabin test</h2>
+  <p class="lead">Miller–Rabin writes p − 1 = 2<sup>u</sup> · r with r odd and computes the Fermat power a<sup>p−1</sup> in u + 1 pieces, a<sup>r</sup>, a<sup>2r</sup>, …, a<sup>p−1</sup>. It checks them against two facts about primes: the last piece is 1 (Fermat’s little theorem), and the piece just before the first 1 is −1 (the square roots of 1, tab 3), unless the chain already starts with 1.</p>
+  <h3>The theorem (lecture 8, slide 25)</h3>
+  ${DF(`<i>p</i> − 1 = 2<sup><i>u</i></sup> · <i>r</i>, &nbsp;<i>r</i> odd.`,`If a base <i>a</i> has &nbsp;<i>a</i><sup><i>r</i></sup> ≢ 1 &nbsp;and&nbsp; <i>a</i><sup><i>r</i> · 2<sup><i>j</i></sup></sup> ≢ <i>p</i> − 1 (mod <i>p</i>) for every <i>j</i> = 0, 1, …, <i>u</i> − 1,`,`then <i>p</i> is composite.`)}
+  <h3>The algorithm (lecture 8, slide 26)</h3>
+  <ol class="alg"><li>Repeat s times:</li><li class="i1">choose a random base a from {2, 3, …, p − 2};</li><li class="i1">z = a<sup>r</sup> mod p;</li><li class="i1">if z ≠ 1 and z ≠ p − 1:</li><li class="i2">repeat u − 1 times, and stop as soon as z = p − 1:</li><li class="i3">z = z<sup>2</sup> mod p;</li><li class="i3">if z = 1:</li><li class="i4">return “p is composite”;</li><li class="i2">if z ≠ p − 1:</li><li class="i3">return “p is composite”.</li><li>Return “p is likely prime”.</li></ol>
+  <p class="fine">The 11 lines match the 11 numbered lines of slide 26.</p>
+  ${EX(`${own?'Your numbers':'With p = 561 and a = 2'}: ${fmt(p-1n)} = ${u===1?'2':`2${sup(u)}`} · ${fmt(r)}, and the chain is ${ch.map(fmt).join(' → ')}. The round says “${res?'likely prime':'composite'}”${tr==='composite'?` and ${fmt(p)} = ${fac}${res?', so this base is a strong liar':''}`:tr==='prime'?`, and ${fmt(p)} is prime`:''}.`)}
+  <h3>Why a prime always passes</h3>
+  <p>For a prime p the last piece a<sup>p−1</sup> is 1. Look at the first 1 in the chain. Either the chain starts with it (a<sup>r</sup> = 1), or the piece just before it squares to 1, and modulo a prime that piece can only be −1. In both cases the round says “likely prime”. So Miller–Rabin never calls a prime composite: the answer “composite” is always right.</p>
+  <h3>What it costs</h3>
+  <p>The pieces are the same squarings that square and multiply would do anyway for a<sup>p−1</sup>, so one round costs about one modular exponentiation, the same as one Fermat test.</p>
+  ${NO(`Use random bases. Some composite numbers pass a fixed list of bases: 2047 = 23 · 89 passes base 2, and 1 373 653 = 829 · 1657 passes both base 2 and base 3 (try them above the picture). Nobody built these two; they are simply the smallest such numbers. For a fixed list, such numbers can also be built on purpose: in 2018 researchers built composite numbers that several cryptographic libraries accepted as prime (Albrecht and others). For numbers below a known bound a fixed list is enough: every odd composite number below 1 373 653 fails base 2 or base 3.`)}
+  ${USE(`Most RSA keys start with primes found this way. (FIPS 186-5 also allows provable primes, which are built together with a proof that they are prime, without Miller–Rabin.) The RSA page generates a real key in your browser and counts the candidates that Miller–Rabin throws out: <a href="rsa.html#kg">key generation</a>.`)}
+  ${HIS(`Gary L. Miller described the test in 1976 as a deterministic algorithm that is correct if the extended Riemann hypothesis holds. In 1980 Michael O. Rabin turned it into the randomized test used today, with at most a quarter of the bases lying. Since 2002 there has also been a deterministic polynomial-time test (Agrawal, Kayal and Saxena, published in 2004), but Miller–Rabin is much faster, and it is what key generation normally uses.`)}
+  ${MORE('mr')}`;
+};
+T.rounds.doc=()=>{
+  let S=roundsS();const own=S.ok&&S.tr==='composite';
+  return`<h2>How many rounds</h2>
+  <p class="lead">One round with a random base calls an odd composite number “likely prime” with probability at most 1/4. With s rounds and independent random bases, the probability is at most 4<sup>−s</sup> (lecture 8, slide 26).</p>
+  ${DF(`P(a composite <i>p</i> passes <i>s</i> rounds) ≤ (1/4)<sup><i>s</i></sup> = 4<sup>−<i>s</i></sup>`)}
+  <h3>Where the 1/4 comes from</h3>
+  <p>Rabin and Monier proved in 1980 that an odd composite number p &gt; 9 has at most φ(p)/4 strong liars among the bases 1, …, p − 1, where φ(p) counts the numbers from 1 to p − 1 with no common factor with p (<a href="numtheory.html#phi">Euler’s φ</a>). That is at most a quarter of them, and most composite numbers have far fewer. Among the odd composite numbers from 15 to 5000, 1891 = 31 · 61 comes closest to a quarter: it has exactly φ(1891)/4 = 450 strong liars among the bases 1, …, 1890, which is 23.8% (448 of the 1888 bases 2, …, 1889 that the test uses, 23.7%). 15, 91 and 703 also have exactly φ(p)/4 strong liars, but they are a smaller share of all bases.</p>
+  <p class="fine">p = 9 is left out of the theorem: its strong liars 1 and 8 are more than φ(9)/4 = 1.5. Neither is among the bases 2, …, 7 that the test uses, so the test never lies about 9.</p>
+  ${EX(own?`${fmt(S.p)} = ${S.fac}: ${S.nfl===0?`none of the ${fmt(S.total)} bases is a Fermat liar, so none is a strong liar either`:S.nsl<S.nfl?`${fmt(S.nfl)} Fermat liars, but only ${fmt(S.nsl)} strong liar${S.nsl===1?'':'s'} among ${fmt(S.total)} bases (${pct(S.nsl,S.total)})`:`${fmt(S.nfl)} Fermat liar${S.nfl===1?'':'s'} among ${fmt(S.total)} bases, and every one of them is a strong liar too (${pct(S.nsl,S.total)})`}.`:'561 = 3 · 11 · 17: 318 Fermat liars, but only 8 strong liars among 558 bases (1.43%).')}
+  <h3>Every strong liar is a Fermat liar</h3>
+  <p>If a round says “likely prime”, then some piece of the chain was 1 or −1, so every later piece, and in particular a<sup>p−1</sup>, is 1. So Miller–Rabin can only be fooled by a base that also fools the Fermat test: never by more bases, and often by far fewer (561: 8 instead of 318). For some numbers the two sets are equal: for 25 both are the bases 7 and 18.</p>
+  ${NO(`The bound needs fresh random bases. Repeating the same base, or using a short fixed list, does not multiply the protection: 2047 passes base 2 every time.`)}
+  ${USE(`The US standard for RSA key generation, FIPS 186-5 (2023), asks for at least 4 Miller–Rabin rounds on each candidate when p and q have 1024 bits, for an error probability of at most 2<sup>−100</sup> (5 rounds for 2<sup>−112</sup>), and 2 rounds when they have 2048 bits (again 2<sup>−100</sup>; 4 rounds for 2<sup>−144</sup>) (Table B.1). Here the error probability is the chance that a random candidate which passed every round is composite, not the chance that a given composite passes; FIPS 186-5 warns about this difference in Appendix C.1. For random candidates Damgård, Landrock and Pomerance (1993) showed that this error is far below 4<sup>−s</sup>, so a few rounds suffice where the worst-case bound would need 50 (4<sup>−50</sup> = 2<sup>−100</sup>). The worst-case bound 4<sup>−s</sup> still matters when someone else chooses the number to be tested.`)}
+  ${MORE('rounds')}`;
+};
+
+/* ---------- a quick question per tab, computed here ---------- */
+const QZ={
+  fermat:(()=>{const v=modpow(2n,90n,91n);return{q:`2⁹⁰ mod 91 = ${v}. What does the Fermat test conclude about 91?`,o:['91 is prime','91 is composite, for certain','Nothing: the base was wrong'],a:1,why:`${v} ≠ 1, and a prime always gives 1. So 91 is composite (91 = 7 · 13), even though the test found no factor.`}})(),
+  liars:{q:'561 = 3 · 11 · 17. Which bases make the Fermat test say “likely prime”?',o:['Every base from 2 to 559','Every base with no common factor with 561','Only the base 2'],a:1,why:'561 is a Carmichael number: every base with no common factor gives a⁵⁶⁰ mod 561 = 1. Bases with a common factor, such as 3 or 33, are witnesses.'},
+  roots:{q:'Modulo 15, which x has x² mod 15 = 1 but is neither 1 nor 14?',o:['4','5','7'],a:0,why:'4² = 16 = 1 · 15 + 1. And gcd(4 − 1, 15) = 3 and gcd(4 + 1, 15) = 5 are the factors of 15.'},
+  mr:{q:'p = 97, a = 2: 96 = 2⁵ · 3 and the chain is 8 → 64 → 22 → 96. What does the round say?',o:['composite','likely prime','square once more first'],a:1,why:'96 = p − 1 ≡ −1 (mod 97). After −1 every square is 1, as for a prime, so the round says “likely prime” (and 97 is prime).'},
+  rounds:{q:'One round lies with probability at most ¼. What bound does slide 26 give for 10 rounds?',o:['¼ · 10 = 2.5','4⁻¹⁰ ≈ 9.5 · 10⁻⁷','¼'],a:1,why:'The rounds use independent random bases, so the chances multiply: (¼)¹⁰ = 1/1 048 576 ≈ 9.5 · 10⁻⁷.'}
+};
+/* ---------- the walkthrough: one step at a time ---------- */
+const NARROW=matchMedia('(max-width:1000px)'),RM=matchMedia('(prefers-reduced-motion: reduce)'),ROOM={k:'',h:0};
+// The text changes length from step to step. Room is kept for the longest text of the open walkthrough,
+// so the picture and the card under the text stay where they are
+function holdRoom(t,n,k){
+  const ex=$('#explain');ex.style.minHeight=ex.style.marginBottom='';
+  if(n<2)return;
+  const ck=[ST.tab,ex.clientWidth,ST.fp,ST.fa,ST.lp,ST.rn,ST.mp,ST.ma,ST.sp].join('|');
+  if(ROOM.k!==ck){let h=0;for(let j=0;j<n;j++){ex.innerHTML=t.say(j);h=Math.max(h,ex.offsetHeight)}ex.innerHTML=t.say(k);ROOM.k=ck;ROOM.h=h}
+  if(NARROW.matches)ex.style.minHeight=ROOM.h+'px';else ex.style.marginBottom=Math.max(0,ROOM.h-ex.offsetHeight)+'px';
+}
+let lastDoc='';
+function show(){
+  const t=T[ST.tab],n=t.n(),k=clamp(ST.step[ST.tab]||0,0,n-1);ST.step[ST.tab]=k;
+  stage.innerHTML=t.view(k);$('#explain').innerHTML=t.say(k);$('#extra').innerHTML=t.extra(k)+quiz(ST.tab);
+  const dc=$('#doc'),dh=t.doc?t.doc(k):'';dc.hidden=!dh;if(dh!==lastDoc){dc.innerHTML=dh;lastDoc=dh}
+  holdRoom(t,n,k);
+  $('#ctrl').hidden=n<2;$('#prog').textContent=n>1?`Step ${k} of ${n-1}`:'';$('#pfill').style.width=n>1?`${100*k/(n-1)}%`:'0';
+  $('#bBack').disabled=$('#bReset').disabled=k===0;$('#bStep').disabled=k>=n-1;
+  // a long table of powers: keep its marked row in view
+  const hl=stage.querySelector('.pwbox tr.ans, .pwbox tr.one, .pwbox tr.bad');
+  if(hl){const bx=hl.closest('.pwbox');if(bx.scrollHeight>bx.clientHeight+4)bx.scrollTop=Math.max(0,hl.offsetTop-bx.clientHeight/2)}
+}
+const speed=()=>+$('#spd').value;
+function setPlaying(on){ST.playing=on;if(ST.playT){clearTimeout(ST.playT);ST.playT=null}$('#bPlay').textContent=on?'❚❚ Pause':'▶ Play';if(on)tickPlay()}
+function tickPlay(){ST.playT=setTimeout(()=>{ST.playT=null;const n=T[ST.tab].n(),k=ST.step[ST.tab]||0;if(k>=n-1){setPlaying(false);return}ST.step[ST.tab]=k+1;show();if(k+1>=n-1)setPlaying(false);else tickPlay()},(RM.matches?900:2400)/speed())}
+function setBar(){const t=T[ST.tab],b=$('#bar');b.hidden=!t.bar;b.innerHTML=t.bar?t.bar():''}
+function setTab(id){
+  setPlaying(false);ST.tab=id;ST.pick={};$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));setBar();show();
+  try{localStorage.setItem('primality-tab',id);history.replaceState(null,'','#'+id)}catch(e){}
+}
+
+/* ---------- events ---------- */
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+$('#bStep').onclick=()=>{setPlaying(false);ST.step[ST.tab]=(ST.step[ST.tab]||0)+1;show()};
+$('#bBack').onclick=()=>{setPlaying(false);ST.step[ST.tab]=(ST.step[ST.tab]||0)-1;show()};
+$('#bReset').onclick=()=>{setPlaying(false);ST.step[ST.tab]=0;show()};
+$('#bPlay').onclick=()=>{if(ST.playing){setPlaying(false);return}const n=T[ST.tab].n();if(n<2)return;if((ST.step[ST.tab]||0)>=n-1){ST.step[ST.tab]=0;show()}setPlaying(true)};
+document.addEventListener('click',e=>{
+  const ld=e.target.closest('[data-load]');if(ld){setPlaying(false);for(const kv of ld.dataset.load.split(',')){const[key,v]=kv.split('=');ST[key]=B(v)}ST.pick={};setBar();show();return}
+  const go=e.target.closest('[data-go]');if(go){setTab(go.dataset.go);window.scrollTo({top:$('#tabs').offsetTop-8,behavior:RM.matches?'auto':'smooth'});return}
+  const ga=e.target.closest('[data-a]');if(ga){const a=B(ga.dataset.a);ST.pick.a=ST.pick.a===a?null:a;QUIET=true;show();QUIET=false;return}
+  const st=e.target.closest('[data-step]');if(st){setPlaying(false);ST.step[ST.tab]=+st.dataset.step;show();return}
+  const qz=e.target.closest('[data-qz]');if(qz){const[id,i]=qz.dataset.qz.split(',');ST.q[id]=+i;$('#qz-'+id).outerHTML=quiz(id);return}
+});
+const RULES={
+  fp:[5n,40,'p: an odd whole number from 5 up, at most 40 digits.'],fa:[2n,40,'a: a whole number from 2 up, at most 40 digits.'],
+  lp:[5n,4,'p: an odd whole number from 5 to 2000.'],rn:[3n,6,'n: an odd whole number from 3 to 100 001.'],
+  mp:[5n,40,'p: an odd whole number from 5 up, at most 40 digits.'],ma:[2n,40,'a: a whole number from 2 up, at most 40 digits.'],
+  sp:[5n,4,'p: an odd whole number from 5 to 2000.']};
+document.addEventListener('input',e=>{
+  const i=e.target.closest('[data-in]');if(!i)return;
+  const key=i.dataset.in,err=$('#err'),[min,dg,msg]=RULES[key],r=evalInt(i.value),tell=m=>{if(err)err.textContent=m};
+  setEq(i,r);
+  if(r.empty){tell('');return}
+  if(r.err){tell(msg.split(':')[0]+': '+r.err);return}
+  if(r.v<min||digits(r.v)>dg){tell(msg);return}
+  tell('');setPlaying(false);ST[key]=r.v;ST.pick={};show();
+});
+document.addEventListener('keydown',e=>{
+  if((e.target.closest&&e.target.closest('input,select,textarea'))||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){if(!$('#bStep').disabled)$('#bStep').click();e.preventDefault()}
+  else if(e.key==='ArrowLeft'){if(!$('#bBack').disabled)$('#bBack').click();e.preventDefault()}
+  else if(e.key===' '&&T[ST.tab].n()>1&&!(e.target.closest&&e.target.closest('button'))){$('#bPlay').click();e.preventDefault()}
+});
+let startTab='fermat';
+try{const h=location.hash.slice(1),t=localStorage.getItem('primality-tab');if(T[h])startTab=h;else if(t&&T[t])startTab=t}catch(e){}
+setTab(startTab);
+</script>
+</body>
+</html>
