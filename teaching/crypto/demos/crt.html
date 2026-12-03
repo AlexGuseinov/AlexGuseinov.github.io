@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Chinese remainder theorem and Fermat’s little theorem</title>
+<style>
+:root{
+  --bg:#f6f5f1;--panel:#ffffff;--ink:#1c1b19;--muted:#5f5e58;--faint:#9a988f;--line:#e3e1d9;--line2:#c4c1b6;
+  --accent:#1d5fa6;--accentBg:#e8f0fa;--onAccent:#ffffff;--okBg:#e3f2e8;--ok:#1f7a45;
+  --xor:#c8372d;--xorBg:#fbe9e7;--key:#7d55c7;--keyBg:#f0eafb;--amb:#b8690f;--ambBg:#fbefdc;
+  --n0:#2f6fd0;--n1:#2f9e6a;--n2:#b8690f;--n3:#7d55c7;--n4:#c8372d;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --math:"STIX Two Text",Cambria,Georgia,"Times New Roman",serif;
+  --cs:32px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141416;--panel:#1d1d20;--ink:#ecebe6;--muted:#a9a8a1;--faint:#6d6c67;--line:#2c2c31;--line2:#4d4d55;
+  --accent:#8ab8ee;--accentBg:#1c2a3b;--onAccent:#0d1722;--okBg:#173323;--ok:#5fd08f;
+  --xor:#f07a70;--xorBg:#3a1f1d;--key:#b49aec;--keyBg:#272036;--amb:#f0a35e;--ambBg:#3a2716;
+  --n0:#5a8fe8;--n1:#45b882;--n2:#f0a35e;--n3:#b49aec;--n4:#f07a70;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 16px}
+header.wrap{padding-top:18px;padding-bottom:4px}
+h1{font-size:25px;line-height:1.2;margin:0 0 4px}
+.sub{margin:0;color:var(--muted);font-size:14px}
+.by{margin:4px 0 0;color:var(--muted);font-size:14px}
+.by b{color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 12px}
+.tabs button{font-size:15px;padding:8px 14px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:14px;align-items:start}
+.panel{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);overflow:auto}
+.stage{padding:16px;min-width:0}
+@media (max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}.panel{display:contents}.c-ctrl{order:1}#explain{order:2}.stage{order:3}#extra{order:4}}
+@media (max-width:560px){:root{--cs:25px}.stage{padding:12px 10px}}
+
+button{font:inherit;font-size:14px;padding:7px 12px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:7px 14px}
+.seg button.on{background:var(--accent);color:var(--onAccent)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.row+.row{margin-top:10px}
+[hidden]{display:none!important}
+select,input[type=text],input[type=number]{font:14px var(--mono);padding:6px 8px;border:1px solid var(--line2);border-radius:7px;background:var(--panel);color:var(--ink)}
+input[type=text]{width:70px;text-transform:uppercase}input[type=number]{width:74px}
+label.inl{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+input[type=range]{width:110px;accent-color:var(--accent)}
+.prog{font-size:13px;color:var(--muted)}
+.pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--accent);transition:width .2s}
+#explain{font-size:16px}
+#explain p{margin:0 0 8px}
+#explain p:last-child{margin-bottom:0}
+#explain .step{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+#extra{font-size:14px}
+#extra h3,.h3{font-size:14px;margin:0 0 8px;color:var(--muted);font-weight:600}
+#extra p{margin:0 0 8px}
+.fm{display:block;font:12.5px/1.6 var(--mono);padding:7px 10px;margin:6px 0;border-radius:7px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow-wrap:anywhere}
+.note{display:block;padding:8px 10px;border-radius:7px;background:var(--okBg);font-size:14px;border-left:3px solid var(--ok)}
+.warn{display:block;padding:8px 10px;border-radius:7px;background:var(--xorBg);font-size:14px;border-left:3px solid var(--xor)}
+.cy{color:var(--ok);font-weight:700}.cn{color:var(--xor);font-weight:700}
+.inbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.flh{font-size:13px;color:var(--muted)}
+.flh b{color:var(--ink)}
+.err{color:var(--xor);font-size:13px;flex-basis:100%}
+.err:empty{display:none}
+.sec{margin-top:22px}
+.pics-s{font-size:13px;color:var(--muted);max-width:68ch;margin:0 0 10px}
+.scroll{overflow-x:auto;max-width:100%}
+footer.wrap{color:var(--faint);font-size:12px;padding-top:16px;padding-bottom:24px}
+.qz{margin-top:12px;padding:10px 12px;border-radius:9px;border-left:3px solid var(--accent);background:var(--accentBg)}
+.qzt{font:700 12.5px var(--sans);color:var(--accent);margin-bottom:3px}
+.qz p{margin:0 0 7px;font-size:14px}
+.qzo{display:flex;flex-direction:column;gap:5px}
+.qzo button{text-align:left;font-size:13.5px;padding:5px 10px;background:var(--panel)}
+.qzo button:disabled{opacity:1}
+.qzo button.ok{background:var(--okBg);border-color:var(--ok);font-weight:600}
+.qzo button.no{background:var(--xorBg);border-color:var(--xor)}
+.qzo button.dim{opacity:.5}
+.qz .qzw{margin:8px 0 0}
+@keyframes come{from{opacity:0;transform:translateY(4px)}}
+.nw{animation:come .35s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.chk{list-style:none;margin:14px auto 0;padding:0;max-width:440px;font-size:14.5px}
+.chk li{display:flex;gap:10px;align-items:baseline;padding:5px 2px;border-bottom:1px solid var(--line)}
+.chk li.todo{color:var(--faint)}
+.chk li b{flex:none;width:18px;text-align:center}
+.chk li.now{background:var(--ambBg)}
+.verdict{margin:14px auto 0;max-width:560px;text-align:center}
+.verdict span{display:inline-block;padding:7px 14px;border-radius:999px;font-weight:600;font-size:14.5px}
+.verdict .y{background:var(--okBg);color:var(--ok)}.verdict .n{background:var(--xorBg);color:var(--xor)}
+.calc{margin:14px auto 0;max-width:560px;display:grid;gap:6px}
+.calc div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent);font:13.5px var(--mono)}
+.calc div b{font:600 13px var(--sans);color:var(--muted)}
+.calc div.now{background:var(--ambBg)}
+table.map{border-collapse:collapse;width:100%;font-size:14.5px}
+table.map th,table.map td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.map th{font-size:13px;color:var(--muted);font-weight:600}
+table.map td:first-child{white-space:nowrap;font-weight:600}
+table.map .ex{font:14px var(--mono)}
+.tag{display:inline-block;font:600 11.5px var(--sans);padding:2px 8px;border-radius:10px;margin-right:6px}
+.tag.g{background:var(--accentBg);color:var(--accent)}.tag.r{background:var(--ambBg);color:var(--amb)}.tag.f{background:var(--okBg);color:var(--ok)}
+dl.words{margin:0}
+dl.words dt{font-weight:700;margin-top:8px}
+dl.words dt:first-child{margin-top:0}
+dl.words dd{margin:0;color:var(--muted)}
+.chk li[data-step]{cursor:pointer}
+.chk li[data-step]:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.pickline{margin:10px auto 0;max-width:600px;text-align:center;font:13.5px var(--mono);color:var(--muted);min-height:22px}
+.pickline b{color:var(--ink)}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:8px 0 0}
+/* the longer read under the picture */
+.doc{padding:22px 26px 26px}
+.doc h2{font:700 24px/1.25 var(--math);margin:0 0 8px}
+.doc h3{font-size:16px;font-weight:700;margin:22px 0 6px}
+.doc p,.doc .pts{max-width:72ch;font-size:15.5px;margin:0 0 10px}
+.doc .lead{font-size:17px}
+.doc .pts{padding-left:22px}.doc .pts li{margin:0 0 6px}
+.doc .fine{font-size:13.5px;color:var(--muted)}
+.exb{margin:8px 0 12px;padding:9px 12px;border-radius:8px;border-left:3px solid var(--accent);background:var(--accentBg);font-size:15px;max-width:72ch;overflow-wrap:anywhere}
+.exb>b{display:block;font-size:12.5px;color:var(--accent);margin-bottom:2px}
+.exb.no{border-color:var(--xor);background:var(--xorBg)}.exb.no>b{color:var(--xor)}
+.exb.use{border-color:var(--ok);background:var(--okBg)}.exb.use>b{color:var(--ok)}
+.m{font:13.5px/1.7 var(--mono)}
+.pl{font:italic 16px var(--math)}.pl sup{font-style:normal;font-size:.68em}
+table.cmp3{border-collapse:collapse;font-size:14.5px;margin:6px 0 4px}
+table.cmp3 th,table.cmp3 td{padding:7px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.cmp3 th{font-size:13px;color:var(--muted);font-weight:600}
+table.cmp3 td:first-child{color:var(--muted);white-space:nowrap}
+/* wide screens: the documentation follows the picture directly, and the side panel runs along both */
+@media (min-width:1001px){.layout{grid-template-rows:auto 1fr}.stage{grid-column:1;grid-row:1}.doc{grid-column:1;grid-row:2}.panel{grid-column:2;grid-row:1/span 2}}
+@media (max-width:1000px){.doc{order:4}#extra{order:5}}
+@media (max-width:560px){.doc{padding:16px 16px 18px}}
+/* one colour per job a number has in a division */
+.ra{color:var(--n0)}.rb{color:var(--n3)}.rq{color:var(--n2)}.rr{color:var(--n1)}.rz{color:var(--faint)}.rx{color:var(--n4)}
+input[type=text].num{width:180px;text-transform:none;font:500 17px/1.3 var(--mono);padding:8px 11px;border-radius:9px;transition:border-color .15s,box-shadow .15s}
+input[type=text].num:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line2))}
+input[type=text].num:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+input[type=text].num::placeholder{font:400 14px var(--sans);color:var(--faint)}
+.inbar .flh{font-size:14px;min-height:22px}
+.eqv{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 13px/20px var(--mono);white-space:nowrap;vertical-align:middle}
+.eqv:empty{display:none}
+.inbar .hint2{flex-basis:100%;margin:0;font-size:13px;color:var(--muted)}
+@media (max-width:560px){input[type=text].num{width:150px}}
+.inbar .row button{font-size:13px;padding:6px 10px}
+.doc a,#explain a,#extra a{color:var(--accent)}
+.doc ul,.doc ol{max-width:72ch;font-size:15.5px;margin:0 0 10px;padding-left:22px}
+.doc li{margin:0 0 5px}
+.exb.bk{border-color:var(--key);background:var(--keyBg)}.exb.bk>b{color:var(--key)}
+.exb ul{margin:0;padding-left:18px;font-size:14.5px}
+/* a step's computation: the words on top, the numbers under them */
+.bench{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-end;justify-content:center;margin:16px auto 0;padding:10px 16px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);max-width:660px}
+.bench .bt{display:flex;flex-direction:column;align-items:center;gap:1px}
+.bench .bt i{font:12px var(--sans);font-style:normal;color:var(--muted)}
+.bench .bt b{font:700 23px var(--mono)}
+.bench .op{font:22px var(--mono);color:var(--muted);padding-bottom:1px}
+.bench.sm .bt b,.bench.sm .op{font-size:18px}
+.bnote{font-size:14px;color:var(--muted);text-align:center;margin:8px auto 0;max-width:660px}
+.bnote b{color:var(--ink);font-family:var(--mono);font-weight:600}
+@media (max-width:560px){.bench .bt b,.bench .op{font-size:19px}.bench.sm .bt b,.bench.sm .op{font-size:16px}.bench{gap:6px 8px;padding:9px 10px 10px}}
+/* a number as rows of dots */
+svg.dots{display:block;width:100%;height:auto;margin:0 auto}
+.dots .d{fill:var(--n0)}
+.dots .d.r{fill:var(--n1)}
+.dots .grp{fill:color-mix(in srgb,var(--n3) 9%,var(--panel));stroke:var(--n3);stroke-width:1.4}
+.dots .rem{fill:color-mix(in srgb,var(--n1) 12%,var(--panel));stroke:var(--n1);stroke-width:1.6}
+.dots .gl{font:13px var(--mono);fill:var(--n3)}
+.dots .rl{font:700 13px var(--mono);fill:var(--n1)}
+.dots .al{font:700 13px var(--mono);fill:var(--n0)}
+.dots g[data-step]{cursor:pointer}
+.dots g[data-step]:hover .grp,.dots g[data-step]:hover .rem{stroke-width:2.6}
+/* a number as a length */
+svg.nl{display:block;width:100%;max-width:720px;height:auto;margin:0 auto}
+.nl .whole{fill:color-mix(in srgb,var(--n0) 14%,var(--panel));stroke:var(--n0);stroke-width:1.4}
+.nl .seg{fill:color-mix(in srgb,var(--n3) 12%,var(--panel));stroke:var(--n3);stroke-width:1.4}
+.nl .rem{fill:color-mix(in srgb,var(--n1) 24%,var(--panel));stroke:var(--n1);stroke-width:1.6}
+.nl [data-step]{cursor:pointer}
+.nl .ax{stroke:var(--line2);stroke-width:1.4}
+.nl .tk{font:11.5px var(--mono);fill:var(--muted);text-anchor:middle}
+.nl .lb{font:700 13px var(--mono);text-anchor:middle}
+.nl .lb.b{fill:var(--n3)}.nl .lb.r{fill:var(--n1)}.nl .lb.a{fill:var(--n0)}.nl .lb.x{fill:var(--n4)}
+.nl .arc{fill:none;stroke-width:2}
+.nl .arc.r{stroke:var(--n1)}.nl .arc.x{stroke:var(--n4);stroke-dasharray:4 4}
+.nl .pt{fill:var(--n0);stroke:var(--panel);stroke-width:2}
+/* divisors */
+.strip{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:0 auto;max-width:700px}
+.strip i{font-style:normal;min-width:36px;text-align:center;border-radius:6px;background:color-mix(in srgb,var(--ink) 5%,transparent);padding:3px 4px 4px;font:700 14px/1.25 var(--mono)}
+.strip i small{display:block;font:11px var(--mono);color:var(--muted);font-weight:400}
+.strip i.z{background:var(--okBg);color:var(--ok)}
+.strip i.one{background:var(--okBg);color:var(--ok);outline:2px solid var(--ok);outline-offset:-2px}
+.strip i.mg{background:var(--xorBg);color:var(--xor)}
+.cap2{font-size:13.5px;color:var(--muted);text-align:center;margin:0 0 8px}
+.cap2 b{color:var(--ink)}
+.dvr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:start;margin:0 0 12px}
+.dvr .dl{font-size:13.5px;color:var(--muted);padding-top:5px}
+.dvr .dl b{color:var(--ink);font-family:var(--mono)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.chips button,.chips i{font:600 13.5px var(--mono);font-style:normal;padding:4px 9px;border-radius:7px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
+.chips i.more{border-style:dashed;color:var(--muted);font-weight:400}
+.chips .c{background:var(--ambBg);border-color:var(--amb);color:var(--amb)}
+.chips .g{background:var(--okBg);border-color:var(--ok);color:var(--ok);font-size:16px;padding:4px 12px}
+.chips .pk{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:700px){.dvr{grid-template-columns:minmax(0,1fr);gap:4px}.dvr .dl{padding:0}}
+/* Euclid: the lines of divisions, and the rectangle cut into squares */
+.duo2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
+.duo2.one{grid-template-columns:minmax(0,1fr)}
+@media (max-width:1180px){.duo2{grid-template-columns:minmax(0,1fr)}}
+.lad{display:grid;grid-template-columns:repeat(7,auto);justify-content:center;gap:2px 8px;font:700 20px var(--mono);align-items:center}
+.lad .row{display:contents;cursor:pointer}
+.lad .n{text-align:right;padding:3px 7px;border-radius:7px}
+.lad .o{color:var(--muted);font-weight:400}
+.lad .arw{color:var(--faint);font:400 17px var(--sans);text-align:center;line-height:1.05}
+.lad .row.cur .n{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.lad .row:hover .n{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.lad .row.fut>*,.lad .arw.fut{visibility:hidden}
+.lad .n.g{outline:2.5px solid var(--n1);outline-offset:1px;background:var(--okBg);color:var(--n1)}
+.lad.sm{font-size:16px}
+@media (max-width:560px){.lad{font-size:16px;gap:2px 4px}.lad .n{padding:3px 4px}.lad.sm{font-size:13.5px}}
+svg.til{display:block;width:100%;max-width:580px;height:auto;margin:0 auto}
+.til rect.sq{stroke-width:1.5;cursor:pointer}
+.til rect.sq:hover{stroke-width:3}
+.til .c0{fill:color-mix(in srgb,var(--n0) 16%,var(--panel));stroke:var(--n0)}
+.til .c1{fill:color-mix(in srgb,var(--n3) 16%,var(--panel));stroke:var(--n3)}
+.til .c2{fill:color-mix(in srgb,var(--n2) 18%,var(--panel));stroke:var(--n2)}
+.til .c3{fill:color-mix(in srgb,var(--n4) 14%,var(--panel));stroke:var(--n4)}
+.til rect.gq{fill:color-mix(in srgb,var(--n1) 32%,var(--panel));stroke:var(--n1)}
+.til .rest{fill:none;stroke:var(--muted);stroke-dasharray:6 5;stroke-width:1.5}
+.til .frame{fill:none;stroke:var(--line2);stroke-width:1.2}
+.til text{font:600 13px var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.til text.dm{font:12.5px var(--mono);fill:var(--muted)}
+.til text.rs{font:12.5px var(--mono);fill:var(--muted);font-weight:400}
+table.pairs{border-collapse:collapse;margin:14px auto 0;font:14px var(--mono)}
+table.pairs th,table.pairs td{padding:5px 14px;border-bottom:1px solid var(--line);text-align:left}
+table.pairs th{font:600 12.5px var(--sans);color:var(--muted)}
+/* extended Euclid: the table, and the lines of the backward way */
+table.xt{border-collapse:collapse;margin:0 auto;font:15.5px var(--mono)}
+table.xt th,table.xt td{padding:7px 16px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.xt th{font:600 12.5px var(--sans);color:var(--muted);vertical-align:bottom}
+table.xt th small{display:block;font-weight:400}
+table.xt tr[data-step]{cursor:pointer}
+table.xt tr[data-step]:hover td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+table.xt tr.cur td{background:var(--ambBg)}
+table.xt tr.ans td{background:var(--okBg);font-weight:700}
+table.xt tr.zero td{color:var(--faint)}
+table.xt tr.fut td{visibility:hidden}
+table.xt td.ck{color:var(--muted);font-size:13px;text-align:left}
+table.xt .hid{visibility:hidden}
+table.xt td.pick{outline:2.5px solid var(--n1);outline-offset:-3px}
+/* tab 8: the calculator */
+.cxw .blk{padding:4px 0 18px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.cxw .blk:last-child{border-bottom:0;margin-bottom:0;padding-bottom:4px}
+.cxw h3{font:600 14px var(--sans);color:var(--muted);text-align:center;margin:0}
+.cxw .bench{margin-top:10px}
+.elines{font:15px/1.75 var(--mono);text-align:center;margin:10px auto 0;max-height:250px;overflow:auto;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:660px;margin:12px auto 0}
+.two>div{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);min-width:0}
+.two>div.main{border-color:var(--n1);box-shadow:inset 0 0 0 1px var(--n1)}
+.two small{display:block;font:600 12.5px var(--sans);color:var(--muted)}
+.two .big{display:block;font:700 26px var(--mono);color:var(--n1);margin:2px 0}
+.two .ck{font:13.5px/1.5 var(--mono);overflow-wrap:anywhere}
+.two .from{display:inline-block;font:600 11.5px var(--sans);padding:1px 8px;border-radius:10px;background:var(--ambBg);color:var(--amb);margin-top:6px}
+details.how{max-width:660px;margin:14px auto 0}
+details.how summary{cursor:pointer;color:var(--accent);font-size:14px;text-align:center;margin-bottom:10px}
+@media (max-width:560px){.two{grid-template-columns:minmax(0,1fr)}.elines{font-size:13.5px}}
+@media (max-width:640px){table.xt{font-size:13.5px}table.xt th,table.xt td{padding:6px 8px}table.xt .ck{display:none}}
+.calc div{grid-template-columns:118px minmax(0,1fr)}
+.bw{max-width:620px;margin:0 auto;display:grid;gap:6px}
+.bw .h3{margin:10px 0 0}
+.bw .h3:first-child{margin-top:0}
+.bw div.ln{font:15.5px var(--mono);padding:7px 12px;border-radius:8px;background:color-mix(in srgb,var(--ink) 5%,transparent);overflow-wrap:anywhere}
+.bw div.ln.cur{background:var(--ambBg)}
+.bw div.ln.ans{background:var(--okBg);font-weight:700}
+.bw div.ln.fut{visibility:hidden}
+.bw div.ln small{display:block;font:12px var(--sans);color:var(--muted);font-weight:400}
+.bw mark{background:none;color:var(--n4);font-weight:700}
+@media (max-width:560px){.bw div.ln{font-size:13.5px;padding:6px 9px}}
+/* your turn */
+.ex{max-width:640px;margin:0 auto}
+.ex h3{font-size:18px;margin:0 0 4px}
+.ex .task{font-size:15px;color:var(--muted);margin:0 0 14px}
+.exl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:700 20px var(--mono);margin:0 0 8px}
+.exl input[type=text]{width:78px;font:700 18px var(--mono);text-align:center;padding:5px 6px;text-transform:none}
+.exl input[type=text].w{width:120px}
+.exl .o{color:var(--muted);font-weight:400}
+.exl.done{opacity:.8}
+.exl .n{padding:2px 4px}
+.fb{margin:10px 0 0;padding:9px 12px;border-radius:8px;font-size:14.5px}
+.fb.ok{background:var(--okBg);border-left:3px solid var(--ok)}
+.fb.no{background:var(--xorBg);border-left:3px solid var(--xor)}
+.exb2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.score{font-size:13.5px;color:var(--muted);margin-top:12px}
+@media (max-width:560px){.exl{font-size:17px}.exl input[type=text]{width:64px;font-size:16px}}
+table.map td:first-child{white-space:normal}
+table.map td .m{white-space:nowrap}
+/* ===== the Chinese remainder theorem and Fermat's little theorem: parts of this page ===== */
+.mx{font-family:var(--math);font-style:normal}
+.mx i,ol.fl i,.dfm i,.lr .s i,.lanes .s i,table.sw td:first-child i,.bt i i{font-family:var(--math);font-style:italic}
+.cp{color:var(--n0)}.cq{color:var(--n3)}.cx{color:var(--n1)}.ce{color:var(--n2)}
+@keyframes pop{from{opacity:0;transform:scale(.55)}}
+.pop{animation:pop .32s cubic-bezier(.2,.8,.3,1.2) both}
+.fade{animation:come .35s ease-out both}
+.msg{max-width:560px;margin:18px auto;text-align:center;color:var(--muted);font-size:15px}
+.badb{max-width:580px;margin:8px auto;padding:14px 18px;border-radius:10px;background:var(--xorBg);border-left:3px solid var(--xor)}
+.badb h3{margin:0 0 6px;font-size:16px}
+.badb ul{list-style:none;padding:0;margin:0 0 10px}
+.badb li{margin:5px 0;font-size:15px}
+.badb .row button{font-size:13px}
+/* the formulas of the tab, in order, in the side panel */
+ol.fl{margin:0;padding:0;list-style:none;counter-reset:f}
+ol.fl li{counter-increment:f;display:grid;grid-template-columns:20px minmax(0,1fr);gap:6px;align-items:baseline;padding:6px 8px;border-radius:8px;font:15.5px/1.5 var(--math);cursor:pointer;transition:background .2s}
+ol.fl li::before{content:counter(f);font:600 12px var(--sans);color:var(--muted)}
+ol.fl li:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+ol.fl li.cur{background:var(--ambBg)}
+ol.fl li small{display:block;font:12.5px/1.4 var(--sans);color:var(--muted)}
+.fnote{font-size:13px;color:var(--muted);margin:10px 0 0}
+.dfm{font:19px/1.65 var(--math);text-align:center;margin:10px 0 14px;max-width:72ch;overflow-x:auto}
+.dfm .l{display:block}
+.dtab{border-collapse:collapse;font-size:14.5px;margin:6px 0 12px}
+.dtab th,.dtab td{padding:6px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.dtab th{font-size:13px;color:var(--muted);font-weight:600}
+.dtab td.m,.dtab td .m{font:13.5px/1.6 var(--mono)}
+.dtab td:first-child{font-family:var(--math)}
+.dtab td:first-child i{font-style:italic}
+/* tab 1: the table of remainder pairs */
+.rtw{overflow-x:auto;padding:2px}
+.rt{display:grid;grid-template-columns:28px repeat(var(--c),minmax(0,1fr));gap:3px;max-width:calc(var(--c) * 50px + 31px);margin:0 auto}
+.rt .rh{display:grid;place-items:center;font:600 12.5px var(--mono);padding:3px 0;border-radius:6px}
+.rt .rh.row{color:var(--n0)}.rt .rh.col{color:var(--n3)}
+.rt .rh.on{background:var(--ambBg)}
+.rt .rh.cn{color:var(--faint);font:italic 15px var(--math)}
+.rt .c{aspect-ratio:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:0 5px;border-radius:7px;background:color-mix(in srgb,var(--ink) 5%,transparent);font:600 13.5px/1.15 var(--mono);cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .15s}
+.rt .c:hover{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.rt .c.tg{outline:2px dashed var(--amb);outline-offset:-2px;background:var(--ambBg)}
+.rt .c.ans{outline:2.5px solid var(--ok);outline-offset:-2px;background:var(--okBg);color:var(--ok)}
+.rt .c.emp{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--ink) 8%,transparent) 5px 6px)}
+.rt .c.pk{box-shadow:0 0 0 2px var(--accent)}
+.rt .c .q{color:var(--amb);font-weight:700}
+.rt .c .mo{font-size:.8em;color:var(--muted);font-weight:400}
+@media (max-width:560px){.rt{grid-template-columns:20px repeat(var(--c),minmax(0,1fr));gap:2px}.rt .c{font-size:11px;border-radius:5px;gap:0 3px}.rt .rh{font-size:11px}}
+/* tab 2: the candidates, and the two switch numbers */
+.strip i.one{font-weight:700}
+.strip.cand i{min-width:52px;font-size:15px}
+table.sw{border-collapse:collapse;margin:0 auto;font:15px var(--mono)}
+table.sw th,table.sw td{padding:7px 12px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+table.sw th{font:600 12.5px var(--sans);color:var(--muted)}
+table.sw td:first-child{text-align:left;font-family:var(--math);font-size:16px}
+table.sw td b{font-size:17px}
+table.sw td small{display:block;font:11.5px var(--mono);color:var(--muted)}
+table.sw tr.cur td{background:var(--ambBg)}
+table.sw tr.sum td{border-top:2px solid var(--line2)}
+table.sw .q{color:var(--amb);font-weight:700}
+@media (max-width:560px){table.sw{font-size:13px}table.sw th,table.sw td{padding:6px 6px}table.sw td:first-child{font-size:14px}}
+/* tab 3: the factors of a power, and bundles of p − 1 of them */
+.chrow{display:flex;flex-wrap:wrap;gap:10px 10px;justify-content:center;align-items:flex-start;max-width:800px;margin:4px auto 0}
+.chrow.flat{gap:4px;max-width:760px}
+.ch{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;border-radius:6px;font:700 13px var(--mono);font-style:normal;background:color-mix(in srgb,var(--n0) 12%,var(--panel));color:var(--n0);border:1px solid color-mix(in srgb,var(--n0) 32%,transparent)}
+.ch.wide{padding:0 8px}
+.ch.more{background:none;border:1px dashed var(--line2);color:var(--muted);font:400 13px var(--sans);padding:0 10px}
+.bdw{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.bd{position:relative;display:grid;grid-template-columns:repeat(var(--w),auto);gap:3px;padding:5px;border-radius:9px;border:1.5px solid var(--line2);background:var(--panel)}
+.bd .ch{transition:opacity .35s}
+.bd.one .ch{opacity:.2}
+.bd .eq1{position:absolute;inset:0;display:grid;place-items:center;font:800 22px var(--mono);color:var(--ok)}
+.bd.left{border-color:var(--amb);background:var(--ambBg)}
+.bd.gap{display:grid;place-items:center;min-height:64px;padding:5px 14px;border-style:dashed;color:var(--muted);font:13px var(--sans);background:none}
+.bdw small{font:12.5px var(--mono);color:var(--muted);white-space:nowrap}
+.bdw small b{color:var(--ok)}
+.bdw.left small{color:var(--amb);font-weight:700}
+@media (max-width:560px){.ch{min-width:21px;height:21px;font-size:11.5px;padding:0 3px}.chrow{gap:8px 8px}}
+/* a table of powers: every row is the remainder before it times a */
+.pwbox{position:relative;max-height:330px;overflow:auto;max-width:560px;margin:16px auto 0;border:1px solid var(--line);border-radius:10px}
+table.pwt{border-collapse:collapse;width:100%;font:14.5px var(--mono)}
+table.pwt th,table.pwt td{padding:6px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.pwt th{position:sticky;top:0;background:var(--panel);font:600 12.5px var(--sans);color:var(--muted);z-index:1}
+table.pwt td:last-child,table.pwt th:last-child{text-align:right}
+table.pwt td:last-child{font-weight:700}
+table.pwt tr:last-child td{border-bottom:0}
+table.pwt tr.ans td{background:var(--okBg)}
+table.pwt tr.ans td:last-child{color:var(--ok)}
+table.pwt tr.one td{background:var(--okBg)}
+table.pwt tr.one td:last-child{color:var(--ok)}
+table.pwt tr.bad td{background:var(--xorBg)}
+table.pwt tr.bad td:last-child{color:var(--xor)}
+table.pwt td small{color:var(--muted);font-size:12px}
+@media (max-width:560px){table.pwt{font-size:12.5px}table.pwt th,table.pwt td{padding:5px 7px}}
+.two .pwbox{margin:6px 0 0;max-height:260px}
+.two h4{margin:0;font:600 13px var(--sans);text-align:center}
+/* tab 4: RSA decryption as two lanes, mod p and mod q */
+.lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;max-width:700px;margin:0 auto}
+.lanes .top,.lanes .bot{grid-column:1/-1;justify-self:center;text-align:center;padding:10px 18px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);min-width:min(100%,330px);max-width:100%;transition:background .3s,border-color .3s}
+.lanes .s{font:16px var(--math);color:var(--muted)}
+.lanes .v{font:600 16px/1.45 var(--mono);overflow-wrap:anywhere}
+.lanes .meta{font:13px var(--mono);color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.lanes .bot{border-color:color-mix(in srgb,var(--n1) 55%,transparent)}
+.lanes .bot.cur{background:var(--okBg);border-color:var(--n1)}
+.lanes .top.cur{background:var(--ambBg);border-color:var(--amb)}
+.lanes .fut{visibility:hidden}
+svg.fk{grid-column:1/-1;display:block;width:100%;height:30px;overflow:visible}
+svg.fk line{stroke-width:2;fill:none}
+svg.fk .lp{stroke:var(--n0)}svg.fk .lq{stroke:var(--n3)}
+svg.fk.off line{stroke:var(--line2);stroke-dasharray:4 4}
+.lane{border-radius:12px;padding:10px 10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lane.lp{background:color-mix(in srgb,var(--n0) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--n0) 30%,transparent)}
+.lane.lq{background:color-mix(in srgb,var(--n3) 7%,var(--panel));border:1px solid color-mix(in srgb,var(--n3) 30%,transparent)}
+.lane .lh{font:700 14px var(--mono);text-align:center}
+.lr{padding:7px 10px;border-radius:9px;background:var(--panel);border:1px solid var(--line);transition:background .3s,border-color .3s}
+.lr .s{font:15px/1.4 var(--math);color:var(--muted)}
+.lr .v{font:600 14.5px/1.45 var(--mono);overflow-wrap:anywhere}
+.lr .v .to{color:var(--muted);font-weight:400}
+.lr.cur{background:var(--ambBg);border-color:var(--amb)}
+.lr.fut{visibility:hidden}
+@media (max-width:560px){.lanes{gap:0 8px}.lane{padding:8px 6px 10px}.lr{padding:6px 7px}.lr .v{font-size:12.5px}.lr .s{font-size:13.5px}.lanes .v{font-size:14px}}
+.cmpw{max-width:620px;margin:16px auto 0;overflow-x:auto}
+.cmpw table.cmp3{margin:0 auto}
+.cmpw table.cmp3 td{font-family:var(--mono);font-size:14px}
+.cmpw table.cmp3 td:first-child{font-family:var(--sans)}
+button.link{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font:inherit;cursor:pointer}
+.strip i.more{background:none;color:var(--muted);align-self:center}
+.two table.pwt{font-size:13.5px}.two table.pwt th,.two table.pwt td{padding:5px 8px}
+.lanes .bot.wait{border-style:dashed;border-color:var(--line2);box-shadow:none}
+.lanes .bot.wait .v{font:500 14px var(--sans);color:var(--faint)}
+#explain p,.bnote,.doc p,.exb{overflow-wrap:anywhere}
+.strip.proof{justify-content:flex-start;margin:6px 0 12px;max-width:72ch}
+.strip.proof i{min-width:64px}
+</style>
+</head>
+<body><div style="font:14px/1.4 system-ui,-apple-system,sans-serif;padding:8px 16px;border-bottom:1px solid rgba(128,128,128,.25)"><a href="../" style="color:inherit;opacity:.75;text-decoration:none">&larr; Fundamentals of Cryptography</a></div>
+<header class="wrap">
+  <h1>The Chinese remainder theorem and Fermat’s little theorem</h1>
+  <p class="sub">Why two remainders fix one number, how to rebuild that number, how Fermat’s theorem shrinks a huge power, and how RSA uses both to decrypt about four times faster</p>
+  <p class="by">Fundamentals of Cryptography · <b>Ali Huseynli</b>, Teaching Assistant · AzTU Cybersecurity Department · Fall 2026</p>
+  <nav class="tabs" id="tabs">
+    <button data-tab="crt" class="on">1 · One number, two remainders</button>
+    <button data-tab="solve">2 · Finding the number</button>
+    <button data-tab="fermat">3 · Fermat’s little theorem</button>
+    <button data-tab="rsa">4 · RSA decryption with the CRT</button>
+  </nav>
+</header>
+
+<section class="wrap"><div class="card inbar" id="bar" hidden></div></section>
+
+<main class="wrap layout">
+  <div class="card stage" id="stage"></div>
+  <aside class="panel">
+    <div class="card c-ctrl" id="ctrl">
+      <div class="row">
+        <button id="bReset" title="Back to the start">⟲</button>
+        <button id="bBack" title="One step back (← key)">◀ Back</button>
+        <button id="bStep" title="One step forward (→ key)">Step ▶</button>
+        <button id="bPlay" class="pri" title="Play / pause (space)">▶ Play</button>
+      </div>
+      <div class="row"><label class="inl">Speed <input type="range" id="spd" min="0.5" max="2.5" step="0.25" value="1"></label></div>
+      <div class="prog" id="prog" style="margin-top:8px"></div>
+      <div class="pbar"><i id="pfill"></i></div>
+    </div>
+    <div class="card" id="explain"></div>
+    <div class="card" id="extra"></div>
+  </aside>
+  <section class="card doc" id="doc" hidden></section>
+</main>
+<footer class="wrap">© 2026 Ali Huseynli · AzTU Cybersecurity Department · Keys: → step, ← back, space play/pause. Works offline: every remainder, inverse and power on this page is computed in your browser from the numbers you type.</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const say=(h,...ps)=>`<div class="step">${h}</div>`+ps.filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+const fm=s=>`<span class="fm">${s}</span>`;
+const Y='<b class="cy">✓</b>',N='<b class="cn">✗</b>';
+const list=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a.at(-1):String(a[0]);
+
+/* ---------- whole numbers of any size ---------- */
+const B=BigInt;
+const abs=n=>n<0n?-n:n;
+// a number as text: a real minus sign, and digits in groups of three once there are more than four
+const fmt=n=>{n=B(n);const s=abs(n).toString();return(n<0n?'−':'')+(s.length>4?s.replace(/\B(?=(\d{3})+$)/g,' '):s)};
+const par=n=>B(n)<0n?`(${fmt(n)})`:fmt(n);          // a negative number in brackets, for use inside a formula
+const mod=(a,n)=>((a%n)+n)%n;                       // the remainder that is never negative
+const fdiv=(a,b)=>(a-mod(a,b))/b;                   // the quotient that belongs to it
+const digits=n=>abs(B(n)).toString().length;
+const plural=(n,w)=>`${fmt(n)} ${w}${B(n)===1n?'':'s'}`;
+// a ÷ b as a calculator shows it
+function dec(a,b,places=3){let r=a%b,s='';for(let i=0;i<places&&r>0n;i++){r*=10n;s+=(r/b).toString();r%=b}return fmt(a/b)+(s?'.'+s:'')+(r>0n?'…':'')}
+
+// Euclid's algorithm: every line a = q · b + r, until the remainder is 0
+function euclid(a,b){const rows=[];while(b>0n){const q=a/b,r=a%b;rows.push({a,b,q,r});a=b;b=r}return{rows,g:a}}
+const gcd=(a,b)=>euclid(a,b).g;
+// the extended algorithm as a table: every row says r = s · a + t · b
+function extended(a,b){const R=[{r:a,s:1n,t:0n,q:null},{r:b,s:0n,t:1n,q:null}];
+  while(R.at(-1).r>0n){const x=R.at(-2),y=R.at(-1),q=x.r/y.r;R.push({q,r:x.r-q*y.r,s:x.s-q*y.s,t:x.t-q*y.t})}
+  return R}
+const modpow=(b,e,m)=>{let r=1n%m;b=mod(b,m);while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r};
+// every divisor of n, by trying d = 1, 2, 3, … up to √n. Only for numbers small enough to try
+const LISTMAX=10n**12n,DIVS=new Map();
+function divisors(n){if(n>LISTMAX||n<1n)return null;const key=n.toString();if(DIVS.has(key))return DIVS.get(key);
+  const v=Number(n),lo=[],hi=[];for(let d=1;d*d<=v;d++)if(v%d===0){lo.push(d);if(d*d!==v)hi.push(v/d)}
+  const out=lo.concat(hi.reverse()).map(B);DIVS.set(key,out);return out}
+const isPrime=n=>n>1n&&n<=LISTMAX&&divisors(n).length===2;
+// a sum of multiples, written with the positive part first: [[4, '54'], [−1, '198']] → 4 · 54 − 1 · 198
+function lin(terms){const t=terms.filter(u=>u[0]!==0n);if(!t.length)return'0';t.sort((p,q)=>(p[0]<0n?1:0)-(q[0]<0n?1:0));
+  return t.map((u,i)=>`${i?(u[0]<0n?' − ':' + '):(u[0]<0n?'−':'')}${fmt(abs(u[0]))} · ${u[1]}`).join('')}
+
+/* ---------- a typed number may also be a short calculation: 7*25, 2^10 + 1, (3 × 26 + 5) ---------- */
+function evalInt(raw){
+  const s=String(raw).replace(/[\s_,]/g,'').replace(/[×·∙⋅xX]/g,'*').replace(/[−–]/g,'-').replace(/[÷:]/g,'/').replace(/\*\*/g,'^');
+  if(!s)return{empty:true};
+  if(!/^[\d+\-*/^()]+$/.test(s))return{err:'use digits and + − × ÷ ^ ( ) only, for example 7*25 or 2^10 + 1.'};
+  const BIG=2400;let i=0;
+  const fail=m=>{throw new Error(m)};
+  const chk=v=>{if((v<0n?-v:v).toString().length>BIG)fail('the number grows too large.');return v};
+  const at=()=>{
+    if(s[i]==='('){i++;const v=expr();if(s[i]!==')')fail('a bracket is not closed.');i++;return v}
+    const m=/^\d+/.exec(s.slice(i));
+    if(!m)fail(i>=s.length?'the calculation is not finished.':`a number is missing before ${s[i]==='*'?'×':s[i]==='/'?'÷':s[i]}.`);
+    i+=m[0].length;if(m[0].length>BIG)fail('the number grows too large.');return BigInt(m[0]);
+  };
+  const pw=()=>{
+    const b=at();if(s[i]!=='^')return b;i++;
+    const e=un();if(e<0n)fail('a power needs an exponent from 0 up.');
+    const ab=b<0n?-b:b;if(ab>1n&&BigInt(ab.toString(2).length-1)*e>8000n)fail('the number grows too large.');
+    return chk(b**e);
+  };
+  const un=()=>{if(s[i]==='-'){i++;return -un()}if(s[i]==='+'){i++;return un()}return pw()};
+  const term=()=>{let v=un();while(s[i]==='*'||s[i]==='/'){const o=s[i++],w=un();
+    if(o==='*')v=chk(v*w);else{if(w===0n)fail('division by 0 has no meaning.');if(v%w!==0n)fail(`${v} ÷ ${w} is not a whole number.`);v=v/w}}return v};
+  const expr=()=>{let v=term();while(s[i]==='+'||s[i]==='-'){const o=s[i++],w=term();v=chk(o==='+'?v+w:v-w)}return v};
+  try{
+    const v=expr();if(i<s.length)fail(s[i]===')'?'a bracket is closed that was never opened.':`a sign is missing before ${s.slice(i,i+3)}.`);
+    return{v,calc:!/^[+-]?\d+$/.test(s)};
+  }catch(e){return{err:e.message}}
+}
+// the value of a calculation, shown beside the label of its field
+const eqShort=v=>{const ng=v<0n,t=(ng?-v:v).toString(),g=t.length>20?`${t.slice(0,8)}…${t.slice(-6)} (${t.length} digits)`:t.replace(/\B(?=(\d{3})+$)/g,',');return'= '+(ng?'−':'')+g};
+function setEq(inp,r){
+  const f=inp.closest('.fld');if(!f)return;let h=f.querySelector('.eqv');
+  if(!h){h=document.createElement('span');h.className='eqv';h.setAttribute('aria-live','polite');(f.querySelector('.flh')||f).appendChild(h)}
+  h.textContent=r&&r.calc&&r.v!==undefined?eqShort(r.v):'';
+}
+function quiz(id){
+  const z=QZ[id];if(!z)return'';const p=ST.q[id];
+  return`<div class="qz" id="qz-${id}"><div class="qzt">Test yourself</div><p>${z.q}</p><div class="qzo">${z.o.map((t,i)=>`<button data-qz="${id},${i}" class="${p==null?'':i===z.a?'ok':i===p?'no':'dim'}"${p==null?'':' disabled'}>${t}</button>`).join('')}</div>${p!=null?`<p class="qzw"><b class="${p===z.a?'cy':'cn'}">${p===z.a?'Right.':'Not quite.'}</b> ${z.why}</p>`:''}</div>`;
+}
+
+/* ======================================================================
+   The Chinese remainder theorem and Fermat's little theorem
+   Every number on this page is computed here, in BigInt, from what the reader types.
+   ====================================================================== */
+const ST={tab:'crt',step:{},m1:7n,r1:6n,m2:11n,r2:9n,fa:6n,fk:53n,fp:7n,rp:7n,rq:11n,re:17n,rm:20n,pick:{},q:{},playT:null,playing:false};
+const T={};
+const stage=$('#stage');
+let QUIET=false;          // true while a click only marks something: then nothing fades in again
+
+// the pieces of a bench: a word with its number under it, and the signs between
+const bt=(word,cls,n)=>`<span class="bt"><i>${word}</i><b class="${cls}">${typeof n==='bigint'?fmt(n):n}</b></span>`;
+const op=s=>`<span class="op">${s}</span>`;
+const bench=(parts,cls='')=>`<div class="bench${cls?' '+cls:''}">${parts.join('')}</div>`;
+const numIn=(key,label,v)=>`<label class="fld"><span class="flh">${label}</span><input type="text" class="num" inputmode="text" autocomplete="off" spellcheck="false" placeholder="a number or 7*25" data-in="${key}" value="${v}"></label>`;
+const calcHint='<p class="hint2">You can type a calculation too, for example 7*25, 2^10 + 1 or (3 × 26 + 5).</p>';
+const loadBtn=(spec,text)=>`<button data-load="${spec}">${text}</button>`;
+const exRow=btns=>`<div class="fld"><span class="flh">Examples</span><div class="row">${btns.join('')}</div></div>`;
+
+/* ---------- small helpers of this page ---------- */
+const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=n=>{const s=B(n).toString();return s.length<=7?[...s].map(c=>SUPD[+c]).join(''):`<sup>${fmt(n)}</sup>`};
+const P=(a,k)=>`${fmt(a)}${sup(k)}`;                          // a power written with numbers: 6⁵³
+const sb=(x,s)=>`<i>${x}</i><sub><i>${s}</i></sub>`;             // a letter with a letter under it: c with p
+const mx=s=>`<span class="mx">${s}</span>`;                     // a formula in letters, set like the textbook
+const dl=(a,b)=>`${fmt(a)} = ${fmt(a/b)} · ${fmt(b)} + ${fmt(a%b)}`;   // a = q · b + r, for a ≥ 0
+const inverse=(a,n)=>{const R=extended(n,mod(a,n)),w=R[R.length-2];return w.r===1n?mod(w.t,n):null};
+const nDig=(a,k)=>{if(a<=1n)return 1;const est=Math.floor(Number(k)*Math.log10(Number(a)))+1;return est<=400?(a**k).toString().length:est};   // how many digits a^k has (exact up to 400 digits)
+const ordn=n=>{n=B(n);const h=n%100n,t=n%10n;return fmt(n)+(h>=11n&&h<=13n?'th':t===1n?'st':t===2n?'nd':t===3n?'rd':'th')};
+const longN=n=>{const s=n.toString();return s.length>60?`${s.slice(0,8)}…${s.slice(-8)}`:fmt(n)};
+const remList=m=>m===2n?'0 and 1':m===3n?'0, 1 and 2':`0, 1, …, ${fmt(m-1n)}`;   // the remainders mod m, written out
+const badBox=(title,items,fix)=>`<div class="badb"><h3>${title}</h3><ul>${items.map(x=>`<li>${N} ${x}</li>`).join('')}</ul>${fix||''}</div>`;
+// the formulas of a tab, in order; the one that belongs to the step on screen is marked
+function fl(k,items,after=''){
+  const cur=items.reduce((c,f,i)=>k>=f.k?i:c,-1);
+  return`<h3>The formulas, in order</h3><ol class="fl">${items.map((f,i)=>`<li data-step="${f.k}" class="${i===cur?'cur':''}" title="Go to step ${f.k}"><span>${f.h}${f.s?`<small>${f.s}</small>`:''}</span></li>`).join('')}</ol>${after}`;
+}
+// a¹, a², …, aᵘᵖᵗᵒ mod p, each row the remainder before it times a
+function powRows(a,p,upto){const rows=[];let v=1n%p;for(let i=1n;i<=upto;i++){const prev=v,prod=prev*a;v=prod%p;rows.push({i,prev,prod,v})}return rows}
+function powTable(rows,base,p,o={}){
+  return`<div class="pwbox"><table class="pwt"><thead><tr><th>Power</th><th>Calculation</th><th>${o.compact?'Remainder':`Remainder mod ${fmt(p)}`}</th></tr></thead><tbody>${rows.map(r=>{
+    const calc=r.i===1n?`${fmt(base)}`:`${fmt(r.prev)} · ${fmt(base)} = ${fmt(r.prod)}${r.prod>=p&&!o.compact?` = ${fmt(r.prod/p)} · ${fmt(p)} + ${fmt(r.v)}`:''}`;
+    const cls=r.i===o.hl?'ans':r.i===o.mark?(r.v===1n?'one':'bad'):'';
+    return`<tr${cls?` class="${cls}"`:''}><td>${P(base,r.i)}</td><td>${calc}</td><td>${fmt(r.v)}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+const isqrt=n=>{if(n<2n)return n;let x=B(Math.floor(Math.sqrt(Number(n))));while(x*x>n)x--;while((x+1n)*(x+1n)<=n)x++;return x};
+function factorLine(n){const f=[];let m=n;for(let d=2n;d*d<=m;d++)while(m%d===0n){f.push(d);m/=d}if(m>1n)f.push(m);return f.map(fmt).join(' · ')}
+
+/* ======================================================================
+   1 · one number, two remainders: the table of remainder pairs
+   ====================================================================== */
+function crt2(r1,m1,r2,m2){const y1=inverse(m2,m1),y2=inverse(m1,m2);return mod(r1*m2*y1+r2*m1*y2,m1*m2)}
+function pairS(){
+  const{r1,m1,r2,m2}=ST,M=m1*m2,g=gcd(m1,m2),L=M/g,cop=g===1n,okR=r1<m1&&r2<m2,small=m1<=13n&&m2<=13n;
+  let cells=null,sol=[];
+  if(small){cells=new Map();for(let x=0n;x<M;x++){const key=(x%m1)+','+(x%m2);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(x)}if(okR)sol=cells.get(r1+','+r2)||[]}
+  else if(okR&&cop)sol=[crt2(r1,m1,r2,m2)];
+  return{r1,m1,r2,m2,M,g,L,cop,okR,small,cells,sol,first:(m1>m2?m1:m2)+1n};
+}
+function remBad(S){
+  const items=[];
+  if(S.r1>=S.m1)items.push(`r₁ = ${fmt(S.r1)} is not a remainder mod ${fmt(S.m1)}: those are ${remList(S.m1)}.`);
+  if(S.r2>=S.m2)items.push(`r₂ = ${fmt(S.r2)} is not a remainder mod ${fmt(S.m2)}: those are ${remList(S.m2)}.`);
+  return badBox('These numbers do not fit',items,`<div class="row">${loadBtn('m1=7,r1=6,m2=11,r2=9','Back to 6 mod 7, 9 mod 11')}</div>`);
+}
+function pairTable(S,k){
+  const{m1,m2,r1,r2,M,cells,first,g}=S,upto=k===0?0n:k===1?first:M,from=QUIET?M:k===1?0n:k===2?first:M;
+  const cnt=Number(upto>from?upto-from:0n),dly=cnt>0?Math.min(30,1500/cnt):0,pk=ST.pick.cell;
+  let h=`<div class="rtw"><div class="rt" style="--c:${m2}" role="grid" aria-label="numbers by their remainders"><div class="rh cn">x</div>`;
+  for(let c=0n;c<m2;c++)h+=`<div class="rh col${c===r2?' on':''}">${c}</div>`;
+  for(let r=0n;r<m1;r++){
+    h+=`<div class="rh row${r===r1?' on':''}">${r}</div>`;
+    for(let c=0n;c<m2;c++){
+      const all=cells.get(r+','+c)||[],sh=all.filter(x=>x<upto),tg=r===r1&&c===r2;
+      const cls=['c',tg?(k>=4?'ans':'tg'):'',k>=2&&!all.length?'emp':'',pk&&pk[0]===r&&pk[1]===c?'pk':''].filter(Boolean).join(' ');
+      const vis=g>2n&&sh.length>2?sh.slice(0,1):sh;
+      let inner=vis.map(x=>x>=from?`<span class="pop" style="animation-delay:${Math.round(Number(x-from)*dly)}ms">${x}</span>`:`<span>${x}</span>`).join('');
+      if(vis.length<sh.length)inner+=`<span class="mo">+${sh.length-vis.length}</span>`;
+      if(tg&&!sh.length&&k<4)inner+='<span class="q">?</span>';
+      h+=`<div class="${cls}" data-cell="${r},${c}">${inner}</div>`;
+    }
+  }
+  return h+'</div></div>';
+}
+function pickLine(S){
+  const pk=ST.pick.cell;
+  if(!pk)return'<p class="hint">Click a cell to see which numbers belong to it.</p>';
+  const[r,c]=pk,all=S.cells.get(r+','+c)||[];
+  if(!all.length)return`<p class="pickline">Cell (${r}, ${c}): no number below ${fmt(S.M)} has remainder ${r} mod ${fmt(S.m1)} and ${c} mod ${fmt(S.m2)}.</p>`;
+  return`<p class="pickline">Cell (${r}, ${c}): ${all.map(x=>`<b>${fmt(x)}</b> = ${fmt(x/S.m1)} · ${fmt(S.m1)} + ${r} = ${fmt(x/S.m2)} · ${fmt(S.m2)} + ${c}`).join(' &nbsp;and&nbsp; ')}</p>`;
+}
+T.crt={
+  n(){const S=pairS();return S.okR&&S.small?5:1},
+  bar:()=>numIn('m1','<b>m₁</b> · first modulus',ST.m1)+numIn('r1','<b>r₁</b> · remainder mod m₁',ST.r1)+numIn('m2','<b>m₂</b> · second modulus',ST.m2)+numIn('r2','<b>r₂</b> · remainder mod m₂',ST.r2)+
+    exRow([loadBtn('m1=7,r1=6,m2=11,r2=9','6 mod 7, 9 mod 11'),loadBtn('m1=3,r1=2,m2=5,r2=3','2 mod 3, 3 mod 5'),loadBtn('m1=5,r1=3,m2=13,r2=3','3 mod 5, 3 mod 13'),loadBtn('m1=4,r1=1,m2=6,r2=2','1 mod 4, 2 mod 6'),loadBtn('m1=4,r1=1,m2=6,r2=3','1 mod 4, 3 mod 6')])+'<div class="err" id="err"></div>'+calcHint,
+  view(k){
+    const S=pairS();
+    if(!S.okR)return remBad(S);
+    if(!S.small)return`<p class="msg">The table is drawn for moduli up to 13. With m₁ = ${fmt(S.m1)} and m₂ = ${fmt(S.m2)} it would have ${fmt(S.M)} cells.</p><p class="msg">${S.cop?`The answer is <b>x = ${fmt(S.sol[0])}</b>. `:''}<button data-go="solve">Solve it in tab 2 →</button></p>`;
+    const{r1,m1,r2,m2,M,cop,sol,g,L}=S;
+    let h=`<p class="cap2">Row = <b class="cp">x mod ${fmt(m1)}</b> &nbsp;·&nbsp; column = <b class="cq">x mod ${fmt(m2)}</b> &nbsp;·&nbsp; we look for cell (<b class="cp">${fmt(r1)}</b>, <b class="cq">${fmt(r2)}</b>)</p>`;
+    h+=pairTable(S,k)+pickLine(S);
+    if(k===3&&cop)h+=bench([bt('same row','cp',`${fmt(m1)} divides y − x`),op('and'),bt('same column','cq',`${fmt(m2)} divides y − x`),op('⇒'),bt('no common factor','cx',`${fmt(M)} divides y − x`)],'sm fade');
+    if(k===3&&!cop)h+=bench([bt('a multiple of both','',`${fmt(L)} = ${fmt(L/m1)} · ${fmt(m1)} = ${fmt(L/m2)} · ${fmt(m2)}`),op('⇒'),bt('same cell','cx',`x and x + ${fmt(L)}`)],'sm fade');
+    if(k===4&&cop)h+=bench([bt(`x mod ${fmt(m1)}`,'cp',r1),op('and'),bt(`x mod ${fmt(m2)}`,'cq',r2),op('⇒'),bt('x','cx',sol[0])],'fade');
+    if(k===4&&!cop)h+=bench([bt(`x mod ${fmt(m1)}`,'cp',r1),op('and'),bt(`x mod ${fmt(m2)}`,'cq',r2),op('⇒'),bt(sol.length?`${sol.length} answers`:'no answer',sol.length?'':'rx',sol.length?list(sol.map(fmt)):'none')],'sm fade');
+    return h;
+  },
+  say(k){
+    const S=pairS();
+    if(!S.okR)return say('Check the numbers','A remainder mod m is one of 0, 1, …, m − 1. Change the remainder or the modulus above the picture.');
+    const{r1,m1,r2,m2,M,cop,sol,g,L}=S,A=fmt(m1),Bq=fmt(m2),Mm=fmt(M);
+    if(!S.small)return say('A big table','The picture needs one cell for each pair of remainders, so it is drawn only for small moduli. The idea does not depend on the size; tab 2 finds the number for any moduli.');
+    if(k===0)return say('The question',`Find a whole number x from 0 to ${fmt(M-1n)} with`,fm(`x mod ${A} = ${fmt(r1)}   and   x mod ${Bq} = ${fmt(r2)}`),`Every number has a remainder mod ${A} and a remainder mod ${Bq}. The table has a row for each remainder mod ${A} and a column for each remainder mod ${Bq}. We want the number that belongs in cell (${fmt(r1)}, ${fmt(r2)}).`);
+    if(k===1)return say('Step 1 · put the numbers in',`The number x goes to row x mod ${A} and column x mod ${Bq}. So 0 sits in (0, 0), 1 in (1, 1)${m1>2n&&m2>2n?', 2 in (2, 2)':''}, …`,`Each number after that moves one row down and one column to the right. After the last row it starts again at the top: ${A} goes to (0, ${fmt(m1%m2)}). After the last column it starts again on the left: ${Bq} goes to (${fmt(m2%m1)}, 0).`);
+    if(k===2)return cop?say(`Step 2 · all ${Mm} numbers`,`Keep going up to ${fmt(M-1n)}. There are ${Mm} numbers and ${A} · ${Bq} = ${Mm} cells, and every cell gets exactly one number.`,`The next number, ${Mm}, would land in (0, 0) again, and the walk would repeat.`)
+      :say(`Step 2 · all ${Mm} numbers`,`Keep going up to ${fmt(M-1n)}. This time the walk is back at (0, 0) already at ${fmt(L)}, because ${fmt(L)} is a multiple of both ${A} and ${Bq}.`,`So only ${fmt(L)} of the ${Mm} cells get numbers, ${fmt(g)} in each, and the striped cells stay empty.${g>2n?` Each used cell shows only its smallest number; “+${fmt(g-1n)}” counts the other ${fmt(g-1n)} (click a cell to see them all).`:''}`);
+    if(k===3)return cop?say('Step 3 · why no cell gets two',`Suppose two numbers x &lt; y sat in the same cell. Same row: x and y leave the same remainder mod ${A}, so the remainder cancels in y − x and ${A} divides y − x. Same column: in the same way ${Bq} divides y − x.`,`${A} and ${Bq} have no common factor, so then ${Mm} divides y − x. But y − x is between 1 and ${fmt(M-1n)}. Impossible.`,`So the ${Mm} numbers sit in ${Mm} different cells: every pair of remainders belongs to exactly one number below ${Mm}.`)
+      :say('Step 3 · why the walk repeats early',`${A} and ${Bq} share the factor ${fmt(g)}: gcd(${A}, ${Bq}) = ${fmt(g)}. A number that both of them divide only has to be a multiple of ${fmt(L)}, not of ${Mm}.`,`So x and x + ${fmt(L)} always share a cell, for example 0 and ${fmt(L)}.`,`And a cell is used only if its row and its column leave the same remainder mod ${fmt(g)}: ${fmt(g)} divides both ${A} and ${Bq}, so x mod ${fmt(g)} is both the row number mod ${fmt(g)} and the column number mod ${fmt(g)}.`);
+    if(cop){const x=sol[0];return say('Step 4 · read the answer',`Cell (${fmt(r1)}, ${fmt(r2)}) holds ${fmt(x)}:`,fm(`${dl(x,m1)}`)+fm(`${dl(x,m2)}`),`So x = ${fmt(x)}, and no other number from 0 to ${fmt(M-1n)} works. This is the Chinese remainder theorem (CRT for short): when the two moduli have no common factor, every pair of remainders belongs to exactly one number below their product.`)}
+    if(!sol.length)return say('Step 4 · no answer',`Cell (${fmt(r1)}, ${fmt(r2)}) stays empty. ${fmt(r1)} mod ${fmt(g)} = ${fmt(r1%g)}, but ${fmt(r2)} mod ${fmt(g)} = ${fmt(r2%g)}: the two conditions contradict each other${g===2n?` (one says x is ${r1%2n?'odd':'even'}, the other that it is ${r2%2n?'odd':'even'})`:''}.`,'With moduli that share a factor, some questions have no answer and others have several. RSA never meets this problem: p and q are two different primes.');
+    return say(`Step 4 · ${sol.length} answers`,`Cell (${fmt(r1)}, ${fmt(r2)}) holds ${list(sol.map(fmt))}. Each of them has remainder ${fmt(r1)} mod ${A} and ${fmt(r2)} mod ${Bq}.`,`With moduli that share a factor the answer is not unique: it repeats every ${fmt(L)}. RSA never meets this problem: p and q are two different primes.`);
+  },
+  extra:k=>fl(k,[
+    {k:1,h:`row = <i>x</i> mod <i>m</i><sub>1</sub>, &nbsp;column = <i>x</i> mod <i>m</i><sub>2</sub>`},
+    {k:3,h:`<i>m</i><sub>1</sub> and <i>m</i><sub>2</sub> divide <i>y</i> − <i>x</i> &nbsp;⇒&nbsp; <i>m</i><sub>1</sub><i>m</i><sub>2</sub> divides <i>y</i> − <i>x</i>`,s:'only when gcd(m₁, m₂) = 1'},
+    {k:4,h:`gcd(<i>m</i><sub>1</sub>, <i>m</i><sub>2</sub>) = 1 &nbsp;⇒&nbsp; every pair <i>r</i><sub>1</sub>, <i>r</i><sub>2</sub> belongs to exactly one <i>x</i> with 0 ≤ <i>x</i> &lt; <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub>`,s:'the Chinese remainder theorem'}
+  ],'<p class="fnote">Books write x ≡ 6 (mod 7), read “x is congruent to 6 modulo 7”: x and 6 leave the same remainder mod 7. As 6 is already a remainder, this says x mod 7 = 6. In general a ≡ b (mod m) means a mod m = b mod m, as in 6⁵³ ≡ 6⁵ (mod 7) in tab 3.</p>')
+};
+
+/* ======================================================================
+   2 · finding the number: candidates, and the formula with two switch numbers
+   ====================================================================== */
+function solS(){
+  const{r1,m1,r2,m2}=ST,M=m1*m2,g=gcd(m1,m2),cop=g===1n,okR=r1<m1&&r2<m2;
+  const y1=cop?inverse(m2,m1):null,y2=cop?inverse(m1,m2):null,e1=cop?m2*y1:null,e2=cop?m1*y2:null,sum=cop?r1*e1+r2*e2:null,x=cop?sum%M:null;
+  const two=m2>=m1,mb=two?m2:m1,rb=two?r2:r1,ms=two?m1:m2,rs=two?r1:r2;   // the list runs along the bigger modulus
+  return{r1,m1,r2,m2,M,g,cop,okR,y1,y2,e1,e2,sum,x,mb,rb,ms,rs};
+}
+// the candidates rb, rb + mb, rb + 2·mb, … below M that also leave rs mod ms: the first `limit` of their positions i, and how many there are.
+// (rb + i·mb ≡ rs (mod ms) is a linear congruence in i, so no list of all candidates is ever built)
+function candHits(S,limit){
+  const{mb,rb,ms,rs}=S,g=gcd(mb,ms),d=mod(rs-rb,ms);
+  if(d%g!==0n)return{all:0n,list:[]};
+  const M2=ms/g,i0=M2===1n?0n:mod((d/g)*inverse(mb/g,M2),M2),list=[];
+  for(let i=i0;i<ms&&list.length<limit;i+=M2)list.push(i);
+  return{all:g,list};
+}
+function candStrip(S){
+  const{mb,rb,ms,rs}=S,n=Number(ms),hits=new Set(candHits(S,14).list.map(Number)),item=i=>{const v=rb+B(i)*mb,h=hits.has(i);return`<i class="${h?'one':''}">${fmt(v)}<small>mod ${fmt(ms)} = ${fmt(v%ms)} ${h?'✓':'✗'}</small></i>`};
+  let idx=range(0,Math.min(n,16)-1);
+  if(n>16){const late=[...hits].filter(i=>i>9).slice(0,3);idx=range(0,9);if(late.length&&late[0]>10)idx.push('…');idx.push(...late,'…')}
+  return`<p class="cap2" style="margin-top:16px">Numbers with remainder <b class="${mb===S.m2?'cq':'cp'}">${fmt(rb)} mod ${fmt(mb)}</b>: start at ${fmt(rb)} and add ${fmt(mb)} each time. Below ${fmt(S.M)} there are ${fmt(ms)} of them.</p>
+    <div class="strip cand">${idx.map(i=>i==='…'?`<i class="more">…</i>`:item(i)).join('')}</div>`;
+}
+function invStrip(a,n,y){   // a · t mod n for t = 1 … n − 1; the remainder 1 is at t = y
+  return`<div class="strip" style="margin-top:6px">${range(1,Number(n)-1).map(t=>{const v=a*B(t)%n;return`<i class="${B(t)===y?'one':''}"><small>× ${t}</small>${fmt(v)}</i>`}).join('')}</div>`;
+}
+function swTable(S,k){
+  const{r1,m1,r2,m2,e1,e2,sum}=S,q='<span class="q">?</span>';
+  return`<div class="scroll"><table class="sw"><thead><tr><th></th><th>the number</th><th class="cp">its remainder mod ${fmt(m1)}</th><th class="cq">its remainder mod ${fmt(m2)}</th></tr></thead><tbody>
+    <tr class="${k===3?'cur':''}"><td><i>e</i><sub>1</sub></td><td><b>${k>=3?fmt(e1):q}</b></td><td><b class="cp">1</b></td><td><b class="cq">0</b></td></tr>
+    <tr class="${k===4?'cur':''}"><td><i>e</i><sub>2</sub></td><td><b>${k>=4?fmt(e2):q}</b></td><td><b class="cp">0</b></td><td><b class="cq">1</b></td></tr>
+    <tr class="sum${k>=5?' cur':''}"><td>${fmt(r1)} · <i>e</i><sub>1</sub> + ${fmt(r2)} · <i>e</i><sub>2</sub></td><td><b>${k>=5?fmt(sum):q}</b></td><td><b class="cp">${fmt(r1)}</b><small>${fmt(r1)} · 1 + ${fmt(r2)} · 0</small></td><td><b class="cq">${fmt(r2)}</b><small>${fmt(r1)} · 0 + ${fmt(r2)} · 1</small></td></tr>
+  </tbody></table></div>`;
+}
+T.solve={
+  n(){const S=solS();return!S.okR?1:S.cop?7:3},
+  bar:()=>numIn('m1','<b>m₁</b> · first modulus',ST.m1)+numIn('r1','<b>r₁</b> · remainder mod m₁',ST.r1)+numIn('m2','<b>m₂</b> · second modulus',ST.m2)+numIn('r2','<b>r₂</b> · remainder mod m₂',ST.r2)+
+    exRow([loadBtn('m1=7,r1=6,m2=11,r2=9','6 mod 7, 9 mod 11'),loadBtn('m1=3,r1=2,m2=5,r2=3','2 mod 3, 3 mod 5'),loadBtn('m1=61,r1=4,m2=53,r2=12','4 mod 61, 12 mod 53'),loadBtn('m1=4,r1=1,m2=6,r2=3','1 mod 4, 3 mod 6')])+'<div class="err" id="err"></div>'+calcHint,
+  view(k){
+    const S=solS();
+    if(!S.okR)return remBad(S);
+    const{r1,m1,r2,m2,M,cop,g,y1,y2,e1,e2,sum,x}=S;
+    let h=bench([bt(`x mod ${fmt(m1)}`,'cp',r1),op('and'),bt(`x mod ${fmt(m2)}`,'cq',r2)])+`<p class="bnote">x is one of 0, 1, …, ${fmt(M-1n)}, because ${fmt(m1)} · ${fmt(m2)} = ${fmt(M)}</p>`;
+    if(k===1)h+=candStrip(S);
+    if(k>=2&&!cop)h+=bench([bt(`a multiple of ${fmt(m2)}`,'',`${fmt(m2)} · t`),op('mod'),bt('','cp',fmt(m1)),op('='),bt(`a multiple of ${fmt(g)}`,'rx','never 1')],'sm fade');
+    if(k>=2&&cop){
+      h+=`<div class="sec">${swTable(S,k)}</div>`;
+      if(k===3){h+=m1<=40n?`<p class="cap2" style="margin-top:18px"><b>${fmt(m2)} · y₁</b> mod ${fmt(m1)} for y₁ = 1, 2, …: the remainder 1 comes at y₁ = <b>${fmt(y1)}</b></p>${invStrip(m2,m1,y1)}`:`<p class="bnote">Extended Euclid gives ${fmt(m2)}⁻¹ mod ${fmt(m1)} = <b>${fmt(y1)}</b> (see <a href="euclid.html#inv">Inverse mod n</a>).</p>`;
+        h+=bench([bt('m₂','cq',m2),op('·'),bt('y₁','',y1),op('='),bt('e₁','',e1),op('='),bt('','',`${fmt(e1/m1)} · ${fmt(m1)} + 1`)],'sm')}
+      if(k===4){h+=m2<=40n?`<p class="cap2" style="margin-top:18px"><b>${fmt(m1)} · y₂</b> mod ${fmt(m2)} for y₂ = 1, 2, …: the remainder 1 comes at y₂ = <b>${fmt(y2)}</b></p>${invStrip(m1,m2,y2)}`:`<p class="bnote">Extended Euclid gives ${fmt(m1)}⁻¹ mod ${fmt(m2)} = <b>${fmt(y2)}</b> (see <a href="euclid.html#inv">Inverse mod n</a>).</p>`;
+        h+=bench([bt('m₁','cp',m1),op('·'),bt('y₂','',y2),op('='),bt('e₂','',e2),op('='),bt('','',`${fmt(e2/m2)} · ${fmt(m2)} + 1`)],'sm')}
+      if(k===5)h+=bench([bt('r₁','cp',r1),op('·'),bt('e₁','',e1),op('+'),bt('r₂','cq',r2),op('·'),bt('e₂','',e2),op('='),bt('sum','',sum)],'fade');
+      if(k===6)h+=bench([bt('sum','',sum),op('='),bt('','',sum/M),op('·'),bt('M','',M),op('+'),bt('x','cx',x)],'fade')+`<p class="bnote">Check: <b>${dl(x,m1)}</b> ${Y} &nbsp; <b>${dl(x,m2)}</b> ${Y}</p>`;
+    }
+    return h;
+  },
+  say(k){
+    const S=solS();
+    if(!S.okR)return say('Check the numbers','A remainder mod m is one of 0, 1, …, m − 1. Change the remainder or the modulus above the picture.');
+    const{r1,m1,r2,m2,M,cop,g,y1,y2,e1,e2,sum,x,mb,rb,ms,rs}=S,A=fmt(m1),Bq=fmt(m2),Mm=fmt(M);
+    if(k===0)return say('The question',`We want x from 0 to ${fmt(M-1n)} with`,fm(`x mod ${A} = ${fmt(r1)}  and  x mod ${Bq} = ${fmt(r2)}`),cop?`Tab 1 showed that exactly one such x exists, because ${A} and ${Bq} have no common factor. There are two ways to find it: try the candidates, or use a formula.`:`Here gcd(${A}, ${Bq}) = ${fmt(g)}, so there may be no such x or several (tab 1). First we try the candidates.`);
+    if(k===1){const H=candHits(S,4),cs=H.list.map(i=>rb+i*mb),all=H.all;
+      return say('Step 1 · Way 1: try the candidates',`Write down the numbers with remainder ${fmt(rb)} mod ${fmt(mb)}: ${fmt(rb)}, ${fmt(rb+mb)}, ${fmt(rb+2n*mb)}, … Then check each one mod ${fmt(ms)}: we want remainder ${fmt(rs)}.`,
+        all===1n?`${fmt(cs[0])} mod ${fmt(ms)} = ${fmt(rs)} ${Y}. So x = ${fmt(cs[0])}.`:all>1n?`${all>3n?cs.slice(0,3).map(fmt).join(', ')+', …':list(cs.map(fmt))} ${all===2n?'both':'all'} work: ${fmt(all)} answers below ${Mm}.`:`None of them works: there is no answer.`,
+        cop?'This is fine for small numbers. For numbers with hundreds of digits the list is far too long, so we want a formula.':'');}
+    if(!cop)return say('Step 2 · Way 2: the formula needs moduli with no common factor',`The formula needs a number e₁ with remainder 1 mod ${A} and 0 mod ${Bq}. Such a number is a multiple of ${Bq}${g===m2?'':`, so it is a multiple of ${fmt(g)}`}. Its remainder mod ${A} is then a multiple of ${fmt(g)} too, and never 1.`,`So for moduli that share a factor there is no such formula. In RSA the moduli are two different primes, so this never happens.`);
+    if(k===2)return say('Step 2 · Way 2: two switch numbers',`Suppose we had two switch numbers:`,`e₁ with remainder 1 mod ${A} and 0 mod ${Bq},<br>e₂ with remainder 0 mod ${A} and 1 mod ${Bq}.`,`Then the number ${fmt(r1)} · e₁ + ${fmt(r2)} · e₂ has both remainders right. In sums and products only remainders count (tab 1, below the picture), so mod ${A} we may put 1 for e₁ and 0 for e₂: it leaves ${fmt(r1)} · 1 + ${fmt(r2)} · 0 = ${fmt(r1)}. Mod ${Bq} it leaves ${fmt(r1)} · 0 + ${fmt(r2)} · 1 = ${fmt(r2)}.`,'e₁ switches on the first remainder and e₂ the second. The next two steps build them.');
+    if(k===3)return say('Step 3 · build e₁',`e₁ must leave 0 mod ${Bq}, so it is a multiple of ${Bq}: e₁ = ${Bq} · y₁.`,`It must also leave 1 mod ${A}: ${Bq} · y₁ mod ${A} = 1. So y₁ is the inverse of ${Bq} modulo ${A}:`,fm(`y₁ = ${Bq}⁻¹ mod ${A} = ${fmt(y1)}`),(m2>m1?`(${Bq} mod ${A} = ${fmt(m2%m1)}, and ${fmt(m2%m1)} · ${fmt(y1)} = ${dl(m2%m1*y1,m1)}.) `:'')+`So e₁ = ${Bq} · ${fmt(y1)} = ${fmt(e1)}. Check: ${dl(e1,m1)} and ${fmt(e1)} = ${fmt(e1/m2)} · ${Bq} + 0.`);
+    if(k===4)return say('Step 4 · build e₂',`e₂ must leave 0 mod ${A}, so it is a multiple of ${A}: e₂ = ${A} · y₂.`,`It must also leave 1 mod ${Bq}: ${A} · y₂ mod ${Bq} = 1. So y₂ is the inverse of ${A} modulo ${Bq}:`,fm(`y₂ = ${A}⁻¹ mod ${Bq} = ${fmt(y2)}`),(m1>m2?`(${A} mod ${Bq} = ${fmt(m1%m2)}, and ${fmt(m1%m2)} · ${fmt(y2)} = ${dl(m1%m2*y2,m2)}.) `:'')+`So e₂ = ${A} · ${fmt(y2)} = ${fmt(e2)}. Check: ${dl(e2,m2)} and ${fmt(e2)} = ${fmt(e2/m1)} · ${A} + 0.`);
+    if(k===5)return say('Step 5 · switch both on',fm(`${fmt(r1)} · ${fmt(e1)} + ${fmt(r2)} · ${fmt(e2)} = ${fmt(r1*e1)} + ${fmt(r2*e2)} = ${fmt(sum)}`),sum>=M?`${fmt(sum)} has the right two remainders, but it is bigger than ${Mm}. Every number with these remainders differs from it by a multiple of ${Mm}.`:`${fmt(sum)} has the right two remainders and is already below ${Mm}.`);
+    return say(sum>=M?`Step 6 · bring it below ${Mm}`:'Step 6 · the answer',fm(`${dl(sum,M)}`),`So x = ${fmt(x)}. Check: ${fmt(x)} mod ${A} = ${fmt(r1)} ${Y} and ${fmt(x)} mod ${Bq} = ${fmt(r2)} ${Y}.`,`In one line, with M = ${A} · ${Bq} = ${Mm}: x = (r₁ · e₁ + r₂ · e₂) mod M.`);
+  },
+  extra:k=>fl(k,[
+    {k:0,h:`<i>M</i> = <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub>`},
+    {k:3,h:`<i>e</i><sub>1</sub> = <i>m</i><sub>2</sub> · <i>y</i><sub>1</sub>, &nbsp;<i>y</i><sub>1</sub> = <i>m</i><sub>2</sub><sup>−1</sup> mod <i>m</i><sub>1</sub>`,s:'remainder 1 mod m₁, 0 mod m₂'},
+    {k:4,h:`<i>e</i><sub>2</sub> = <i>m</i><sub>1</sub> · <i>y</i><sub>2</sub>, &nbsp;<i>y</i><sub>2</sub> = <i>m</i><sub>1</sub><sup>−1</sup> mod <i>m</i><sub>2</sub>`,s:'remainder 0 mod m₁, 1 mod m₂'},
+    {k:5,h:`<i>x</i> = (<i>r</i><sub>1</sub> · <i>e</i><sub>1</sub> + <i>r</i><sub>2</sub> · <i>e</i><sub>2</sub>) mod <i>M</i>`}
+  ],'<p class="fnote">The formula needs gcd(m₁, m₂) = 1, otherwise the inverses y₁ and y₂ do not exist.</p>')
+};
+
+/* ======================================================================
+   3 · Fermat's little theorem: a huge power shrinks to a small one
+   ====================================================================== */
+function ferS(){
+  const a=ST.fa,k=ST.fk,p=ST.fp,ar=a%p,prime=isPrime(p),zero=ar===0n,L=p-1n,ok=prime&&!zero;
+  const s=k/L,r=k%L,res=modpow(a,k,p),dig=nDig(a,k),full=dig<=90?a**k:null;
+  const T1=!zero&&L<=100n?powRows(ar,p,L):null,last=zero?0n:modpow(ar,L,p);
+  return{a,k,p,ar,prime,zero,L,ok,s,r,res,dig,full,T1,last};
+}
+function chipsPic(S,k){
+  const{a,ar,k:e,L,s,r,ok}=S,base=k>=1?ar:a,lab=fmt(base).length<=3?fmt(base):'a';
+  const ch=(n,cls='')=>Array.from({length:Number(n)},()=>`<i class="ch${cls}">${lab}</i>`).join('');
+  if(k<2||!ok){
+    const row=e<=72n?ch(e):ch(24)+`<i class="ch more">… ${fmt(e)} factors in all …</i>`+ch(6);
+    return`<div class="chrow flat">${row}</div><p class="cap2" style="margin-top:8px">${P(base,e)} = ${e===1n?fmt(base):e===2n?`${fmt(base)} · ${fmt(base)}`:`${fmt(base)} · ${fmt(base)} · … · ${fmt(base)}`}: <b>${fmt(e)}</b> factor${e===1n?'':'s'} of ${fmt(base)}</p>`;
+  }
+  const one=k>=3,big=L>12n,from=QUIET?99:k===2?0:k===3?0:99;
+  const w=n=>n<=4n?Number(n):Math.ceil(Number(n)/2);
+  const bundle=i=>`<span class="bdw"><span class="bd${one?' one':''}" style="--w:${big?1:w(L)}">${big?`<i class="ch wide">${P(base,L)}</i>`:ch(L)}${one?`<b class="eq1${from<99?' pop':''}" style="animation-delay:${i*70}ms">1</b>`:''}</span><small>${P(base,L)}${one?' ≡ <b>1</b>':''}</small></span>`;
+  const parts=[];
+  if(s<=8n)for(let i=0;i<Number(s);i++)parts.push(bundle(i));
+  else parts.push(bundle(0),bundle(1),`<span class="bdw"><span class="bd gap">… ${fmt(s-3n)} more bundles …</span><small>&nbsp;</small></span>`,bundle(3));
+  if(r>0n)parts.push(`<span class="bdw left"><span class="bd left" style="--w:${r>12n?1:w(r)}">${r>12n?`<i class="ch wide">${P(base,r)}</i>`:ch(r)}</span><small>${P(base,r)} left over</small></span>`);
+  return`<div class="chrow${from<99&&k===2?' fade':''}">${parts.join('')}</div><p class="cap2" style="margin-top:8px"><b>${fmt(s)}</b> bundle${s===1n?'':'s'} of ${fmt(L)}${r>0n?`, and <b>${fmt(r)}</b> factor${r===1n?'':'s'} left over`:', nothing left over'}</p>`;
+}
+T.fermat={
+  n(){return ferS().ok?6:2},
+  bar:()=>numIn('fa','<b>a</b> · the base',ST.fa)+numIn('fk','<b>k</b> · the exponent',ST.fk)+numIn('fp','<b>p</b> · the modulus',ST.fp)+
+    exRow([loadBtn('fa=6,fk=53,fp=7','6⁵³ mod 7'),loadBtn('fa=4,fk=53,fp=11','4⁵³ mod 11'),loadBtn('fa=2,fk=502,fp=5','2⁵⁰² mod 5'),loadBtn('fa=3,fk=200,fp=13','3²⁰⁰ mod 13'),loadBtn('fa=2,fk=100,fp=9','2¹⁰⁰ mod 9 (9 is not prime)'),loadBtn('fa=14,fk=5,fp=7','14⁵ mod 7')])+'<div class="err" id="err"></div>'+calcHint,
+  view(k){
+    const S=ferS(),{a,k:e,p,ar,ok,zero,prime,L,s,r,res,T1}=S;
+    let h=chipsPic(S,k);
+    if(k===0)h+=bench([bt('the power','',P(a,e)),op('mod'),bt('the modulus','cq',p),op('='),bt('?','','?')]);
+    if(k===1&&zero)h+=bench([bt('a','',a),op('='),bt('','',`${fmt(a/p)} · ${fmt(p)}`),op('⇒'),bt('every power mod '+fmt(p),'cx',0n)],'fade');
+    if(k===1&&!zero)h+=bench([bt(`a${sup(p-1n)}`,'',P(ar,L)),op('mod'),bt('p','cq',p),op('='),bt(prime?'Fermat: always 1':'not prime: no rule',prime?'cx':'rx',S.last)],'fade');
+    if(k===2)h+=bench([bt('k','ce',e),op('='),bt('bundles','',s),op('·'),bt('p − 1','',L),op('+'),bt('left over','ce',r)],'fade');
+    if(k===3)h+=s===0n?bench([bt('the power','',P(ar,e)),op('='),bt('no full bundle: nothing removed','ce',P(ar,e))],'sm fade')
+      :r===0n?bench([bt('the power','',P(ar,e)),op('='),bt('bundles','',`(${P(ar,L)})${sup(s)}`),op('≡'),bt('','',`1${sup(s)}`),op('='),bt('nothing left over','cx','1')],'sm fade')
+      :bench([bt('the power','',P(ar,e)),op('='),bt('bundles · left over','',`(${P(ar,L)})${sup(s)} · ${P(ar,r)}`),op('≡'),bt('','',`1${sup(s)} · ${P(ar,r)}`),op('='),bt('left over','ce',P(ar,r))],'sm fade');
+    if(k===4)h+=r===0n?bench([bt('the power','',P(ar,e)),op('≡'),bt('nothing left over','cx','1'),op('mod'),bt('p','cq',p)],'fade')
+      :bench([bt('left over','ce',P(ar,r)),op('mod'),bt('p','cq',p),op('='),bt(T1?'row '+fmt(r)+' of the table':'square and multiply','cx',res)],'fade');
+    if(k===5)h+=bench([bt('the power','',P(a,e)),op('mod'),bt('p','cq',p),op('='),bt('the answer','cx',res)],'fade');
+    if(T1&&k>=1){const hl=k>=4&&r>0n?r:null,mark=k===1||k>=4&&r===0n?L:null;h+=powTable(T1,ar,p,{hl,mark})}
+    else if(!T1&&!zero&&k>=1)h+=`<p class="bnote">The table would have ${fmt(L)} rows; square and multiply gives ${P(ar,L)} mod ${fmt(p)} = <b>${fmt(S.last)}</b>${k>=4&&ok?` and ${P(ar,r)} mod ${fmt(p)} = <b>${fmt(res)}</b>`:''} (see <a href="rsa.html#sm">square and multiply</a>).</p>`;
+    return h;
+  },
+  say(k){
+    const S=ferS(),{a,k:e,p,ar,ok,zero,prime,L,s,r,res,dig,full,last,T1}=S,A=fmt(a),Pp=fmt(p),Ar=fmt(ar);
+    const R=rsaS(),fromRsa=R.ok&&((a===R.cp&&p===R.p)||(a===R.cq&&p===R.q))&&e===R.d;
+    if(k===0)return say('The question',`What is ${P(a,e)} mod ${Pp}?`,(e===1n?`${P(a,e)} is just ${A}`:`${P(a,e)} means ${fmt(e)} factors of ${A} multiplied together`)+(dig<=90?`: a number with ${plural(dig,'digit')}.`:`: a number with about ${fmt(dig)} digits.`)+(e>1n?' We do not want to compute it first and divide afterwards.':''),ok?(s>0n?`Fermat’s little theorem lets us throw ${r===0n?'all':`${fmt(s*L)} of the`} ${plural(e,'factor')} away.`:`Here k = ${fmt(e)} is smaller than p − 1 = ${fmt(L)}, so Fermat’s little theorem cannot remove any factor; the steps show why.`):`Let us see whether Fermat’s little theorem can help here.`,fromRsa?`(This is one half of the RSA decryption in tab 4.)`:'');
+    if(zero)return say('Step 1 · p divides a',`${Pp} divides ${A} (${A} = ${fmt(a/p)} · ${Pp}), so ${A} mod ${Pp} = 0 and every power of ${A} is a multiple of ${Pp}:`,fm(`${P(a,e)} mod ${Pp} = 0`),`Fermat’s little theorem is about numbers that p does <b>not</b> divide. Here it is not needed: the answer is 0.`);
+    if(!prime){const one=T1&&T1.find(w=>w.v===1n&&w.i<L),tw=T1?'the last row':'the result';
+      return say('Step 1 · p is not prime',`Fermat’s little theorem needs a prime p, and ${Pp} = ${factorLine(p)} is not prime.`,(a!==ar?`(Only the remainder of a counts: ${A} mod ${Pp} = ${Ar}.) `:'')+(T1?'The table multiplies step by step and ends with':'Square and multiply gives'),fm(`${P(ar,L)} mod ${Pp} = ${fmt(last)}`),
+        last===1n?(ar===1n?`Here ${tw} is 1 only because 1 to any power is 1; that says nothing about whether ${Pp} is prime.`:ar===p-1n?`Here ${tw} is 1 only because ${Ar} ≡ −1 (mod ${Pp}) and the exponent ${fmt(L)} is even; that says nothing about whether ${Pp} is prime.`:`Here ${tw} happens to be 1 anyway. For a number that is not prime this is luck, not a rule (see “Careful” below the picture).`)
+        :`That is not 1, so bundles of p − 1 = ${fmt(L)} factors cannot be dropped for ${Pp}.${one?` (Row ${fmt(one.i)} is 1 here, so for a = ${Ar}, bundles of ${fmt(one.i)} factors would work. Euler’s theorem, on the <a href="numtheory.html#fe">number theory page</a>, covers moduli that are not prime.)`:''} Square and multiply still gives the answer: ${P(a,e)} mod ${Pp} = ${fmt(res)}.`);}
+    if(k===1)return say('Step 1 · Fermat’s little theorem','If p is a prime and p does not divide a, then',fm('a<sup>p−1</sup> mod p = 1'),(a!==ar?`Only the remainder of a counts: ${A} mod ${Pp} = ${Ar}, and mod ${Pp} there is no difference between ${A} and ${Ar} (their difference ${fmt(a-ar)} = ${fmt((a-ar)/p)} · ${Pp} is a multiple of ${Pp}). From now on we use ${Ar}. `:'')+`Here p = ${Pp}: ${P(ar,L)} mod ${Pp} = 1.`,`${Pp} is prime and does not divide ${Ar}, so the rule holds. `+(T1?`The table checks it: each row multiplies the remainder before it by ${Ar}, and row ${fmt(L)} ends in 1.`:`Square and multiply checks it (a table would need ${fmt(L)} rows).`));
+    if(k===2)return s===0n?say('Step 2 · bundles of p − 1',`Split the ${plural(e,'factor')} into bundles of ${fmt(L)}. But ${fmt(e)} is smaller than ${fmt(L)}: there is no full bundle, and ${e===1n?'the one factor is':`all ${fmt(e)} factors are`} left over.`,fm(`${fmt(e)} = 0 · ${fmt(L)} + ${fmt(r)}`))
+      :say(`Step 2 · bundles of p − 1 = ${fmt(L)}`,`Split the ${fmt(e)} factors into bundles of ${fmt(L)}:`,fm(dl(e,L)),r>0n?`That is ${fmt(s)} full bundle${s===1n?'':'s'} and ${fmt(r)} factor${r===1n?'':'s'} left over.`:`That is ${plural(s,'full bundle')} and nothing left over.`);
+    if(k===3)return s===0n?say('Step 3 · nothing to remove',`With no full bundle there is nothing to throw away: ${P(ar,e)} stays as it is. Fermat helps only when the exponent is at least p − 1.`)
+      :say('Step 3 · every bundle is 1',`Each full bundle is ${P(ar,L)}, and Fermat says that is 1 mod ${Pp}:`,fm(r>0n?`${P(ar,e)} = (${P(ar,L)})${sup(s)} · ${P(ar,r)} ≡ 1${sup(s)} · ${P(ar,r)} = ${P(ar,r)} (mod ${Pp})`:`${P(ar,e)} = (${P(ar,L)})${sup(s)} ≡ 1${sup(s)} = 1 (mod ${Pp})`),r>0n?`The ${ordn(e)} power has shrunk to the ${ordn(r)}.`:`Nothing is left over, so the answer is 1.`);
+    if(k===4)return r===0n?say('Step 4 · nothing left over','Every factor sat in a full bundle, and every bundle is 1. So the answer is 1'+(T1?', the same as row '+fmt(L)+' of the table.':'.'))
+      :say('Step 4 · the small power',`Only ${P(ar,r)} mod ${Pp} is left. ${T1?`Row ${fmt(r)} of the table gives it:`:'Square and multiply gives it:'}`,fm(`${P(ar,r)} mod ${Pp} = ${fmt(res)}`));
+    return say('Step 5 · the answer, and a check',fm(`${P(a,e)} mod ${Pp} = ${fmt(res)}`),full!==null?`Check with the whole number: ${P(a,e)} = ${longN(full)}, ${plural(dig,'digit')}, and dividing it by ${Pp} leaves ${fmt(full%p)}.`:`Check: square and multiply on the whole exponent gives ${fmt(res)} too.`,`In one line: the exponent ${fmt(e)} can be replaced by ${fmt(e)} mod ${fmt(L)} = ${fmt(r)}${r===0n?`, and ${P(ar,0n)} = 1`:''}.`);
+  },
+  extra:k=>fl(k,[
+    {k:1,h:`<i>a</i><sup><i>p</i>−1</sup> ≡ 1 (mod <i>p</i>)`,s:'p is prime and p does not divide a'},
+    {k:2,h:`<i>k</i> = <i>s</i> · (<i>p</i> − 1) + <i>r</i>`,s:'s full bundles, r factors left over'},
+    {k:3,h:`<i>a</i><sup><i>k</i></sup> = (<i>a</i><sup><i>p</i>−1</sup>)<sup><i>s</i></sup> · <i>a</i><sup><i>r</i></sup> ≡ <i>a</i><sup><i>r</i></sup> (mod <i>p</i>)`},
+    {k:5,h:`<i>a</i><sup><i>k</i></sup> ≡ <i>a</i><sup><i>k</i> mod (<i>p</i>−1)</sup> (mod <i>p</i>)`,s:'p prime, p does not divide a: the whole tab in one line'}
+  ],'<p class="fnote">a ≡ b (mod p) means that a and b leave the same remainder mod p (tab 1), so a<sup>p−1</sup> ≡ 1 (mod p) says a<sup>p−1</sup> mod p = 1. Lecture 7 also writes the rule as a<sup>p</sup> ≡ a (mod p), which holds for every a.</p>')
+};
+
+/* ======================================================================
+   4 · RSA decryption with the CRT: two lanes, mod p and mod q
+   ====================================================================== */
+function rsaS(){
+  const p=ST.rp,q=ST.rq,e=ST.re,m=ST.rm,n=p*q,phi=(p-1n)*(q-1n),bad=[];
+  const pp=isPrime(p),qp=isPrime(q);
+  if(!pp)bad.push(`p = ${fmt(p)} is not prime (${fmt(p)} = ${factorLine(p)}).`);
+  if(!qp)bad.push(`q = ${fmt(q)} is not prime (${fmt(q)} = ${factorLine(q)}).`);
+  if(pp&&qp&&p===q)bad.push('p and q must be two different primes.');
+  if(!bad.length){
+    if(e>=phi)bad.push(`e must be smaller than φ(n) = ${fmt(phi)}.`);
+    else if(gcd(e,phi)!==1n){const g=gcd(e,phi),sug=[];for(let t=3n;t<phi&&sug.length<4;t+=2n)if(gcd(t,phi)===1n)sug.push(fmt(t));bad.push(`e = ${fmt(e)} and φ(n) = ${fmt(phi)} share the factor ${fmt(g)}, so e has no inverse d. Try e = ${sug.length>1?`${sug.slice(0,-1).join(', ')} or ${sug.at(-1)}`:sug[0]}.`)}
+    if(m>=n)bad.push(`m must be smaller than n = ${fmt(n)}.`);
+  }
+  if(bad.length)return{ok:false,bad,p,q,e,m,n};
+  const d=inverse(e,phi),c=modpow(m,e,n),cp=c%p,cq=c%q,dp=d%(p-1n),dq=d%(q-1n),mp=modpow(cp,dp,p),mq=modpow(cq,dq,q);
+  const yp=inverse(q,p),yq=inverse(p,q),ep=q*yp,eq=p*yq,sum=mp*ep+mq*eq,mm=sum%n;
+  return{ok:true,p,q,e,m,n,phi,d,c,cp,cq,dp,dq,mp,mq,yp,yq,ep,eq,sum,mm};
+}
+function lanes(S,k){
+  const{p,q,n,c,d,cp,cq,dp,dq,mp,mq,mm,ep,eq}=S;
+  const row=(i,sym,val,res,cls)=>`<div class="lr${k===i?' cur':''}${k<i?' fut':''}"><div class="s">${sym}</div><div class="v">${val} <span class="to">→</span> <b class="${cls}">${res}</b></div></div>`;
+  const lane=(side,P0,c0,d0,m0)=>{const cls=side==='p'?'cp':'cq';return`<div class="lane l${side}"><div class="lh ${cls}">mod ${side}, ${side} = ${fmt(P0)}</div>
+    ${row(1,`${sb('c',side)} = <i>c</i> mod <i>${side}</i>`,dl(c,P0),fmt(c0),cls)}
+    ${row(2,`${sb('d',side)} = <i>d</i> mod (<i>${side}</i> − 1)`,dl(d,P0-1n),fmt(d0),cls)}
+    ${row(3,`${sb('m',side)} = ${sb('c',side)}<sup>${sb('d',side)}</sup> mod <i>${side}</i>`,`${P(c0,d0)} mod ${fmt(P0)}`,fmt(m0),cls)}</div>`};
+  return`<div class="lanes">
+    <div class="top${k===0?' cur':''}"><div class="s"><i>m</i> = <i>c</i><sup><i>d</i></sup> mod <i>n</i></div><div class="v">m = ${P(c,d)} mod ${fmt(n)}</div><div class="meta">n = ${fmt(p)} · ${fmt(q)}, c = ${fmt(c)}, d = ${fmt(d)}</div></div>
+    <svg class="fk${k>=1?'':' off'}" aria-hidden="true"><line x1="50%" y1="0" x2="25%" y2="100%" class="lp"/><line x1="50%" y1="0" x2="75%" y2="100%" class="lq"/></svg>
+    ${lane('p',p,cp,dp,mp)}${lane('q',q,cq,dq,mq)}
+    <svg class="fk${k>=4?'':' off'}" aria-hidden="true"><line x1="25%" y1="0" x2="50%" y2="100%" class="lp"/><line x1="75%" y1="0" x2="50%" y2="100%" class="lq"/></svg>
+    ${k<4?`<div class="bot wait"><div class="s">one number below <i>n</i> with both remainders (CRT)</div><div class="v">step 4 joins the two results here</div></div>`:`<div class="bot${k===4?' cur':''}"><div class="s">one number below <i>n</i> with both remainders (CRT)</div><div class="v">m = (${fmt(mp)} · ${fmt(ep)} + ${fmt(mq)} · ${fmt(eq)}) mod ${fmt(n)} → <b class="cx">${fmt(mm)}</b></div></div>`}
+  </div>`;
+}
+T.rsa={
+  n(){return rsaS().ok?6:1},
+  bar:()=>numIn('rp','<b>p</b> · a prime',ST.rp)+numIn('rq','<b>q</b> · another prime',ST.rq)+numIn('re','<b>e</b> · public exponent',ST.re)+numIn('rm','<b>m</b> · the message',ST.rm)+
+    exRow([loadBtn('rp=7,rq=11,re=17,rm=20','7 · 11, e = 17, m = 20'),loadBtn('rp=5,rq=13,re=5,rm=3','5 · 13, e = 5, m = 3'),loadBtn('rp=11,rq=13,re=7,rm=141','11 · 13, e = 7, m = 141'),loadBtn('rp=61,rq=53,re=17,rm=65','61 · 53, e = 17, m = 65')])+'<div class="err" id="err"></div>'+calcHint,
+  view(k){
+    const S=rsaS();
+    if(!S.ok)return badBox('These numbers do not make an RSA key',S.bad,`<div class="row">${loadBtn('rp=7,rq=11,re=17,rm=20','Back to p = 7, q = 11, e = 17, m = 20')}</div>`);
+    const{p,q,n,e,c,d,cp,cq,dp,dq,mp,mq,yp,yq,ep,eq,sum,mm}=S;
+    let h=lanes(S,k);
+    if(k===0)h+=`<p class="bnote fade">${P(c,d)} has ${nDig(c,d)>90?'about ':''}${fmt(nDig(c,d))} digit${nDig(c,d)===1?'':'s'}. Computing it and only then dividing by ${fmt(n)} is what we want to avoid.</p>`;
+    if(k===3){
+      const side=(c0,d0,P0,m0,cls,lab)=>`<div><h4 class="${cls}">mod ${lab}, ${lab} = ${fmt(P0)}</h4>${d0<=12n?powTable(powRows(c0,P0,d0),c0,P0,{hl:d0,compact:true}):`<p class="bnote">${P(c0,d0)} mod ${fmt(P0)} = <b>${fmt(m0)}</b>, by <a href="rsa.html#sm">square and multiply</a> (${fmt(d0)} has ${B(d0).toString(2).length} bits).</p>`}</div>`;
+      h+=`<div class="two fade" style="max-width:700px">${side(cp,dp,p,mp,'cp','p')}${side(cq,dq,q,mq,'cq','q')}</div>`;
+    }
+    if(k===4)h+=`<div class="sec fade"><p class="cap2">The two switch numbers of tab 2, with m₁ = p = ${fmt(p)} and m₂ = q = ${fmt(q)}:</p><div class="scroll"><table class="sw"><thead><tr><th></th><th>the number</th><th class="cp">mod ${fmt(p)}</th><th class="cq">mod ${fmt(q)}</th></tr></thead><tbody>
+      <tr><td><i>q</i> · (<i>q</i><sup>−1</sup> mod <i>p</i>)</td><td>${fmt(q)} · ${fmt(yp)} = <b>${fmt(ep)}</b></td><td><b class="cp">1</b></td><td><b class="cq">0</b></td></tr>
+      <tr><td><i>p</i> · (<i>p</i><sup>−1</sup> mod <i>q</i>)</td><td>${fmt(p)} · ${fmt(yq)} = <b>${fmt(eq)}</b></td><td><b class="cp">0</b></td><td><b class="cq">1</b></td></tr>
+      <tr class="sum cur"><td>${fmt(mp)} · ${fmt(ep)} + ${fmt(mq)} · ${fmt(eq)}</td><td><b>${fmt(sum)}</b></td><td><b class="cp">${fmt(mp)}</b></td><td><b class="cq">${fmt(mq)}</b></td></tr></tbody></table></div>
+      <p class="bnote">${dl(sum,n)} → <b>m = ${fmt(mm)}</b></p></div>`;
+    if(k===5){
+      const bl=x=>B(x).toString(2).length;
+      h+=bench([bt('encrypt again','',`${P(mm,e)} mod ${fmt(n)}`),op('='),bt('the ciphertext','cx',`${fmt(modpow(mm,e,n))} = c ${Y}`)],'sm fade')+
+      `<div class="cmpw fade"><table class="cmp3"><thead><tr><th></th><th>power</th><th>exponent</th><th>modulus</th></tr></thead><tbody>
+        <tr><td>Plain</td><td>${P(c,d)} mod ${fmt(n)}</td><td>${fmt(d)} (${bl(d)} bits)</td><td>${fmt(n)}</td></tr>
+        <tr><td class="cp">CRT, mod p</td><td>${P(cp,dp)} mod ${fmt(p)}</td><td>${fmt(dp)} (${bl(dp)} bit${bl(dp)===1?'':'s'})</td><td>${fmt(p)}</td></tr>
+        <tr><td class="cq">CRT, mod q</td><td>${P(cq,dq)} mod ${fmt(q)}</td><td>${fmt(dq)} (${bl(dq)} bit${bl(dq)===1?'':'s'})</td><td>${fmt(q)}</td></tr></tbody></table></div>
+      <p class="bnote">For a real 2048-bit key: one exponent of about 2048 bits on 2048-bit numbers becomes two exponents of about 1024 bits on 1024-bit numbers. That is about 4 times faster. To time it in your browser, open <a href="rsa.html#sm">the RSA page</a>, choose “RSA-2048 · demo key” under Example and press “Measure it here”.</p>`;
+    }
+    return h;
+  },
+  say(k){
+    const S=rsaS();
+    if(!S.ok)return say('Check the key','RSA needs two different primes p and q, an e with no common factor with φ(n) = (p − 1)(q − 1), and a message m smaller than n = p · q. The list in the picture says what to change.');
+    const{p,q,n,phi,e,m,c,d,cp,cq,dp,dq,mp,mq,yp,yq,ep,eq,sum,mm}=S,Pp=fmt(p),Qq=fmt(q),Nn=fmt(n);
+    if(k===0)return say('The keys',`p = ${Pp} and q = ${Qq}, so n = ${Pp} · ${Qq} = ${Nn} and φ(n) = (p − 1) · (q − 1) = ${fmt(p-1n)} · ${fmt(q-1n)} = ${fmt(phi)}.`,`The public exponent is e = ${fmt(e)}, and the private exponent is d = ${fmt(d)}: e · d must leave remainder 1 mod φ(n). Check: ${fmt(e)} · ${fmt(d)} = ${dl(e*d,phi)}.`,`The message m = ${fmt(m)} was encrypted to c = ${P(m,e)} mod ${Nn} = ${fmt(c)}. Now we get m back from c:`,fm(`m = ${P(c,d)} mod ${Nn}`),`Multiplying ${plural(d,'factor')} of ${fmt(c)} together is long work. So we split the job into two small ones: one mod ${Pp} and one mod ${Qq}. Only the owner of the private key can do this, because only the owner knows p and q.`);
+    if(k===1){const why=c>=p?`Why this is allowed: mod ${Pp} there is no difference between ${fmt(c)} and ${fmt(cp)}, because their difference ${fmt(c-cp)} = ${fmt((c-cp)/p)} · ${Pp} is a multiple of ${Pp}.`:c>=q?`Why this is allowed: mod ${Qq} there is no difference between ${fmt(c)} and ${fmt(cq)}, because their difference ${fmt(c-cq)} = ${fmt((c-cq)/q)} · ${Qq} is a multiple of ${Qq}.`:`${fmt(c)} is smaller than both primes, so nothing changes here.`;
+      return say('Step 1 · make the base small',fm(`${dl(c,p)} → c<sub>p</sub> = c mod ${Pp} = ${fmt(cp)}`)+fm(`${dl(c,q)} → c<sub>q</sub> = c mod ${Qq} = ${fmt(cq)}`),why,`So the mod ${Pp} part becomes ${P(cp,d)} mod ${Pp}, and the mod ${Qq} part ${P(cq,d)} mod ${Qq}.`);}
+    if(k===2)return say('Step 2 · make the exponent small (Fermat)',`${Pp} is prime, so a${sup(p-1n)} mod ${Pp} = 1 for every a that ${Pp} does not divide. Split the ${fmt(d)} factors into bundles of ${fmt(p-1n)}:`,fm(`${dl(d,p-1n)} → ${P(cp,d)} ≡ ${P(cp,dp)} (mod ${Pp})`),`${Qq} is prime too, so a${sup(q-1n)} mod ${Qq} = 1 for every a that ${Qq} does not divide:`,fm(`${dl(d,q-1n)} → ${P(cq,d)} ≡ ${P(cq,dq)} (mod ${Qq})`),
+      (cp===0n&&cq===0n?'c = 0, so both sides are 0 and stay 0 whatever the exponent. ':cp===0n||cq===0n?`${cp===0n?Pp:Qq} divides c, so that side is 0 and stays 0 whatever the exponent. `:'')+`The new exponents d<sub>p</sub> = d mod (p − 1) = ${fmt(dp)} and d<sub>q</sub> = d mod (q − 1) = ${fmt(dq)} are computed once, together with the key. Tab 3 shows the bundles.`);
+    if(k===3)return say('Step 3 · two small powers',fm(`m<sub>p</sub> = ${P(cp,dp)} mod ${Pp} = ${fmt(mp)}`)+fm(`m<sub>q</sub> = ${P(cq,dq)} mod ${Qq} = ${fmt(mq)}`),dp<=12n&&dq<=12n?'The tables in the picture multiply step by step and keep only the remainder.':dp<=12n||dq<=12n?'The table in the picture multiplies step by step; the other power comes from square and multiply.':'Square and multiply computes them quickly.',`So we now know two remainders of the message: m mod ${Pp} = ${fmt(mp)} and m mod ${Qq} = ${fmt(mq)}. (m is ${P(c,d)} minus a multiple of ${Nn}, and a multiple of ${Nn} is also a multiple of ${Pp} and of ${Qq}, so it changes neither remainder.)`);
+    if(k===4)return say('Step 4 · join them (CRT)',`m is below ${Nn} = ${Pp} · ${Qq}, and we know m mod ${Pp} = ${fmt(mp)} and m mod ${Qq} = ${fmt(mq)}. By the Chinese remainder theorem exactly one such number exists (tab 1), and the switch numbers of tab 2 build it.`,`The switch numbers are ${fmt(ep)} = ${Qq} · ${fmt(yp)}, with ${fmt(yp)} = ${Qq}⁻¹ mod ${Pp}, and ${fmt(eq)} = ${Pp} · ${fmt(yq)}, with ${fmt(yq)} = ${Pp}⁻¹ mod ${Qq}. They depend only on the key, so they are computed once.`,fm(`${fmt(mp)} · ${fmt(ep)} + ${fmt(mq)} · ${fmt(eq)} = ${fmt(mp*ep)} + ${fmt(mq*eq)} = ${fmt(sum)}`),fm(`${dl(sum,n)} → m = ${fmt(mm)}`));
+    return say('Step 5 · check, and what we gained',`m = ${fmt(mm)}, the message ${Y}. Encrypting it again gives ${P(mm,e)} mod ${Nn} = ${fmt(c)} = c.`,`The plain way computes ${P(c,d)} mod ${Nn}, with exponent ${fmt(d)}. The CRT way computes ${P(cp,dp)} mod ${Pp} and ${P(cq,dq)} mod ${Qq}, then joins them once.`,`In real RSA, p and q are half as long as n, and d<sub>p</sub>, d<sub>q</sub> are half as long as d. Each of the two small powers needs half as many multiplications, and each multiplication, on numbers half as long, costs about a quarter: 2 · ½ · ¼ = ¼ of the work. Decryption becomes about 4 times faster.`);
+  },
+  extra:k=>fl(k,[
+    {k:1,h:`${sb('c','p')} = <i>c</i> mod <i>p</i>, &nbsp;${sb('c','q')} = <i>c</i> mod <i>q</i>`},
+    {k:2,h:`${sb('d','p')} = <i>d</i> mod (<i>p</i> − 1), &nbsp;${sb('d','q')} = <i>d</i> mod (<i>q</i> − 1)`,s:'Fermat’s little theorem'},
+    {k:3,h:`${sb('m','p')} = ${sb('c','p')}<sup>${sb('d','p')}</sup> mod <i>p</i>, &nbsp;${sb('m','q')} = ${sb('c','q')}<sup>${sb('d','q')}</sup> mod <i>q</i>`},
+    {k:4,h:`<i>m</i> = (${sb('m','p')} · <i>q</i> · ${sb('y','p')} + ${sb('m','q')} · <i>p</i> · ${sb('y','q')}) mod <i>n</i>`,s:'y<sub>p</sub> = q⁻¹ mod p, y<sub>q</sub> = p⁻¹ mod q; q · y<sub>p</sub> and p · y<sub>q</sub> are the switch numbers of tab 2 (the Chinese remainder theorem)'}
+  ],'<p class="fnote">a ≡ b (mod p) means that a and b leave the same remainder mod p (tab 1). Lecture 8, slide 19 writes steps 2 and 3 in one line, with x for the number raised to the power d: x<sup>d mod (p−1)</sup> mod p and x<sup>d mod (q−1)</sup> mod q. The join in step 4 is not on the slides.</p>')
+};
+
+/* ======================================================================
+   The longer read under each picture, with the reader's own numbers
+   ====================================================================== */
+const box=(t,b,c='')=>`<div class="exb ${c}"><b>${t}</b><div>${b}</div></div>`;
+const EX=b=>box('Example',b),NO=b=>box('Careful',b,'no'),USE=b=>box('In cryptography',b,'use'),HIS=b=>box('History',b);
+const DF=(...ls)=>`<div class="dfm">${ls.map(l=>`<span class="l">${l}</span>`).join('')}</div>`;
+const PAAR='Paar, Pelzl, Güneysu, <cite>Understanding Cryptography</cite>, 2nd ed. (Springer, 2024)';
+const REFS={
+  crt:[`${PAAR}, chapter 7: section 7.5.2, “Fast Decryption with the Chinese Remainder Theorem”.`,`Lecture 8, <a href="../slides/#08/19">slides 19–20</a>: fast decryption with the CRT, and why it is about 4 times faster.`],
+  solve:[`${PAAR}, chapter 7: section 7.5.2, “Fast Decryption with the Chinese Remainder Theorem”.`,`The inverses y₁ and y₂ with extended Euclid: <a href="euclid.html#inv">Inverse mod n</a> on the Euclid page.`,`RFC 8017 (PKCS #1 v2.2), section 5.1.2: RSA decryption in the shorter form. <a href="https://www.rfc-editor.org/rfc/rfc8017#section-5.1.2">rfc-editor.org</a>`],
+  fermat:[`${PAAR}, chapter 6: section 6.3.4, “Fermat’s Little Theorem and Euler’s Theorem”.`,`Lecture 7, <a href="../slides/#07/29">slide 29</a>: Fermat’s little theorem and the inverse modulo a prime. Lecture 8, <a href="../slides/#08/24">slide 24</a>: the Fermat primality test.`,`All powers mod p at once, and Euler’s theorem for any n: <a href="numtheory.html#fe">Fermat and Euler</a> on the number theory page.`],
+  rsa:[`${PAAR}, chapter 7: section 7.5.2, “Fast Decryption with the Chinese Remainder Theorem”.`,`Lecture 8, <a href="../slides/#08/17">slide 17</a> (speed-up techniques) and <a href="../slides/#08/19">slides 19–20</a>.`,`J.-J. Quisquater, C. Couvreur, “Fast decipherment algorithm for RSA public-key cryptosystem”, <cite>Electronics Letters</cite> 18(21), pp. 905–907, 1982. <a href="https://doi.org/10.1049/el:19820617">doi:10.1049/el:19820617</a>`,`RFC 8017 (PKCS #1 v2.2): section 3.2 and Appendix A.1.2, the private key with dP, dQ and qInv; section 5.1.2, decryption with them. <a href="https://www.rfc-editor.org/rfc/rfc8017#section-5.1.2">rfc-editor.org</a>`]};
+const MORE=id=>box('Read more','<ul>'+REFS[id].map(x=>'<li>'+x+'</li>').join('')+'</ul>','bk');
+const rem2=(x,a,b)=>`(${fmt(x%a)}, ${fmt(x%b)})`;
+
+T.crt.doc=()=>{
+  const a=20n,b=30n,m1=7n,m2=11n,M=m1*m2,s=a+b,pr=a*b%M;
+  const sun=[[2n,3n],[3n,5n],[2n,7n]],SM=105n,sw=sun.map(([r,m])=>{const Mi=SM/m,yi=inverse(Mi,m);return{r,m,Mi,yi,ei:Mi*yi}}),tot=sw.reduce((t,u)=>t+u.r*u.ei,0n);
+  const t46=[];for(let x=0n;x<24n;x++)if(x%4n===1n&&x%6n===3n)t46.push(x);
+  return`<h2>The Chinese remainder theorem (CRT)</h2>
+  <p class="lead">If two moduli have no common factor, then every pair of remainders belongs to exactly one number below their product.</p>
+  ${DF(`gcd(<i>m</i><sub>1</sub>, <i>m</i><sub>2</sub>) = 1`,`⇓`,`<i>x</i> ≡ <i>r</i><sub>1</sub> (mod <i>m</i><sub>1</sub>) &nbsp;and&nbsp; <i>x</i> ≡ <i>r</i><sub>2</sub> (mod <i>m</i><sub>2</sub>)`,`has exactly one solution with 0 ≤ <i>x</i> &lt; <i>m</i><sub>1</sub><i>m</i><sub>2</sub>`)}
+  <p>The sign ≡ means “has the same remainder as” and is read “is congruent to”: x ≡ 6 (mod 7) says the same as x mod 7 = 6. All the other solutions are this one plus a multiple of m₁m₂.</p>
+  <h3>Why it is true</h3>
+  <p>The table in the picture has m₁ · m₂ cells, and the numbers 0, 1, …, m₁ · m₂ − 1 are just as many. Two different numbers x &lt; y cannot sit in the same cell: m₁ and m₂ would both divide y − x, then their product would divide it too (they share no factor), but y − x is smaller than the product. So every number gets its own cell, and with as many numbers as cells, every cell gets a number.</p>
+  ${EX(`With 7 and 11: 20 and 97 have the same two remainders, ${rem2(20n,7n,11n)}, and 97 − 20 = 77 = 7 · 11. Below 77, 20 is the only number in its cell.`)}
+  <h3>Two remainders are a second name for a number</h3>
+  <p>Knowing x mod 7 and x mod 11 is the same as knowing x mod 77. We can even compute with the pairs: add or multiply each side on its own, and we get the pair of the sum or of the product.</p>
+  <table class="dtab"><thead><tr><th>number below 77</th><th>mod 7</th><th>mod 11</th></tr></thead><tbody>
+    <tr><td class="m">${a}</td><td class="m">${a%m1}</td><td class="m">${a%m2}</td></tr>
+    <tr><td class="m">${b}</td><td class="m">${b%m1}</td><td class="m">${b%m2}</td></tr>
+    <tr><td class="m">${a} + ${b} = ${s}</td><td class="m">${a%m1} + ${b%m1} = ${a%m1+b%m1} → ${(a+b)%m1}</td><td class="m">${a%m2} + ${b%m2} = ${a%m2+b%m2} → ${(a+b)%m2}</td></tr>
+    <tr><td class="m">${a} · ${b} = ${a*b} → ${pr}</td><td class="m">${a%m1} · ${b%m1} = ${(a%m1)*(b%m1)} → ${pr%m1}</td><td class="m">${a%m2} · ${b%m2} = ${(a%m2)*(b%m2)} → ${pr%m2}</td></tr></tbody></table>
+  <p>Check the last row: ${a*b} = ${dl(a*b,M).split(' = ')[1]}, and ${pr} = ${dl(pr,m1).split(' = ')[1]} = ${dl(pr,m2).split(' = ')[1]}. A power is many multiplications, so it can be computed on each side too. That is the whole idea of tab 4.</p>
+  ${USE(`RSA works modulo n = p · q. The owner of the private key knows p and q, so a number below n can be replaced by its two remainders, mod p and mod q. Each side is computed on its own with numbers half as long, and the two results are joined at the end: <button class="link" data-go="rsa">tab 4</button>. The same theorem is behind three attacks: a faulty half of an RSA-CRT signature gives away a prime factor (<a href="sca.html#crt">side-channel page</a>), one message sent with e = 3 and without padding to three people can be read without any key (<a href="rsa.html#atk">RSA attacks</a>, then “Small e”), and Pohlig–Hellman splits a discrete logarithm into small ones (<a href="dlog.html#ph">discrete log page</a>).`)}
+  ${NO(`The moduli must have no common factor. With 4 and 6, both even, the pairs repeat after 12 instead of 24. Then x mod 4 = 1 and x mod 6 = 2 has no solution at all (the first says x is odd, the second that it is even), and x mod 4 = 1, x mod 6 = 3 has two below 24: ${list(t46.map(String))}. Both cases are in the examples above the picture.`)}
+  ${HIS(`The name comes from a puzzle in the Chinese book <cite>Sunzi Suanjing</cite>, written between the 3rd and 5th centuries CE: there is a number of things; counted by threes, 2 are left over; by fives, 3; by sevens, 2. How many things are there? The answer is ${tot%SM} (tab 2 shows the formula for it). Aryabhata described a method around 500 CE, Qin Jiushao gave a complete one in his <cite>Mathematical Treatise in Nine Sections</cite> (1247), and Gauss wrote it with congruences in <cite>Disquisitiones Arithmeticae</cite> (1801).`)}
+  ${MORE('crt')}`;
+};
+T.solve.doc=()=>{
+  let S=solS();const own=S.okR&&S.cop;if(!own){S={r1:6n,m1:7n,r2:9n,m2:11n,M:77n};const y1=inverse(11n,7n),y2=inverse(7n,11n);Object.assign(S,{y1,y2,e1:11n*y1,e2:7n*y2});S.sum=S.r1*S.e1+S.r2*S.e2;S.x=S.sum%S.M}
+  const{r1,m1,r2,m2,M,y1,y2,e1,e2,sum,x}=S;
+  const sun=[[2n,3n],[3n,5n],[2n,7n]],SM=105n,sw=sun.map(([r,m])=>{const Mi=SM/m,yi=inverse(Mi,m);return{r,m,Mi,yi,ei:Mi*yi}}),tot=sw.reduce((t,u)=>t+u.r*u.ei,0n);
+  const yq=inverse(m2,m1),t=(r1-r2)*yq,h=mod(t,m1),g=r2+m2*h;
+  return`<h2>Finding the number: the formula</h2>
+  <p class="lead">For two moduli with no common factor, four lines find x. Here they are with the numbers above the picture${own?'':' (the example 6 mod 7, 9 mod 11, because yours cannot be solved with it)'}.</p>
+  <table class="dtab"><thead><tr><th>formula</th><th>with the numbers</th></tr></thead><tbody>
+    <tr><td><i>M</i> = <i>m</i><sub>1</sub> · <i>m</i><sub>2</sub></td><td class="m">${fmt(m1)} · ${fmt(m2)} = ${fmt(M)}</td></tr>
+    <tr><td><i>e</i><sub>1</sub> = <i>m</i><sub>2</sub> · (<i>m</i><sub>2</sub><sup>−1</sup> mod <i>m</i><sub>1</sub>)</td><td class="m">${fmt(m2)} · ${fmt(y1)} = ${fmt(e1)}</td></tr>
+    <tr><td><i>e</i><sub>2</sub> = <i>m</i><sub>1</sub> · (<i>m</i><sub>1</sub><sup>−1</sup> mod <i>m</i><sub>2</sub>)</td><td class="m">${fmt(m1)} · ${fmt(y2)} = ${fmt(e2)}</td></tr>
+    <tr><td><i>x</i> = (<i>r</i><sub>1</sub> · <i>e</i><sub>1</sub> + <i>r</i><sub>2</sub> · <i>e</i><sub>2</sub>) mod <i>M</i></td><td class="m">(${fmt(r1)} · ${fmt(e1)} + ${fmt(r2)} · ${fmt(e2)}) mod ${fmt(M)} = ${fmt(sum)} mod ${fmt(M)} = ${fmt(x)}</td></tr></tbody></table>
+  <h3>Why the switch numbers work</h3>
+  <p>e₁ is a multiple of m₂, so it leaves 0 mod m₂, and y₁ was chosen so that e₁ leaves 1 mod m₁. For e₂ the roles swap. Multiplying e₁ by r₁ turns that 1 into r₁ and keeps the 0; adding r₂ · e₂ puts r₂ into the second remainder without touching the first.</p>
+  <h3>Where the inverses come from</h3>
+  <p>For small moduli, try y = 1, 2, 3, … as the picture does. For big ones, extended Euclid computes them: see <a href="euclid.html#inv">Inverse mod n</a>. They exist exactly because gcd(m₁, m₂) = 1.</p>
+  <h3>Three or more moduli</h3>
+  <p>The same idea works for any number of moduli that pairwise share no factor: M is the product of all of them, and each switch number is M / mᵢ times the inverse of M / mᵢ modulo mᵢ.</p>
+  ${DF(`<i>x</i> = ( <i>r</i><sub>1</sub> · <i>M</i><sub>1</sub> · <i>y</i><sub>1</sub> + <i>r</i><sub>2</sub> · <i>M</i><sub>2</sub> · <i>y</i><sub>2</sub> + … + <i>r</i><sub><i>k</i></sub> · <i>M</i><sub><i>k</i></sub> · <i>y</i><sub><i>k</i></sub> ) mod <i>M</i>, &nbsp; <i>M</i><sub><i>i</i></sub> = <i>M</i> / <i>m</i><sub><i>i</i></sub>, &nbsp; <i>y</i><sub><i>i</i></sub> = <i>M</i><sub><i>i</i></sub><sup>−1</sup> mod <i>m</i><sub><i>i</i></sub>`)}
+  ${EX(`Sunzi’s puzzle: x mod 3 = 2, x mod 5 = 3, x mod 7 = 2, so M = 105. The switch numbers are ${sw.map(u=>`${u.Mi} · ${u.yi} = ${u.ei}`).join(', ')}. Then ${sw.map(u=>`${u.r} · ${u.ei}`).join(' + ')} = ${tot} = ${dl(tot,SM).split(' = ')[1]}, so x = <b>${tot%SM}</b>.`)}
+  <h3>A shorter form with one inverse</h3>
+  <p>Start from r₂, which already has the right remainder mod m₂, and add a multiple of m₂, say m₂ · h: that keeps the remainder mod m₂. Mod m₁ we need r₂ + m₂ · h to leave r₁, so m₂ · h must leave the same remainder as r₁ − r₂. Multiplying by y₁ = m₂<sup>−1</sup> mod m₁ turns m₂ · h into h, so h = (r₁ − r₂) · y₁ mod m₁, taken between 0 and m₁ − 1:</p>
+  ${DF(`<i>x</i> = <i>r</i><sub>2</sub> + <i>m</i><sub>2</sub> · <i>h</i>, &nbsp; <i>h</i> = (<i>r</i><sub>1</sub> − <i>r</i><sub>2</sub>) · <i>y</i><sub>1</sub> mod <i>m</i><sub>1</sub>`)}
+  ${EX(`h = (${fmt(r1)} − ${fmt(r2)}) · ${fmt(yq)} mod ${fmt(m1)} = ${fmt(t)} mod ${fmt(m1)} = ${fmt(h)}${t<0n?` (a negative number: add ${fmt(m1)} until it lies between 0 and ${fmt(m1-1n)})`:''}, so x = ${fmt(r2)} + ${fmt(m2)} · ${fmt(h)} = <b>${fmt(g)}</b>. Real RSA software uses this form (PKCS #1, see tab 4): it stores only one inverse, and it never has to divide by n.`)}
+  ${NO(`Reduce at the end. ${sum>=M?`${fmt(sum)} also has the right two remainders, but the answer below ${fmt(M)} is ${fmt(x)}`:`Here r₁ · e₁ + r₂ · e₂ = ${fmt(sum)} is already below ${fmt(M)}, but usually it is not (for 6 mod 7 and 9 mod 11 it is 636, and the answer is 20)`}; every solution is ${fmt(x)} plus a multiple of ${fmt(M)}. And the moduli must have no common factor, or the inverses do not exist.`)}
+  ${MORE('solve')}`;
+};
+T.fermat.doc=()=>{
+  let S=ferS();const own=S.ok&&S.p>=5n&&S.p<=13n&&S.ar!==1n;const p=own?S.p:7n,a=own?S.ar:3n,L=p-1n;
+  const mult=range(1,Number(L)).map(i=>a*B(i)%p),fac=range(1,Number(L)).reduce((t,i)=>t*B(i),1n);
+  const six=range(1,6).map(i=>({i,v:B(i)**6n}));
+  const c341=modpow(2n,340n,341n),c561=modpow(2n,560n,561n),c9=modpow(2n,8n,9n);
+  const Sx=S.ok?S:{a:6n,k:53n,p:7n,ar:6n,L:6n,s:8n,r:5n,res:6n};
+  return`<h2>Fermat’s little theorem</h2>
+  <p class="lead">If p is a prime and a is a whole number that p does not divide, then a<sup>p−1</sup> leaves remainder 1 when divided by p.</p>
+  ${DF(`<i>a</i><sup><i>p</i>−1</sup> ≡ 1 (mod <i>p</i>) &nbsp; for every prime <i>p</i> and every <i>a</i> that <i>p</i> does not divide`)}
+  <p>For p = 7 the sixth powers of 1, 2, …, 6 are ${six.map(u=>fmt(u.v)).join(', ')}, and each of them is 1 more than a multiple of 7: ${six.map(u=>`${fmt(u.v)} = ${fmt(u.v/7n)} · 7 + ${u.v%7n}`).slice(1,3).join(', ')}, and so on.</p>
+  <h3>The two conditions</h3>
+  <ul><li><b>p must be prime.</b> 9 is not: 2<sup>8</sup> = 256 = 28 · 9 + ${c9}, remainder ${c9}, not 1.</li>
+    <li><b>p must not divide a.</b> 7 divides 14, every power of 14 is a multiple of 7, and 14<sup>6</sup> mod 7 = 0.</li></ul>
+  <p>Multiplying both sides by a gives a second form, a<sup>p</sup> ≡ a (mod p). It holds for every a: when p divides a, both sides are 0. Lecture 7 shows both.</p>
+  <h3>How it shrinks a power</h3>
+  <p>Write the exponent as k = s · (p − 1) + r. The s full bundles are each 1, so only the r factors left over count:</p>
+  ${DF(`<i>a</i><sup><i>k</i></sup> = (<i>a</i><sup><i>p</i>−1</sup>)<sup><i>s</i></sup> · <i>a</i><sup><i>r</i></sup> ≡ 1<sup><i>s</i></sup> · <i>a</i><sup><i>r</i></sup> = <i>a</i><sup><i>r</i></sup> (mod <i>p</i>), &nbsp; that is, &nbsp; <i>a</i><sup><i>k</i></sup> ≡ <i>a</i><sup><i>k</i> mod (<i>p</i>−1)</sup> (mod <i>p</i>)`)}
+  ${EX(`${P(Sx.a,Sx.k)} mod ${fmt(Sx.p)}: ${Sx.a!==Sx.ar?`${fmt(Sx.a)} mod ${fmt(Sx.p)} = ${fmt(Sx.ar)}, and `:''}${dl(Sx.k,Sx.L)}, so ${P(Sx.ar,Sx.k)} ≡ ${P(Sx.ar,Sx.r)}${Sx.r===0n?' = 1':''} (mod ${fmt(Sx.p)})${Sx.r===0n?'':`, and ${P(Sx.ar,Sx.r)} mod ${fmt(Sx.p)} = ${fmt(Sx.res)}`}.`)}
+  <h3>Why it is true</h3>
+  <p>Take p = ${p} and a = ${a}. Multiply each of 1, 2, …, ${L} by ${a} and keep the remainder mod ${p}:</p>
+  <div class="strip proof">${range(1,Number(L)).map(i=>`<i><small>${a} · ${i} = ${a*B(i)}</small>${mult[i-1]}</i>`).join('')}</div>
+  <p>The remainders (the bold numbers) are 1, …, ${L} again, only in another order. That is no accident. None of them is 0: ${p} is prime and divides neither ${a} nor any of 1, …, ${L}, so it does not divide their product. No two are equal: if ${a} · i and ${a} · j left the same remainder, ${p} would divide ${a} · (i − j); a prime that divides a product divides one of its factors, and ${p} does not divide ${a}, so ${p} would divide i − j, which is impossible for two different numbers from 1 to ${L}.</p>
+  <p>So, mod ${p}, the product of the ${L} products ${a} · 1, ${a} · 2, …, ${a} · ${L} equals the product of the remainders, 1 · 2 · … · ${L} = ${fmt(fac)}. And the product of the products is ${a}${sup(L)} · ${fmt(fac)}. Hence ${a}${sup(L)} · ${fmt(fac)} ≡ ${fmt(fac)} (mod ${p}), and since ${p} does not divide ${fmt(fac)} we may cancel it: ${a}${sup(L)} ≡ 1 (mod ${p}). The same argument works for every prime p and every a that p does not divide.</p>
+  ${USE(`<b>RSA decryption with the CRT</b> uses it to shrink the exponent: d<sub>p</sub> = d mod (p − 1) and d<sub>q</sub> = d mod (q − 1) (<button class="link" data-go="rsa">tab 4</button>). <b>An inverse modulo a prime</b> is a power: if p does not divide a, then a<sup>−1</sup> = a<sup>p−2</sup> mod p, because a · a<sup>p−2</sup> = a<sup>p−1</sup> ≡ 1; for example 3<sup>5</sup> mod 7 = ${modpow(3n,5n,7n)}, and 3 · ${modpow(3n,5n,7n)} = ${3n*modpow(3n,5n,7n)} = 2 · 7 + 1. <b>Primality tests</b> start from it: if a<sup>n−1</sup> mod n ≠ 1 for some a from 2 to n − 2, then n is certainly not prime (the Fermat test, lecture 8, slide 24).`)}
+  ${NO(`The converse is false: a<sup>n−1</sup> ≡ 1 (mod n) does not prove that n is prime. 341 = 11 · 31, yet 2<sup>340</sup> mod 341 = ${c341}. And 561 = 3 · 11 · 17 passes for every a with no common factor with it (2<sup>560</sup> mod 561 = ${c561}); such numbers are called Carmichael numbers. That is why RSA key generation uses the stronger Miller–Rabin test (lecture 8, slides 25–26).`)}
+  ${HIS(`Pierre de Fermat stated the theorem in a letter to Frénicle de Bessy dated 18 October 1640, without a proof. Leonhard Euler published the first proof in 1736; Gottfried Leibniz had written almost the same proof in a manuscript from before 1683 that he never published.`)}
+  ${MORE('fermat')}`;
+};
+T.rsa.doc=()=>{
+  let S=rsaS();const own=S.ok;if(!own){const keep=[ST.rp,ST.rq,ST.re,ST.rm];[ST.rp,ST.rq,ST.re,ST.rm]=[7n,11n,17n,20n];S=rsaS();[ST.rp,ST.rq,ST.re,ST.rm]=keep}
+  const{p,q,n,e,d,c,cp,cq,dp,dq,mp,mq,yp,ep,eq,mm}=S,t=(mp-mq)*yp,h=mod(t,p),g=mq+q*h;
+  return`<h2>RSA decryption with the Chinese remainder theorem</h2>
+  <p class="lead">The public knows n and e, but not p and q. The owner of the private key also knows p and q, so the owner can decrypt modulo p and modulo q separately and join the two results with the CRT.</p>
+  <table class="dtab"><thead><tr><th>step</th><th>formula</th><th>with ${own?'your':'the example’s'} numbers</th></tr></thead><tbody>
+    <tr><td>1</td><td>${sb('c','p')} = <i>c</i> mod <i>p</i>, &nbsp;${sb('c','q')} = <i>c</i> mod <i>q</i></td><td class="m">${fmt(cp)}, ${fmt(cq)}</td></tr>
+    <tr><td>2</td><td>${sb('d','p')} = <i>d</i> mod (<i>p</i> − 1), &nbsp;${sb('d','q')} = <i>d</i> mod (<i>q</i> − 1)</td><td class="m">${fmt(dp)}, ${fmt(dq)}</td></tr>
+    <tr><td>3</td><td>${sb('m','p')} = ${sb('c','p')}<sup>${sb('d','p')}</sup> mod <i>p</i>, &nbsp;${sb('m','q')} = ${sb('c','q')}<sup>${sb('d','q')}</sup> mod <i>q</i></td><td class="m">${P(cp,dp)} mod ${fmt(p)} = ${fmt(mp)}, ${P(cq,dq)} mod ${fmt(q)} = ${fmt(mq)}</td></tr>
+    <tr><td>4</td><td><i>m</i> = (${sb('m','p')} · <i>q</i> · (<i>q</i><sup>−1</sup> mod <i>p</i>) + ${sb('m','q')} · <i>p</i> · (<i>p</i><sup>−1</sup> mod <i>q</i>)) mod <i>n</i></td><td class="m">(${fmt(mp)} · ${fmt(ep)} + ${fmt(mq)} · ${fmt(eq)}) mod ${fmt(n)} = ${fmt(mm)}</td></tr></tbody></table>
+  <h3>Why each step is allowed</h3>
+  <ul><li><b>Step 1.</b> In a product only remainders matter: c and c mod p have the same remainder mod p, so their powers do too.</li>
+    <li><b>Step 2.</b> Fermat’s little theorem (<button class="link" data-go="fermat">tab 3</button>): c<sub>p</sub><sup>p−1</sup> ≡ 1 (mod p), so whole bundles of p − 1 in the exponent can be dropped. If p divides c, then c<sup>d</sup> and c<sub>p</sub><sup>d<sub>p</sub></sup> are both 0 mod p, so the step is still right.</li>
+    <li><b>Step 3.</b> m = c<sup>d</sup> mod n is c<sup>d</sup> minus a multiple of n, and n is a multiple of p, so m mod p = c<sup>d</sup> mod p = m<sub>p</sub>. The same holds for q.</li>
+    <li><b>Step 4.</b> So m mod p = m<sub>p</sub>, m mod q = m<sub>q</sub>, and m &lt; n. The Chinese remainder theorem (<button class="link" data-go="crt">tab 1</button>) says only one number below n = p · q has both remainders.</li></ul>
+  <h3>Why about 4 times faster</h3>
+  <p>Let n have t bits. Square and multiply on a t-bit exponent needs about t squarings and t/2 multiplications, 1.5t operations on t-bit numbers. With the CRT there are two exponentiations with t/2-bit exponents, each about 0.75t operations, together again 1.5t, but on numbers only t/2 bits long. Multiplying numbers half as long takes about a quarter of the work: every digit is multiplied by every digit, so half the digits give a quarter of the digit products. So the CRT is about 4 times faster (lecture 8, slide 20).</p>
+  ${EX(`A 2048-bit key: about 3072 operations on 2048-bit numbers become about 3072 operations on 1024-bit numbers. To time both in your browser, open <a href="rsa.html#sm">the RSA page</a>, choose “RSA-2048 · demo key” under Example and press “Measure it here”.`)}
+  <h3>What real software stores</h3>
+  <p>The private key in PKCS #1 (RFC 8017) holds n, e and d, and also p, q, dP = d mod (p − 1), dQ = d mod (q − 1) and qInv = q<sup>−1</sup> mod p (the d<sub>p</sub>, d<sub>q</sub> and y<sub>p</sub> of this tab). Decryption then uses the shorter form of the join from tab 2:</p>
+  ${DF(`${sb('m','p')} = <i>c</i><sup>dP</sup> mod <i>p</i>, &nbsp; ${sb('m','q')} = <i>c</i><sup>dQ</sup> mod <i>q</i>, &nbsp; <i>h</i> = (${sb('m','p')} − ${sb('m','q')}) · qInv mod <i>p</i>, &nbsp; <i>m</i> = ${sb('m','q')} + <i>q</i> · <i>h</i>`)}
+  <p class="fine">RFC 8017 names these two values m_1 and m_2, its plain-text way of writing m₁ and m₂. On this page m₁ and m₂ are the moduli of tabs 1 and 2, so here they are called m<sub>p</sub> and m<sub>q</sub>.</p>
+  ${EX(`With ${own?'your':'the example’s'} numbers: dP = ${fmt(dp)}, dQ = ${fmt(dq)}, qInv = ${fmt(yp)}; m<sub>p</sub> = ${fmt(mp)}, m<sub>q</sub> = ${fmt(mq)}; h = (${fmt(mp)} − ${fmt(mq)}) · ${fmt(yp)} mod ${fmt(p)} = ${fmt(t)} mod ${fmt(p)} = ${fmt(h)}${t<0n?` (add ${fmt(p)} to a negative number until it lies between 0 and ${fmt(p-1n)})`:''}; m = ${fmt(mq)} + ${fmt(q)} · ${fmt(h)} = <b>${fmt(g)}</b>.`)}
+  ${NO(`<b>Only for the key owner.</b> Encryption cannot use the trick, because the sender knows n and e but not p and q; it does not need it either, since e is short (e = 65537 has 17 bits). <b>Faults.</b> If one half is computed wrongly, say m<sub>p</sub>, the wrong result is still right modulo q, and gcd of (wrong result)<sup>e</sup> − c and n gives away q. Real implementations check the result before releasing it: see the <a href="sca.html#crt">RSA-CRT fault attack</a>.`)}
+  ${HIS(`J.-J. Quisquater and C. Couvreur proposed this way of decrypting in 1982, in <cite>Electronics Letters</cite>. Today common RSA libraries decrypt and sign with the CRT.`)}
+  ${MORE('rsa')}`;
+};
+
+/* ---------- a quick question per tab, computed here ---------- */
+const QZ={
+  crt:{q:'How many numbers from 0 to 34 leave remainder 2 when divided by 5 and remainder 3 when divided by 7?',o:['None','Exactly one','Two'],a:1,why:`5 and 7 have no common factor, so every pair of remainders belongs to exactly one number below 35. Here it is 17: ${dl(17n,5n)} and ${dl(17n,7n)}.`},
+  solve:{q:'Which number leaves remainder 1 mod 5 and remainder 0 mod 3?',o:['10','6','3'],a:1,why:`${dl(6n,5n)} and ${dl(6n,3n)}. 10 leaves 0 mod 5, and 3 leaves 3 mod 5. This is a switch number e₁ for the moduli 5 and 3.`},
+  fermat:(()=>{const v=modpow(3n,100n,7n);return{q:'By Fermat’s little theorem, what is 3¹⁰⁰ mod 7?',o:['1','3',String(v)],a:2,why:`3⁶ ≡ 1 (mod 7) and ${dl(100n,6n)}, so 3¹⁰⁰ ≡ 3⁴ = 81 = ${dl(81n,7n).split(' = ')[1]}.`}})(),
+  rsa:{q:'p = 5, q = 11, d = 27. What are d mod (p − 1) and d mod (q − 1)?',o:['3 and 7','2 and 5','7 and 3'],a:0,why:`p − 1 = 4 and ${dl(27n,4n)}; q − 1 = 10 and ${dl(27n,10n)}.`}
+};
+/* ---------- the walkthrough: one step at a time ---------- */
+const NARROW=matchMedia('(max-width:1000px)'),RM=matchMedia('(prefers-reduced-motion: reduce)'),ROOM={k:'',h:0};
+// The text changes length from step to step. Room is kept for the longest text of the open walkthrough,
+// so the picture and the card under the text stay where they are
+function holdRoom(t,n,k){
+  const ex=$('#explain');ex.style.minHeight=ex.style.marginBottom='';
+  if(n<2)return;
+  const ck=[ST.tab,ex.clientWidth,ST.m1,ST.r1,ST.m2,ST.r2,ST.fa,ST.fk,ST.fp,ST.rp,ST.rq,ST.re,ST.rm].join('|');
+  if(ROOM.k!==ck){let h=0;for(let j=0;j<n;j++){ex.innerHTML=t.say(j);h=Math.max(h,ex.offsetHeight)}ex.innerHTML=t.say(k);ROOM.k=ck;ROOM.h=h}
+  if(NARROW.matches)ex.style.minHeight=ROOM.h+'px';else ex.style.marginBottom=Math.max(0,ROOM.h-ex.offsetHeight)+'px';
+}
+let lastDoc='';
+function show(){
+  const t=T[ST.tab],n=t.n(),k=clamp(ST.step[ST.tab]||0,0,n-1);ST.step[ST.tab]=k;
+  stage.innerHTML=t.view(k);$('#explain').innerHTML=t.say(k);$('#extra').innerHTML=t.extra(k)+quiz(ST.tab);
+  const dc=$('#doc'),dh=t.doc?t.doc(k):'';dc.hidden=!dh;if(dh!==lastDoc){dc.innerHTML=dh;lastDoc=dh}
+  holdRoom(t,n,k);
+  $('#ctrl').hidden=n<2;$('#prog').textContent=n>1?`Step ${k} of ${n-1}`:'';$('#pfill').style.width=n>1?`${100*k/(n-1)}%`:'0';
+  $('#bBack').disabled=$('#bReset').disabled=k===0;$('#bStep').disabled=k>=n-1;
+  // a long table of powers: keep its marked row in view
+  const hl=stage.querySelector('.pwbox tr.ans, .pwbox tr.one, .pwbox tr.bad');
+  if(hl){const bx=hl.closest('.pwbox');if(bx.scrollHeight>bx.clientHeight+4)bx.scrollTop=Math.max(0,hl.offsetTop-bx.clientHeight/2)}
+}
+const speed=()=>+$('#spd').value;
+function setPlaying(on){ST.playing=on;if(ST.playT){clearTimeout(ST.playT);ST.playT=null}$('#bPlay').textContent=on?'❚❚ Pause':'▶ Play';if(on)tickPlay()}
+function tickPlay(){ST.playT=setTimeout(()=>{ST.playT=null;const n=T[ST.tab].n(),k=ST.step[ST.tab]||0;if(k>=n-1){setPlaying(false);return}ST.step[ST.tab]=k+1;show();if(k+1>=n-1)setPlaying(false);else tickPlay()},(RM.matches?900:2400)/speed())}
+function setBar(){const t=T[ST.tab],b=$('#bar');b.hidden=!t.bar;b.innerHTML=t.bar?t.bar():''}
+function setTab(id){
+  setPlaying(false);ST.tab=id;ST.pick={};$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));setBar();show();
+  try{localStorage.setItem('crt-tab',id);history.replaceState(null,'','#'+id)}catch(e){}
+}
+
+/* ---------- events ---------- */
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
+$('#bStep').onclick=()=>{setPlaying(false);ST.step[ST.tab]=(ST.step[ST.tab]||0)+1;show()};
+$('#bBack').onclick=()=>{setPlaying(false);ST.step[ST.tab]=(ST.step[ST.tab]||0)-1;show()};
+$('#bReset').onclick=()=>{setPlaying(false);ST.step[ST.tab]=0;show()};
+$('#bPlay').onclick=()=>{if(ST.playing){setPlaying(false);return}const n=T[ST.tab].n();if(n<2)return;if((ST.step[ST.tab]||0)>=n-1){ST.step[ST.tab]=0;show()}setPlaying(true)};
+document.addEventListener('click',e=>{
+  const ld=e.target.closest('[data-load]');if(ld){setPlaying(false);for(const kv of ld.dataset.load.split(',')){const[key,v]=kv.split('=');ST[key]=B(v)}ST.pick={};setBar();show();return}
+  const go=e.target.closest('[data-go]');if(go){setTab(go.dataset.go);window.scrollTo({top:$('#tabs').offsetTop-8,behavior:RM.matches?'auto':'smooth'});return}
+  const ce=e.target.closest('[data-cell]');if(ce){const[r,c]=ce.dataset.cell.split(',').map(B);const pk=ST.pick.cell;ST.pick.cell=pk&&pk[0]===r&&pk[1]===c?null:[r,c];QUIET=true;show();QUIET=false;return}
+  const st=e.target.closest('[data-step]');if(st){setPlaying(false);ST.step[ST.tab]=+st.dataset.step;show();return}
+  const qz=e.target.closest('[data-qz]');if(qz){const[id,i]=qz.dataset.qz.split(',');ST.q[id]=+i;$('#qz-'+id).outerHTML=quiz(id);return}
+});
+const RULES={
+  m1:[2n,6,'m₁: a whole number from 2 up, at most 6 digits.'],r1:[0n,6,'r₁: a whole number from 0 up, at most 6 digits.'],
+  m2:[2n,6,'m₂: a whole number from 2 up, at most 6 digits.'],r2:[0n,6,'r₂: a whole number from 0 up, at most 6 digits.'],
+  fa:[1n,12,'a: a whole number from 1 up, at most 12 digits.'],fk:[1n,9,'k: a whole number from 1 up, at most 9 digits.'],fp:[2n,6,'p: a whole number from 2 up, at most 6 digits.'],
+  rp:[3n,6,'p: a prime from 3 up, at most 6 digits.'],rq:[3n,6,'q: a prime from 3 up, at most 6 digits.'],
+  re:[3n,12,'e: a whole number from 3 up, at most 12 digits.'],rm:[0n,12,'m: a whole number from 0 up, at most 12 digits.']};
+document.addEventListener('input',e=>{
+  const i=e.target.closest('[data-in]');if(!i)return;
+  const key=i.dataset.in,err=$('#err'),[min,dg,msg]=RULES[key],r=evalInt(i.value),tell=m=>{if(err)err.textContent=m};
+  setEq(i,r);
+  if(r.empty){tell('');return}
+  if(r.err){tell(msg.split(':')[0]+': '+r.err);return}
+  if(r.v<min||digits(r.v)>dg){tell(msg);return}
+  tell('');setPlaying(false);ST[key]=r.v;ST.pick={};show();
+});
+document.addEventListener('keydown',e=>{
+  if((e.target.closest&&e.target.closest('input,select,textarea'))||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){if(!$('#bStep').disabled)$('#bStep').click();e.preventDefault()}
+  else if(e.key==='ArrowLeft'){if(!$('#bBack').disabled)$('#bBack').click();e.preventDefault()}
+  else if(e.key===' '&&T[ST.tab].n()>1&&!(e.target.closest&&e.target.closest('button'))){$('#bPlay').click();e.preventDefault()}
+});
+let startTab='crt';
+try{const h=location.hash.slice(1),t=localStorage.getItem('crt-tab');if(T[h])startTab=h;else if(t&&T[t])startTab=t}catch(e){}
+setTab(startTab);
+</script>
+</body>
+</html>
