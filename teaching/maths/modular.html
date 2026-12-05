@@ -346,7 +346,7 @@ svg text{font-family:var(--sans)}
   <div class="say" id="tb-say" aria-live="polite"></div>
 </figure>
 
-<p>For small <var>n</var> you can read the inverse off the table. For large moduli (in RSA the modulus has more than 600 digits) the extended Euclidean algorithm finds it in a few steps; it is worked out line by line on the page <a href="../crypto/demos/euclid.html#ext">Remainders and Euclid’s algorithm</a>.</p>
+<p>For small <var>n</var> you can read the inverse off the table. For large moduli (in RSA the modulus has more than 600 digits) the extended Euclidean algorithm finds it in a few steps; it is worked out line by line in <a href="gcd.html#bezout">Chapter 2, Section 5</a>.</p>
 <p>When <var>n</var> = <var>p</var> is a prime, every number from 1 to <var>p</var> − 1 has gcd 1 with <var>p</var>, so every non-zero number has an inverse: in ℤ<sub><var>p</var></sub> you can divide by anything except 0, just as with ordinary fractions. Set <var>n</var> = 7 or 11 in Figure 4 and every row except 0 contains a 1.</p>
 
 <div class="box read"><div class="h">Read more</div>
@@ -395,12 +395,12 @@ check: 918 082 = 11 · 83 462</div>
   <li>Sums, differences, products and powers may be reduced modulo <var>n</var> at any point of a calculation.</li>
   <li>Division by <var>a</var> is possible modulo <var>n</var> exactly when gcd(<var>a</var>, <var>n</var>) = 1; modulo a prime, every non-zero number can be divided by.</li>
 </ul>
-<p>Next in this series: the gcd and Euclid’s algorithm in depth, which the inverse of Section 6 is built on. Until that chapter is written, the interactive page <a href="../crypto/demos/euclid.html">Remainders and Euclid’s algorithm</a> covers it.</p>
+<p>Next in this series: <a href="gcd.html">Chapter 2, the gcd and Euclid’s algorithm</a>, which the inverse of Section 6 is built on.</p>
 
 <h3>Books</h3>
 <ol class="refs" id="booklist"></ol>
 
-<nav class="pager"><a href="../#maths">← All maths chapters</a><a href="../crypto/demos/euclid.html">Euclid’s algorithm →</a></nav>
+<nav class="pager"><a href="../#maths">← All maths chapters</a><a href="gcd.html">The gcd and Euclid’s algorithm →</a></nav>
 </main>
 
 <footer class="wrap">© 2026 Ali Huseynli</footer>

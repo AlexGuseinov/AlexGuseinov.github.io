@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>The gcd and Euclid’s algorithm · Ali Huseynli</title>
+<meta name="description" content="Divisors, the greatest common divisor, Euclid’s algorithm and why it is fast, Bézout’s identity and the extended algorithm, inverses modulo n, the least common multiple and equations ax + by = c, with pictures you can change, exercises and textbook references.">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+:root{
+  --serif:"STIX Two Text","STIXGeneral","Cambria Math","Cambria","Times New Roman",serif;
+  --ca:#1d5fa6;--caBg:#e8f0fa;
+  --cr:#b45309;--crBg:#fdf0e1;
+  --cq:#6d28d9;--cqBg:#f1ebfd;
+  --cg:#15803d;--cgBg:#e7f5ec;
+  --cw:#b42318;--cwBg:#fdecea;
+  --tick:#c9c6bc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ca:#8ab8ee;--caBg:#1c2a3b;
+  --cr:#f0a35e;--crBg:#33261a;
+  --cq:#c4b0fa;--cqBg:#29223a;
+  --cg:#6fd394;--cgBg:#1a2e22;
+  --cw:#f19a90;--cwBg:#3a1f1c;
+  --tick:#45454b;
+}}
+.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}
+.crumb a{color:var(--muted)}
+.lead{font-size:17px;color:var(--muted);margin:0 0 18px}
+var,.v{font-family:var(--serif);font-style:italic;font-size:1.08em}
+.up{font-family:var(--serif);font-style:normal;font-size:1.08em}
+.eq{font-family:var(--serif);font-size:19px;text-align:center;margin:14px 0;overflow-x:auto;white-space:nowrap;padding:2px 0}
+.eq var{font-size:1em}
+.ctoc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:0 0 8px}
+.ctoc b{font-size:14px}
+.ctoc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:28px;font-size:15px}
+.ctoc li{break-inside:avoid;margin:0 0 2px}
+@media (max-width:560px){.ctoc ol{columns:1}}
+main h2{scroll-margin-top:12px}
+main h2 .no{color:var(--faint);font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:10px 16px;margin:14px 0;background:var(--panel)}
+.box>.h{font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box.def{border-left-color:var(--ca)}.box.def>.h{color:var(--ca)}
+.box.thm{border-left-color:var(--cq)}.box.thm>.h{color:var(--cq)}
+.box.ex{border-left-color:var(--cg)}.box.ex>.h{color:var(--cg)}
+.box.warn{border-left-color:var(--cr);background:var(--crBg)}.box.warn>.h{color:var(--cr)}
+.box.hist{border-left-color:var(--faint)}.box.hist>.h{color:var(--muted)}
+.box.read{border-left-color:var(--faint);background:transparent;font-size:15px}.box.read>.h{color:var(--muted)}
+.box.read ul{margin:0;padding-left:20px}
+.box ol.steps{margin:4px 0 0;padding-left:22px}
+.box ol.steps li{margin:0 0 4px}
+.proof{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.proof b{font-style:italic;font-weight:600}
+.calc{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0;white-space:pre-wrap;line-height:1.55}
+@media (max-width:560px){.calc{font-size:12.5px;padding:8px 10px}}
+.calc.nw{white-space:pre;overflow-x:auto}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+.fig .fh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px 0}
+.fig .fh b{font-size:15px}
+.fig .fh span{font-size:13px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;font-size:14px}
+.ctl label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.ctl input[type=number],.ctl input[type=text]{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:84px}
+.ctl input:focus-visible,.btn:focus-visible,.seg button:focus-visible,.ex-q input:focus-visible,.ex-q select:focus-visible,.rl li:focus-visible{outline:2px solid var(--ca);outline-offset:1px}
+.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ca);background:var(--caBg);border:1px solid color-mix(in srgb,var(--ca) 40%,var(--line));border-radius:999px;padding:5px 14px;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--ca) 16%,var(--panel))}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.on{background:var(--ca);color:var(--panel)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);padding:3px 12px;cursor:pointer}
+.seg button:hover{border-color:var(--ca);color:var(--ca)}
+.say{padding:10px 16px 14px;font-size:15px;border-top:1px solid var(--line);min-height:3.4em}
+.say .r{color:var(--cr);font-weight:600}.say .q{color:var(--cq);font-weight:600}.say .a{color:var(--ca);font-weight:600}.say .g{color:var(--cg);font-weight:700}
+.err{color:var(--cw)}
+svg text{font-family:var(--sans)}
+/* Figure 1: divisors */
+.dvl{padding:2px 16px 8px}
+.dvl>div{margin:0 0 10px}
+.dvl .lb{font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 0}
+.ch{min-width:34px;text-align:center;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.ch.c{background:var(--cgBg);border-color:color-mix(in srgb,var(--cg) 45%,var(--line));color:var(--cg);font-weight:600}
+.ch.g{background:var(--cg);border-color:var(--cg);color:var(--panel);font-weight:700}
+/* Figure 2: rectangle */
+.rect{padding:4px 16px 4px}
+.rect svg{height:auto;display:block;margin:0 auto}
+.rect rect.sq{transition:opacity .25s}
+.rl{list-style:none;margin:0;padding:4px 16px 10px;display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.rl li{display:flex;align-items:center;gap:9px;padding:3px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent;opacity:.18;transition:opacity .25s}
+.rl li.on{opacity:1}
+.rl li.sel{border-color:var(--line);background:var(--bg)}
+.rl li:hover{background:var(--bg)}
+.rl .sw{width:14px;height:14px;border-radius:4px;flex:none;border:1.5px solid}
+.rl .nt{font-family:var(--sans);font-size:13px;color:var(--muted)}
+@media (max-width:560px){.rl{font-size:13px}.rl .nt{display:none}}
+/* Figure 3: extended table */
+.xt{overflow-x:auto;padding:0 16px 8px}
+.xt table{border-collapse:collapse;margin:0 auto;font-variant-numeric:tabular-nums;font-size:14px;font-family:var(--mono)}
+.xt th{font-family:var(--sans);font-size:12px;color:var(--faint);font-weight:600;padding:4px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.xt th.rv{color:var(--cr)}.xt th.xv{color:var(--ca)}.xt th.yv{color:var(--cq)}
+.xt td{padding:4px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);transition:background-color .2s}
+.xt td.n{color:var(--faint);font-family:var(--sans);font-size:12px}
+.xt tr.par td{background:var(--bg)}
+.xt tr.cur td{background:var(--caBg)}
+.xt tr.cur td.n{color:var(--ca);font-weight:700}
+.xt tr.gcd td{background:var(--cgBg);color:var(--cg);font-weight:700}
+.xt tr.zero td{color:var(--faint)}
+@media (max-width:560px){.xt table{font-size:12.5px}.xt th,.xt td{padding:4px 6px}}
+/* Figure 4: lattice */
+.lat{padding:4px 16px 4px}
+.lat svg{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}
+/* exercises */
+.exs{counter-reset:ex;list-style:none;padding:0;margin:0}
+.ex-q{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 16px;margin:0 0 10px}
+.ex-q .t{margin:0 0 8px}
+.ex-q .t:before{counter-increment:ex;content:counter(ex) ". ";font-weight:700;color:var(--faint)}
+.ex-q .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ex-q input,.ex-q select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:140px}
+.ex-q .fb{font-size:14px;font-weight:600}
+.ex-q .fb.ok{color:var(--cg)}.ex-q .fb.no{color:var(--cw)}
+.ex-q details{margin-top:8px;font-size:15px}
+.ex-q summary{cursor:pointer;color:var(--ca);font-size:14px}
+@media (min-width:561px){.ex-q .calc{font-size:13.5px}}
+.sum{padding-left:20px}.sum li{margin:0 0 6px}
+.refs li{margin:0 0 8px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.nw1{white-space:nowrap}
+.eq.wr{white-space:normal;line-height:1.7}
+@media (prefers-reduced-motion:reduce){.rect rect.sq,.rl li,.xt td{transition:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <span class="name">Ali Huseynli</span>
+  <a href="../../">Home</a>
+  <a href="../../publications.html">Publications</a>
+  <a href="../" class="on">Teaching</a>
+</div></nav>
+
+<main class="wrap">
+<p class="crumb"><a href="../">Teaching</a> › <a href="../#maths">Mathematics</a> › Chapter 2</p>
+<h1>The gcd and Euclid’s algorithm</h1>
+<p class="lead">The largest number that divides two given numbers, and the 2300-year-old method that finds it without factoring them. It reduces fractions, solves equations in whole numbers, and computes the inverses that Chapter 1 needed for dividing modulo <var>n</var>.</p>
+
+<nav class="ctoc" aria-label="Sections of this chapter"><b>In this chapter</b>
+<ol>
+  <li><a href="#divisors">Divisors</a></li>
+  <li><a href="#gcd">The greatest common divisor</a></li>
+  <li><a href="#idea">Euclid’s idea</a></li>
+  <li><a href="#euclid">Euclid’s algorithm</a></li>
+  <li><a href="#bezout">Bézout’s identity and the extended algorithm</a></li>
+  <li><a href="#consequences">Inverses, coprime numbers and the lcm</a></li>
+  <li><a href="#diophantine">Equations <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var></a></li>
+  <li><a href="#uses">Where it is used</a></li>
+  <li><a href="#exercises">Exercises</a></li>
+  <li><a href="#summary">Summary and further reading</a></li>
+</ol></nav>
+
+<h2 id="divisors"><span class="no">1</span>Divisors</h2>
+<p>In <a href="modular.html#division">Chapter 1</a> we divided with remainder: 23 = 4 · 5 + 3. When the remainder is 0, the division is exact, and that case has its own name and its own sign.</p>
+
+<div class="box def"><div class="h">Definition</div>
+<p>Let <var>a</var> and <var>b</var> be integers. We say that <var>a</var> <b>divides</b> <var>b</var>, and write <var>a</var> | <var>b</var>, if <var>b</var> = <var>a</var> · <var>k</var> for some integer <var>k</var>. Then <var>a</var> is a <b>divisor</b> (or factor) of <var>b</var>, and <var>b</var> is a <b>multiple</b> of <var>a</var>. If <var>a</var> does not divide <var>b</var>, we write <var>a</var> ∤ <var>b</var>.</p>
+</div>
+
+<div class="box ex"><div class="h">Examples</div>
+<div class="calc">  3 | 12    because 12 = 4 · 3
+  7 ∤ 12    because 12 = 1 · 7 + 5, and the remainder is not 0
+  5 | 0     because 0 = 0 · 5   (every number divides 0)
+ −4 | 12    because 12 = (−3) · (−4)</div>
+<p>1 divides every number, and every number divides itself. The positive divisors of 12 are 1, 2, 3, 4, 6 and 12.</p>
+</div>
+
+<div class="box warn"><div class="h">Careful: | is not /</div>
+<p><var>a</var> | <var>b</var> is a <b>statement</b>, true or false; it is not a number. 3 | 12 is true and 12 | 3 is false, while 12 / 3 = 4 and 3 / 12 = 0.25 are numbers. The small number goes on the left of the bar.</p>
+</div>
+
+<p>Three simple rules do most of the work in this chapter.</p>
+
+<div class="box thm"><div class="h">Theorem (rules for divisibility)</div>
+<ol class="steps">
+  <li>If <var>a</var> | <var>b</var> and <var>b</var> | <var>c</var>, then <var>a</var> | <var>c</var>.</li>
+  <li>If <var>d</var> | <var>a</var> and <var>d</var> | <var>b</var>, then <var>d</var> | <var>a</var><var>x</var> + <var>b</var><var>y</var> for all integers <var>x</var> and <var>y</var>. In particular <var>d</var> divides <var>a</var> + <var>b</var> and <var>a</var> − <var>b</var>.</li>
+  <li>If <var>a</var> | <var>b</var> and <var>b</var> ≠ 0, then |<var>a</var>| ≤ |<var>b</var>|.</li>
+</ol>
+<div class="proof"><b>Why.</b> (1) If <var>b</var> = <var>a</var><var>k</var> and <var>c</var> = <var>b</var><var>m</var>, then <var>c</var> = <var>a</var>(<var>k</var><var>m</var>). (2) If <var>a</var> = <var>d</var><var>s</var> and <var>b</var> = <var>d</var><var>t</var>, then <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>d</var>(<var>s</var><var>x</var> + <var>t</var><var>y</var>). (3) If <var>b</var> = <var>a</var><var>k</var> with <var>b</var> ≠ 0, then <var>k</var> ≠ 0, so |<var>k</var>| ≥ 1 and |<var>b</var>| = |<var>a</var>| · |<var>k</var>| ≥ |<var>a</var>|.</div>
+</div>
+
+<p>Rule 2 is the engine of everything that follows: <b>a common divisor of two numbers also divides every combination of them</b>, in particular their difference. For example 6 | 24 and 6 | 36, so 6 also divides 24 · 5 − 36 · 3 = 12.</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="divisors"></ul>
+</div>
+
+<h2 id="gcd"><span class="no">2</span>The greatest common divisor</h2>
+
+<div class="box def"><div class="h">Definition</div>
+<p>Let <var>a</var> and <var>b</var> be integers, not both 0. Their <b>greatest common divisor</b> gcd(<var>a</var>, <var>b</var>) is the largest integer that divides both of them. If gcd(<var>a</var>, <var>b</var>) = 1, the numbers are <b>coprime</b> (also called relatively prime): they have no common factor except 1.</p>
+</div>
+
+<p>A number and its negative have the same divisors, so gcd(<var>a</var>, <var>b</var>) = gcd(|<var>a</var>|, |<var>b</var>|), and from now on we take <var>a</var> and <var>b</var> to be non-negative. Since every number divides 0, gcd(<var>a</var>, 0) = <var>a</var> for every <var>a</var> ≥ 1. (gcd(0, 0) is left undefined, because every number divides 0 and there is no largest one; some books set it to 0.)</p>
+
+<div class="box ex"><div class="h">Example</div>
+<div class="calc">divisors of 24:  1, 2, 3, 4, 6, 8, 12, 24
+divisors of 36:  1, 2, 3, 4, 6, 9, 12, 18, 36
+common:          1, 2, 3, 4, 6, 12          so gcd(24, 36) = 12</div>
+<p>Look at the common divisors 1, 2, 3, 4 and 6: each of them divides 12. That is no accident. The gcd is not only the largest common divisor, it is a multiple of every other one; Section 5 proves it.</p>
+</div>
+
+<p>Try other pairs below. The common divisors are green, and the greatest one is filled.</p>
+
+<figure class="fig" id="fig-div">
+  <div class="fh"><b>Figure 1.</b><span>The divisors of a and of b. Common divisors are green; the largest of them is gcd(a, b).</span></div>
+  <div class="ctl">
+    <label>a <input type="number" id="dv-a" min="1" max="1000000" value="24" style="width:104px"></label>
+    <label>b <input type="number" id="dv-b" min="1" max="1000000" value="36" style="width:104px"></label>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="24,36">24, 36</button><button type="button" data-ex="252,198">252, 198</button><button type="button" data-ex="35,64">35, 64</button><button type="button" data-ex="1920,1080">1920, 1080</button></span>
+  </div>
+  <div class="dvl" id="dv-out"></div>
+  <div class="say" id="dv-say" aria-live="polite"></div>
+</figure>
+
+<p>The last line of the figure shows a second method. Write both numbers as products of primes; the gcd takes every prime they have in common, with the <b>smaller</b> of the two exponents:</p>
+<div class="calc">252 = 2² · 3² · 7
+198 = 2  · 3² · 11
+gcd = 2  · 3²       = 18</div>
+<p>35 = 5 · 7 and 64 = 2⁶ have no prime in common, so gcd(35, 64) = 1: they are coprime, although neither of them is a prime.</p>
+
+<div class="box warn"><div class="h">Why not always use prime factors?</div>
+<p>Because factoring is slow for large numbers. Nobody knows a fast way to find the prime factors of a number with 600 digits, and RSA encryption relies on exactly that. Euclid’s algorithm, the subject of the next two sections, finds the gcd of two 600-digit numbers in a fraction of a second, without knowing any of their prime factors.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="gcd"></ul>
+</div>
+
+<h2 id="idea"><span class="no">3</span>Euclid’s idea</h2>
+<p>The whole algorithm rests on one observation: dividing with remainder does not change the gcd.</p>
+
+<div class="box thm"><div class="h">Theorem (the key step)</div>
+<p>If <var>a</var> = <var>q</var> · <var>b</var> + <var>r</var>, then</p>
+<div class="eq">gcd(<var>a</var>, <var>b</var>) = gcd(<var>b</var>, <var>r</var>).</div>
+<div class="proof"><b>Why.</b> If <var>d</var> divides <var>a</var> and <var>b</var>, then by rule 2 it divides <var>r</var> = <var>a</var> − <var>q</var><var>b</var>. If <var>d</var> divides <var>b</var> and <var>r</var>, then it divides <var>a</var> = <var>q</var><var>b</var> + <var>r</var>. So the pair <var>a</var>, <var>b</var> and the pair <var>b</var>, <var>r</var> have exactly the same common divisors, and therefore the same greatest one.</div>
+</div>
+
+<p>With <var>r</var> = <var>a</var> <span class="up">mod</span> <var>b</var> this says gcd(<var>a</var>, <var>b</var>) = gcd(<var>b</var>, <var>a</var> <span class="up">mod</span> <var>b</var>): we may replace the pair by a smaller pair without changing the answer. Repeat until the remainder is 0, and read off gcd(<var>g</var>, 0) = <var>g</var>.</p>
+<p>There is a picture for this. Take a rectangle <var>a</var> wide and <var>b</var> high, and cut off as many <var>b</var> × <var>b</var> squares as fit. That is <var>q</var> squares, and a strip of width <var>r</var> &lt; <var>b</var> is left, because <var>a</var> = <var>q</var><var>b</var> + <var>r</var>. Do the same with the strip, and again with what is left of it. When a step leaves nothing over, stop: <b>the side of the last squares is the gcd</b>. Press Play, then click a line under the picture to see its squares.</p>
+
+<figure class="fig" id="fig-rect">
+  <div class="fh"><b>Figure 2.</b><span>Euclid’s algorithm as cutting squares off an a × b rectangle. Each colour is one division.</span></div>
+  <div class="ctl">
+    <label>a <input type="number" id="rc-a" min="1" max="999" value="252"></label>
+    <label>b <input type="number" id="rc-b" min="1" max="999" value="198"></label>
+    <button type="button" class="btn" id="rc-play">▶ Play</button>
+    <button type="button" class="btn" id="rc-grid" aria-pressed="false">Show the g × g grid</button>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="252,198">252, 198</button><button type="button" data-ex="89,55">89, 55</button><button type="button" data-ex="160,100">160, 100</button><button type="button" data-ex="47,13">47, 13</button></span>
+  </div>
+  <div class="rect"><svg id="rc-svg" role="img" aria-label="Rectangle cut into squares"></svg></div>
+  <ol class="rl" id="rc-list"></ol>
+  <div class="say" id="rc-say" aria-live="polite"></div>
+</figure>
+
+<p>Why is the side of the last squares the gcd? It fits exactly into the squares of the step before (that is what “nothing left over” means). Going back step by step, it fits into every square and so into both sides of the rectangle: it is a common divisor of <var>a</var> and <var>b</var>. And any common divisor of <var>a</var> and <var>b</var> also divides every remainder (the key step again), so it fits into every square, the last one included, and cannot be larger. Press “Show the g × g grid” to see the last square tile the whole rectangle.</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="idea"></ul>
+</div>
+
+<h2 id="euclid"><span class="no">4</span>Euclid’s algorithm</h2>
+
+<div class="box def"><div class="h">Euclid’s algorithm</div>
+<p>Input: whole numbers <var>a</var> ≥ <var>b</var> ≥ 0, not both 0. Output: gcd(<var>a</var>, <var>b</var>).</p>
+<ol class="steps">
+  <li>If <var>b</var> = 0, the answer is <var>a</var>. Stop.</li>
+  <li>Otherwise divide with remainder: <var>a</var> = <var>q</var> · <var>b</var> + <var>r</var> with 0 ≤ <var>r</var> &lt; <var>b</var>.</li>
+  <li>Replace the pair <var>a</var>, <var>b</var> by <var>b</var>, <var>r</var> and go back to step 1.</li>
+</ol>
+<p>In words: <b>the gcd is the last non-zero remainder</b>. (If <var>a</var> &lt; <var>b</var>, the first division is <var>a</var> = 0 · <var>b</var> + <var>a</var>, which only swaps the two numbers.)</p>
+</div>
+
+<div class="box ex"><div class="h">Example: gcd(252, 198)</div>
+<div class="calc nw">252 = 1 · 198 + 54
+198 = 3 ·  54 + 36
+ 54 = 1 ·  36 + 18
+ 36 = 2 ·  18 + 0</div>
+<p>The last non-zero remainder is 18. By the key step, each line keeps the gcd the same:</p>
+<div class="calc">gcd(252, 198) = gcd(198, 54) = gcd(54, 36) = gcd(36, 18) = gcd(18, 0) = 18</div>
+<p>This is the same answer as with prime factors in Section 2, and these are the four colours of Figure 2.</p>
+</div>
+
+<p>Euclid himself did not divide; he subtracted the smaller number from the larger again and again. Division is just many subtractions done at once: 198 − 54 − 54 − 54 = 36 is the second line above.</p>
+<div class="calc">(252, 198) → (198, 54) → (144, 54) → (90, 54) → (54, 36) → (36, 18) → (18, 18) → (18, 0)</div>
+
+<h3>Why it always stops</h3>
+<p>Every remainder is smaller than the number it came from: <var>b</var> &gt; <var>r</var><sub>1</sub> &gt; <var>r</var><sub>2</sub> &gt; … ≥ 0. A decreasing list of non-negative whole numbers cannot go on for ever, so a remainder 0 comes after at most <var>b</var> divisions.</p>
+
+<h3>Why it is fast</h3>
+<p>“At most <var>b</var> divisions” would be hopeless for a 600-digit <var>b</var>. In fact the algorithm is far faster, because the remainders shrink quickly:</p>
+
+<div class="box thm"><div class="h">Theorem (halving)</div>
+<p>After any two divisions the remainder is less than half of what it was: <var>r</var><sub><var>i</var>+2</sub> &lt; <var>r</var><sub><var>i</var></sub> / 2.</p>
+<div class="proof"><b>Why.</b> If <var>r</var><sub><var>i</var>+1</sub> ≤ <var>r</var><sub><var>i</var></sub> / 2, then <var>r</var><sub><var>i</var>+2</sub> &lt; <var>r</var><sub><var>i</var>+1</sub> ≤ <var>r</var><sub><var>i</var></sub> / 2. Otherwise <var>r</var><sub><var>i</var>+1</sub> &gt; <var>r</var><sub><var>i</var></sub> / 2, so <var>r</var><sub><var>i</var>+1</sub> goes into <var>r</var><sub><var>i</var></sub> only once, and the next remainder is <var>r</var><sub><var>i</var></sub> − <var>r</var><sub><var>i</var>+1</sub> &lt; <var>r</var><sub><var>i</var></sub> / 2.</div>
+</div>
+
+<p>Halving every two steps means that a number with <var>k</var> binary digits is used up after at most about 2<var>k</var> divisions. A sharper bound, in decimal digits, is a classical theorem:</p>
+
+<div class="box thm"><div class="h">Theorem (Lamé, 1844)</div>
+<p>The number of divisions Euclid’s algorithm needs for gcd(<var>a</var>, <var>b</var>) is at most five times the number of decimal digits of the smaller number.</p>
+</div>
+
+<p>So for two numbers of 600 digits, at most 3000 divisions are needed, and in practice far fewer. The worst case is a pair of neighbouring <b>Fibonacci numbers</b> 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, …, where each number is the sum of the two before it. Every quotient is then 1 (except the last), so the remainders shrink as slowly as possible. Choose 89, 55 in Figure 2: 9 divisions, and the squares spiral inwards.</p>
+
+<div class="box hist"><div class="h">History</div>
+<p>The algorithm is in Book VII of Euclid’s <cite>Elements</cite>, written around 300 BC: Proposition 1 uses repeated subtraction to recognise two numbers “prime to one another”, and Proposition 2 finds the “greatest common measure” of two numbers. Euclid thought of numbers as lengths, and of the gcd as the longest length that measures both, which is the picture of Figure 2. Donald Knuth calls it the oldest non-trivial algorithm still in use. In 1844 Gabriel Lamé proved the bound above with the help of the Fibonacci numbers; Knuth calls it their first practical application.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="euclid"></ul>
+</div>
+
+<h2 id="bezout"><span class="no">5</span>Bézout’s identity and the extended algorithm</h2>
+<p>Euclid’s algorithm gives more than the gcd. Read its lines backwards: each line tells you how to write a remainder in terms of the two numbers before it, and substituting one into the next writes the gcd in terms of <var>a</var> and <var>b</var>.</p>
+
+<div class="box ex"><div class="h">Example: going back up for 252 and 198</div>
+<div class="calc">18 = 54 − 1 · 36                       (line 3:  54 = 1 · 36 + 18)
+   = 54 − 1 · (198 − 3 · 54)
+   = 4 · 54 − 1 · 198                   (line 2: 198 = 3 · 54 + 36)
+   = 4 · (252 − 1 · 198) − 1 · 198
+   = 4 · 252 − 5 · 198                  (line 1: 252 = 1 · 198 + 54)
+
+check: 4 · 252 − 5 · 198 = 1008 − 990 = 18</div>
+</div>
+
+<p>This works for every pair of numbers, and it is one of the most useful facts in number theory.</p>
+
+<div class="box thm"><div class="h">Theorem (Bézout’s identity)</div>
+<p>Let <var>a</var> and <var>b</var> be integers, not both 0, and <var>g</var> = gcd(<var>a</var>, <var>b</var>). Then there are integers <var>x</var> and <var>y</var> with</p>
+<div class="eq"><var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>g</var>.</div>
+<p>Moreover the numbers of the form <var>a</var><var>x</var> + <var>b</var><var>y</var> are exactly the multiples of <var>g</var>, so <var>g</var> is the smallest positive one among them.</p>
+<div class="proof"><b>Why.</b> Each remainder in Euclid’s algorithm is “the number two lines up minus <var>q</var> times the number one line up”. The first two numbers are <var>a</var> and <var>b</var> themselves, so by induction every remainder is a combination <var>a</var><var>x</var> + <var>b</var><var>y</var>, and the last non-zero one, <var>g</var>, is too. Multiplying by <var>k</var> gives every multiple <var>k</var><var>g</var>. Conversely, <var>g</var> divides <var>a</var> and <var>b</var>, so by rule 2 it divides every <var>a</var><var>x</var> + <var>b</var><var>y</var>.</div>
+</div>
+
+<p>One consequence was promised in Section 2. If <var>d</var> divides <var>a</var> and <var>b</var>, then by rule 2 it divides <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>g</var>: <b>every common divisor divides the gcd</b>.</p>
+
+<h3>The table method</h3>
+<p>Going back up is easy to get wrong with long examples. The <b>extended Euclidean algorithm</b> does the same work going down, by carrying two extra numbers <var>x</var> and <var>y</var> on each line, with</p>
+<div class="eq"><var>r</var> = <var>a</var> · <var>x</var> + <var>b</var> · <var>y</var>  on every row.</div>
+<p>The first two rows are trivial: <var>a</var> = <var>a</var> · 1 + <var>b</var> · 0 and <var>b</var> = <var>a</var> · 0 + <var>b</var> · 1. After that, every new row is <b>the row two up minus <var>q</var> times the row one up</b>, where <var>q</var> is the quotient of the two <var>r</var>’s, and the same subtraction is done in all three columns. Since the rule holds for the two rows you subtract, it holds for the new row too.</p>
+
+<div class="box ex"><div class="h">Example: the table for 252 and 198</div>
+<div class="calc nw"> q      r     x     y
+      252     1     0
+      198     0     1
+ 1     54     1    −1   row1 − 1·row2
+ 3     36    −3     4   row2 − 3·row3
+ 1     18     4    −5   row3 − 1·row4
+ 2      0   −11    14   row4 − 2·row5</div>
+<p>The last non-zero <var>r</var> is the gcd 18, and its row gives 252 · 4 + 198 · (−5) = 18, as before.</p>
+</div>
+
+<p>Step through the table below. Each new row shows where it comes from and checks itself. The numbers may have up to 60 digits.</p>
+
+<figure class="fig" id="fig-ext">
+  <div class="fh"><b>Figure 3.</b><span>The extended Euclidean algorithm. On every row r = a · x + b · y.</span></div>
+  <div class="ctl">
+    <label>a <input type="text" inputmode="numeric" id="xe-a" value="252" style="width:150px"></label>
+    <label>b <input type="text" inputmode="numeric" id="xe-b" value="198" style="width:150px"></label>
+    <button type="button" class="btn" id="xe-next">Next row</button>
+    <button type="button" class="btn" id="xe-all">All rows</button>
+    <button type="button" class="btn" id="xe-reset">Start again</button>
+  </div>
+  <div class="ctl" style="padding-top:0"><span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="252,198">252, 198</button><button type="button" data-ex="120,23">120, 23</button><button type="button" data-ex="144,89">144, 89</button><button type="button" data-ex="998244357989466112,65537">RSA-size</button></span></div>
+  <div class="xt" id="xe-grid"></div>
+  <div class="say" id="xe-say" aria-live="polite"></div>
+</figure>
+
+<div class="box hist"><div class="h">History</div>
+<p>The identity is named after Étienne Bézout, who proved it for polynomials in 1779. For whole numbers it was already in the 1624 edition of a book of recreational problems by Claude-Gaspard Bachet de Méziriac.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="bezout"></ul>
+</div>
+
+<h2 id="consequences"><span class="no">6</span>Inverses, coprime numbers and the lcm</h2>
+
+<h3>The inverse modulo n</h3>
+<p>Chapter 1 stated that <var>a</var> has an inverse modulo <var>n</var> exactly when gcd(<var>a</var>, <var>n</var>) = 1, and that the extended algorithm finds it. Now we can see how. If gcd(<var>a</var>, <var>n</var>) = 1, Bézout gives <var>a</var><var>x</var> + <var>n</var><var>y</var> = 1. The term <var>n</var><var>y</var> is a multiple of <var>n</var>, so modulo <var>n</var> it disappears:</p>
+<div class="eq wr"><span class="nw1"><var>a</var> · <var>x</var> ≡ 1  (<span class="up">mod</span> <var>n</var>),</span>  <span class="nw1">so  <var>a</var><sup>−1</sup> <span class="up">mod</span> <var>n</var> = <var>x</var> <span class="up">mod</span> <var>n</var>.</span></div>
+
+<div class="box ex"><div class="h">Example: the inverse of 23 modulo 120</div>
+<div class="calc nw">120 = 5 · 23 + 5
+ 23 = 4 ·  5 + 3
+  5 = 1 ·  3 + 2
+  3 = 1 ·  2 + 1
+  2 = 2 ·  1 + 0</div>
+<p>The gcd is 1, so the inverse exists. Going back up (or with Figure 3, example 120, 23):</p>
+<div class="calc">1 = 3 − 2 = 3 − (5 − 3) = 2 · 3 − 5
+  = 2 · (23 − 4 · 5) − 5 = 2 · 23 − 9 · 5
+  = 2 · 23 − 9 · (120 − 5 · 23) = 47 · 23 − 9 · 120</div>
+<p>So 23 · 47 ≡ 1 (<span class="up">mod</span> 120) and 23<sup>−1</sup> <span class="up">mod</span> 120 = 47. Check: 23 · 47 = 1081 = 9 · 120 + 1. If the <var>x</var> you get is negative, add <var>n</var> to it.</p>
+</div>
+
+<h3>Euclid’s lemma</h3>
+
+<div class="box thm"><div class="h">Theorem (Euclid’s lemma)</div>
+<p>If <var>a</var> | <var>b</var><var>c</var> and gcd(<var>a</var>, <var>b</var>) = 1, then <var>a</var> | <var>c</var>. In particular, if a prime <var>p</var> divides a product <var>b</var><var>c</var>, then <var>p</var> divides <var>b</var> or <var>p</var> divides <var>c</var>.</p>
+<div class="proof"><b>Why.</b> Bézout gives <var>a</var><var>x</var> + <var>b</var><var>y</var> = 1. Multiply by <var>c</var>: <var>c</var> = <var>a</var><var>c</var><var>x</var> + <var>b</var><var>c</var><var>y</var>. The number <var>a</var> divides <var>a</var><var>c</var><var>x</var>, and it divides <var>b</var><var>c</var><var>y</var> because it divides <var>b</var><var>c</var>, so by rule 2 it divides <var>c</var>. For the prime case: if <var>p</var> ∤ <var>b</var>, then gcd(<var>p</var>, <var>b</var>) = 1, because the only positive divisors of <var>p</var> are 1 and <var>p</var>.</div>
+</div>
+
+<p>The condition matters: 6 divides 4 · 9 = 36, but 6 divides neither 4 nor 9. Euclid’s lemma is the step that makes the factorisation of a number into primes <b>unique</b> (the fundamental theorem of arithmetic), which the prime-factor method of Section 2 silently relied on.</p>
+
+<h3>The least common multiple</h3>
+
+<div class="box def"><div class="h">Definition</div>
+<p>The <b>least common multiple</b> lcm(<var>a</var>, <var>b</var>) of two positive integers is the smallest positive integer that both <var>a</var> and <var>b</var> divide.</p>
+</div>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>For positive integers <var>a</var> and <var>b</var>,</p>
+<div class="eq">gcd(<var>a</var>, <var>b</var>) · lcm(<var>a</var>, <var>b</var>) = <var>a</var> · <var>b</var>.</div>
+<div class="proof"><b>Why.</b> In the prime factorisations, the lcm takes every prime with the <b>larger</b> of its two exponents, and the gcd with the smaller one. For each prime, smaller + larger = the sum of the two exponents, which is its exponent in <var>a</var> · <var>b</var>.</div>
+</div>
+
+<div class="box ex"><div class="h">Example</div>
+<div class="calc">lcm(252, 198) = 252 · 198 / gcd(252, 198) = 49 896 / 18 = 2772
+check with primes: 2² · 3² · 7 · 11 = 2772</div>
+<p>This is the common denominator for adding fractions: 1/252 + 1/198 = 11/2772 + 14/2772 = 25/2772.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="consequences"></ul>
+</div>
+
+<h2 id="diophantine"><span class="no">7</span>Equations <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var></h2>
+<p>Pens cost 7 manat and notebooks 11 manat. Can you spend exactly 100 manat? In symbols: are there whole numbers <var>x</var> and <var>y</var> with 7<var>x</var> + 11<var>y</var> = 100? An equation where only whole-number answers count is called a <b>Diophantine equation</b>, after Diophantus of Alexandria. For the simplest kind, Bézout answers the question completely.</p>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>Let <var>a</var>, <var>b</var> ≥ 1 and <var>g</var> = gcd(<var>a</var>, <var>b</var>). The equation <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var> has integer solutions exactly when <var>g</var> | <var>c</var>. If <var>x</var><sub>0</sub>, <var>y</var><sub>0</sub> is one solution, all solutions are</p>
+<div class="eq wr"><span class="nw1"><var>x</var> = <var>x</var><sub>0</sub> + (<var>b</var>/<var>g</var>) <var>t</var>,</span>   <span class="nw1"><var>y</var> = <var>y</var><sub>0</sub> − (<var>a</var>/<var>g</var>) <var>t</var>,</span>   <span class="nw1"><var>t</var> any integer.</span></div>
+<div class="proof"><b>Why.</b> <var>g</var> divides <var>a</var><var>x</var> + <var>b</var><var>y</var>, so if <var>g</var> ∤ <var>c</var> there is no solution. If <var>c</var> = <var>k</var><var>g</var>, multiply Bézout’s <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>g</var> by <var>k</var>. For the list of all solutions: if <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>a</var><var>x</var><sub>0</sub> + <var>b</var><var>y</var><sub>0</sub>, then (<var>a</var>/<var>g</var>)(<var>x</var> − <var>x</var><sub>0</sub>) = (<var>b</var>/<var>g</var>)(<var>y</var><sub>0</sub> − <var>y</var>). The numbers <var>a</var>/<var>g</var> and <var>b</var>/<var>g</var> are coprime, so by Euclid’s lemma <var>b</var>/<var>g</var> divides <var>x</var> − <var>x</var><sub>0</sub>; call the quotient <var>t</var> and solve for <var>y</var>.</div>
+</div>
+
+<div class="box ex"><div class="h">Example: pens and notebooks</div>
+<p>gcd(7, 11) = 1 divides 100, so there are solutions. The extended algorithm gives 7 · (−3) + 11 · 2 = 1. Multiply by 100:</p>
+<div class="calc">7 · (−300) + 11 · 200 = 100
+all solutions:  x = −300 + 11t,   y = 200 − 7t</div>
+<p>We need <var>x</var> ≥ 0, so 11<var>t</var> ≥ 300 and <var>t</var> ≥ 28; and <var>y</var> ≥ 0, so 7<var>t</var> ≤ 200 and <var>t</var> ≤ 28. Only <var>t</var> = 28 works: <var>x</var> = 8, <var>y</var> = 4. Eight pens and four notebooks: 56 + 44 = 100.</p>
+</div>
+
+<p>Geometrically, the equation is a straight line, and its whole-number solutions are the points of the square grid that lie on it. When <var>g</var> | <var>c</var>, the line passes through grid points spaced evenly along it; when <var>g</var> ∤ <var>c</var>, it squeezes between them and hits none.</p>
+
+<figure class="fig" id="fig-lat">
+  <div class="fh"><b>Figure 4.</b><span>The line ax + by = c and the grid points (x, y). Green points are whole-number solutions.</span></div>
+  <div class="ctl">
+    <label>a <input type="number" id="la-a" min="1" max="999" value="7"></label>
+    <label>b <input type="number" id="la-b" min="1" max="999" value="11"></label>
+    <label>c <input type="number" id="la-c" min="-99999" max="99999" value="100" style="width:96px"></label>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="7,11,100">7x + 11y = 100</button><button type="button" data-ex="6,9,21">6x + 9y = 21</button><button type="button" data-ex="6,9,20">6x + 9y = 20</button><button type="button" data-ex="3,5,1">3x + 5y = 1</button></span>
+  </div>
+  <div class="lat"><svg id="la-svg" viewBox="0 0 340 340" role="img" aria-label="Grid with the line ax + by = c"></svg></div>
+  <div class="say" id="la-say" aria-live="polite"></div>
+</figure>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="diophantine"></ul>
+</div>
+
+<h2 id="uses"><span class="no">8</span>Where it is used</h2>
+
+<h3>Fractions and screen sizes</h3>
+<p>A fraction is in lowest terms when numerator and denominator are coprime; to get there, divide both by their gcd. A screen of 1920 × 1080 pixels has</p>
+<div class="calc nw">1920 = 1 · 1080 + 840
+1080 = 1 ·  840 + 240
+ 840 = 3 ·  240 + 120
+ 240 = 2 ·  120 + 0</div>
+<p>so gcd(1920, 1080) = 120, and 1920 : 1080 = 16 : 9, the aspect ratio printed on the box.</p>
+
+<h3>Gears and repeating cycles</h3>
+<p>Two meshing gears with 12 and 18 teeth start with a marked pair of teeth touching. The same pair touches again after lcm(12, 18) = 36 teeth have passed: 3 turns of the small gear and 2 of the large one. Gear makers often choose coprime numbers of teeth (a “hunting tooth”), so that every tooth of one gear meets every tooth of the other and the wear is spread evenly. The same counting answers any question of the form “when do two cycles line up again?”.</p>
+
+<h3>Cryptography</h3>
+<p>In the affine cipher a letter <var>m</var> becomes <var>a</var><var>m</var> + <var>b</var> modulo 26, and decrypting needs <var>a</var><sup>−1</sup> <span class="up">mod</span> 26, so <var>a</var> must be coprime to 26; only 12 values are allowed (1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25). In RSA the public exponent <var>e</var> is chosen with gcd(<var>e</var>, φ(<var>n</var>)) = 1, and the private exponent is <var>d</var> = <var>e</var><sup>−1</sup> <span class="up">mod</span> φ(<var>n</var>), computed with the extended algorithm. A toy example with <var>p</var> = 13, <var>q</var> = 19, <var>n</var> = 247, φ(<var>n</var>) = 12 · 18 = 216 and <var>e</var> = 7:</p>
+<div class="calc">216 = 30 · 7 + 6,   7 = 1 · 6 + 1,   6 = 6 · 1 + 0
+1 = 7 − 6 = 7 − (216 − 30 · 7) = 31 · 7 − 216
+so d = 31.   check: 7 · 31 = 217 = 216 + 1</div>
+<p>Real RSA keys are found the same way: the usual <var>e</var> = 65537 has 5 digits, so by Lamé’s theorem at most 5 · 5 = 25 divisions are needed, however large φ(<var>n</var>) is (try “RSA-size” in Figure 3). The same algorithm also works for polynomials, and that is one way to compute the inverses in the field GF(2⁸) that AES is built on (see <a href="../crypto/demos/rsa.html#ov">RSA step by step</a> and <a href="../crypto/demos/fields.html#gf2">GF(2ᵐ)</a>).</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="uses"></ul>
+</div>
+
+<h2 id="exercises"><span class="no">9</span>Exercises</h2>
+<p>Type your answer and press Check. Each exercise has a worked solution to open when you are done. Figures 2 and 3 are allowed.</p>
+<ol class="exs" id="exs"></ol>
+
+<h2 id="summary"><span class="no">10</span>Summary and further reading</h2>
+<ul class="sum">
+  <li><var>a</var> | <var>b</var> means <var>b</var> = <var>a</var><var>k</var> for an integer <var>k</var>. A common divisor of <var>a</var> and <var>b</var> divides every combination <var>a</var><var>x</var> + <var>b</var><var>y</var>.</li>
+  <li>gcd(<var>a</var>, <var>b</var>) is the largest common divisor; <var>a</var> and <var>b</var> are coprime when it is 1. Every common divisor divides the gcd.</li>
+  <li>gcd(<var>a</var>, <var>b</var>) = gcd(<var>b</var>, <var>a</var> <span class="up">mod</span> <var>b</var>). Repeating this is Euclid’s algorithm; the gcd is the last non-zero remainder, and at most five divisions per decimal digit are needed.</li>
+  <li>Bézout: there are integers <var>x</var>, <var>y</var> with <var>a</var><var>x</var> + <var>b</var><var>y</var> = gcd(<var>a</var>, <var>b</var>), and the extended algorithm finds them.</li>
+  <li>When gcd(<var>a</var>, <var>n</var>) = 1, the <var>x</var> of Bézout is the inverse of <var>a</var> modulo <var>n</var>.</li>
+  <li>gcd · lcm = <var>a</var> · <var>b</var>, and <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var> has whole-number solutions exactly when gcd(<var>a</var>, <var>b</var>) | <var>c</var>.</li>
+</ul>
+<p>The next chapters will appear on the <a href="../#maths">Teaching page</a> as they are written. The interactive page <a href="../crypto/demos/euclid.html">Remainders and Euclid’s algorithm</a> of the cryptography course has more pictures of the same algorithm.</p>
+
+<h3>Books</h3>
+<ol class="refs" id="booklist"></ol>
+
+<nav class="pager"><a href="modular.html">← Modular arithmetic</a><a href="../#maths">All maths chapters →</a></nav>
+</main>
+
+<footer class="wrap">© 2026 Ali Huseynli</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const fmt=x=>{const s=String(x);const neg=s[0]==='-';const d=neg?s.slice(1):s;const g=d.length>4?d.replace(/\B(?=(\d{3})+(?!\d))/g,' '):d;return (neg?'−':'')+g};
+const par=x=>(x<0?'('+fmt(x)+')':fmt(x));
+const clampInt=(el,lo,hi,def)=>{let v=parseInt(String(el.value).replace(/[−–]/g,'-'),10);if(!Number.isFinite(v))v=def;v=Math.min(hi,Math.max(lo,v));return v};
+const gcd=(x,y)=>{x=Math.abs(x);y=Math.abs(y);while(y){[x,y]=[y,x%y]}return x};
+const SVGNS='http://www.w3.org/2000/svg';
+const mk=(p,t,a)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+
+/* ---------- books ---------- */
+const BOOKS={
+  euclid:'Euclid, <cite>Elements</cite>, about 300 BC, Book VII. English translation by Thomas L. Heath, Cambridge University Press, 1908; Dover, 1956. <a href="http://mathcs.clarku.edu/~djoyce/elements/bookVII/propVII1.html" target="_blank" rel="noopener">Online edition by David E. Joyce</a>.',
+  burton:'David M. Burton, <cite>Elementary Number Theory</cite>, 7th ed., McGraw-Hill, 2011.',
+  rosen:'Kenneth H. Rosen, <cite>Elementary Number Theory and Its Applications</cite>, 6th ed., Pearson, 2011.',
+  stein:'William Stein, <cite>Elementary Number Theory: Primes, Congruences, and Secrets. A Computational Approach</cite>, Springer, 2009. <a href="https://wstein.org/ent/" target="_blank" rel="noopener">Free online</a>.',
+  shoup:'Victor Shoup, <cite>A Computational Introduction to Number Theory and Algebra</cite>, 2nd ed., Cambridge University Press, 2008. <a href="https://shoup.net/ntb/" target="_blank" rel="noopener">Free online</a>.',
+  gkp:'Ronald L. Graham, Donald E. Knuth, Oren Patashnik, <cite>Concrete Mathematics</cite>, 2nd ed., Addison-Wesley, 1994.',
+  knuth:'Donald E. Knuth, <cite>The Art of Computer Programming</cite>, Vol. 1, <cite>Fundamental Algorithms</cite>, 3rd ed., 1997, and Vol. 2, <cite>Seminumerical Algorithms</cite>, 3rd ed., 1997, Addison-Wesley.',
+  paar:'Christof Paar, Jan Pelzl, Tim Güneysu, <cite>Understanding Cryptography</cite>, 2nd ed., Springer, 2024.'
+};
+const SHORT={euclid:'Euclid, Elements',burton:'Burton',rosen:'Rosen',stein:'Stein',shoup:'Shoup',gkp:'Graham, Knuth, Patashnik',knuth:'Knuth',paar:'Paar, Pelzl, Güneysu'};
+const REFS={
+  divisors:[['burton','§2.3 The Greatest Common Divisor (Definition 2.1 and Theorem 2.2: divisibility and its rules)'],['rosen','§1.5 Divisibility'],['stein','§1.1.1 Primes (Definition 1.1.1)'],['shoup','§1.1 Divisibility and primality']],
+  gcd:[['burton','§2.3 The Greatest Common Divisor'],['rosen','§3.3 Greatest Common Divisors and their Properties'],['stein','§1.1.2 The Greatest Common Divisor'],['gkp','§4.1 Divisibility']],
+  idea:[['euclid','Book VII, Propositions 1 and 2'],['burton','§2.4 The Euclidean Algorithm']],
+  euclid:[['burton','§2.4 The Euclidean Algorithm (with Lamé’s bound) and §14.2 The Fibonacci Sequence (the worst case)'],['rosen','§3.4 The Euclidean Algorithm'],['shoup','§4.1 The basic Euclidean algorithm (Theorem 4.1 bounds the number of steps)'],['knuth','Vol. 1, §1.1 Algorithms (Euclid’s algorithm is its first example); Vol. 2, §4.5.2 The Greatest Common Divisor and §4.5.3 Analysis of Euclid’s Algorithm']],
+  bezout:[['burton','§2.3 The Greatest Common Divisor (Theorem 2.3) and §2.4 The Euclidean Algorithm (going back up)'],['stein','§2.3.1 How to Solve ax ≡ 1 (mod n)'],['shoup','§1.2 Ideals and greatest common divisors and §4.2 The extended Euclidean algorithm'],['gkp','§4.1 Divisibility (equation 4.5)'],['paar','§6.3.2 Extended Euclidean Algorithm']],
+  consequences:[['burton','§2.3 (Theorem 2.5, Euclid’s lemma), §2.4 (least common multiple, Theorem 2.8), §3.1 The Fundamental Theorem of Arithmetic, §4.4 Linear Congruences and the Chinese Remainder Theorem (inverses)'],['rosen','§3.5 The Fundamental Theorem of Arithmetic'],['shoup','§1.3 Some consequences of unique factorization and §4.3 Computing modular inverses and Chinese remaindering'],['gkp','§4.2 Primes and §4.5 Relative Primality']],
+  diophantine:[['burton','§2.5 The Diophantine Equation ax + by = c'],['rosen','§3.7 Linear Diophantine Equations'],['shoup','§1.2 Ideals and greatest common divisors (Theorem 1.8)']],
+  uses:[['rosen','§4.2 Linear Congruences'],['stein','§2.3 Quickly Computing Inverses and Huge Powers'],['paar','§6.3 Essential Number Theory for Public-Key Algorithms (§6.3.1 and §6.3.2)']]
+};
+document.querySelectorAll('[data-refs]').forEach(ul=>{ul.innerHTML=REFS[ul.dataset.refs].map(([b,s])=>'<li>'+SHORT[b]+', '+s+'</li>').join('')});
+$('booklist').innerHTML=['euclid','burton','rosen','stein','shoup','gkp','knuth','paar'].map(k=>'<li>'+BOOKS[k]+'</li>').join('');
+
+/* ---------- Figure 1: divisors ---------- */
+(()=>{
+  const out=$('dv-out'),say=$('dv-say');
+  const divs=n=>{const lo=[],hi=[];for(let d=1;d*d<=n;d++)if(n%d===0){lo.push(d);if(d*d!==n)hi.push(n/d)}return lo.concat(hi.reverse())};
+  const fac=n=>{const f=new Map();for(let p=2;p*p<=n;p++){while(n%p===0){f.set(p,(f.get(p)||0)+1);n/=p}}if(n>1)f.set(n,(f.get(n)||0)+1);return f};
+  const show=list=>list.length?list.map(([p,e])=>p+(e>1?'<sup>'+e+'</sup>':'')).join(' · '):'1';
+  function render(){
+    const a=clampInt($('dv-a'),1,1e6,24),b=clampInt($('dv-b'),1,1e6,36),g=gcd(a,b);
+    const A=divs(a),B=divs(b),SA=new Set(A),SB=new Set(B);
+    const chips=(L,S)=>L.map(d=>`<span class="ch${d===g?' g':S.has(d)?' c':''}">${fmt(d)}</span>`).join('');
+    out.innerHTML=`<div><span class="lb">Divisors of <b>${fmt(a)}</b> (${A.length})</span><div class="chips">${chips(A,SB)}</div></div>`+
+      `<div><span class="lb">Divisors of <b>${fmt(b)}</b> (${B.length})</span><div class="chips">${chips(B,SA)}</div></div>`;
+    const common=A.filter(d=>SB.has(d));
+    const fa=fac(a),fb=fac(b),ps=[...new Set([...fa.keys(),...fb.keys()])].sort((x,y)=>x-y);
+    const gl=[],ll=[];ps.forEach(p=>{const x=fa.get(p)||0,y=fb.get(p)||0;if(Math.min(x,y))gl.push([p,Math.min(x,y)]);ll.push([p,Math.max(x,y)])});
+    const lcm=a/g*b;
+    let s=`Common divisors: ${common.map(fmt).join(', ')}. The greatest is <span class="g">gcd(${fmt(a)}, ${fmt(b)}) = ${fmt(g)}</span>`;
+    s+=g===1?`, so ${fmt(a)} and ${fmt(b)} are coprime. `:`, and every common divisor divides ${fmt(g)}. `;
+    s+=`With prime factors: ${fmt(a)} = ${show([...fa])} and ${fmt(b)} = ${show([...fb])}. `;
+    s+=g===1?`No prime appears in both, so the gcd is 1. `:`The gcd takes each common prime with the smaller exponent: ${show(gl)} = ${fmt(g)}. `;
+    s+=`The lcm takes every prime with the larger exponent: lcm = ${show(ll)} = ${fmt(lcm)}.`;
+    say.innerHTML=s}
+  document.querySelectorAll('#fig-div .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.ex.split(',');$('dv-a').value=x;$('dv-b').value=y;render()}));
+  ['dv-a','dv-b'].forEach(id=>$(id).addEventListener('input',render));
+  render();
+})();
+
+/* ---------- Figure 2: rectangle cut into squares ---------- */
+(()=>{
+  const svg=$('rc-svg'),box=svg.parentNode,list=$('rc-list'),say=$('rc-say'),gridBtn=$('rc-grid');
+  const CYC=['ca','cr','cq'];
+  let P=null,raf=0,anim=null,sel=-1,showGrid=false,lastW=0;
+  function plan(a,b){
+    const L=Math.max(a,b),S=Math.min(a,b);let x=0,y=0,w=L,h=S;const steps=[];
+    while(w>0&&h>0){
+      if(w>=h){const q=Math.floor(w/h),r=w%h,sq=[];for(let i=0;i<q;i++)sq.push([x+i*h,y,h]);steps.push({big:w,small:h,q,r,sq});x+=q*h;w=r}
+      else{const q=Math.floor(h/w),r=h%w,sq=[];for(let i=0;i<q;i++)sq.push([x,y+i*w,w]);steps.push({big:h,small:w,q,r,sq});y+=q*w;h=r}}
+    const g=steps[steps.length-1].small;
+    steps.forEach((s,k)=>{s.col=k===steps.length-1?'cg':CYC[k%3]});
+    return{a,b,L,S,g,steps}}
+  function build(){
+    cancelAnimationFrame(raf);raf=0;anim=null;$('rc-play').textContent='▶ Play';
+    const a=clampInt($('rc-a'),1,999,252),b=clampInt($('rc-b'),1,999,198);
+    P=plan(a,b);sel=-1;
+    // one unit of the picture is about one screen pixel, so the labels keep their size on phones
+    const pad=26,avail=Math.max(240,box.clientWidth-32);lastW=box.clientWidth;
+    const {L,S}=P,maxH=Math.min(380,Math.max(200,avail*.8)),sc=Math.min((avail-pad-8)/L,maxH/S),W=L*sc,H=S*sc;
+    P.sc=sc;
+    svg.setAttribute('viewBox',`${-pad} ${-pad} ${W+pad+8} ${H+pad+8}`);
+    svg.style.width=(W+pad+8)+'px';svg.style.maxWidth='100%';
+    svg.textContent='';
+    const grp=mk(svg,'g',{});
+    P.sqs=[];P.lbl=[];let j=0;
+    P.steps.forEach((s,k)=>{s.sq.forEach(([x,y,d])=>{
+      P.sqs.push(mk(grp,'rect',{class:'sq',x:x*sc,y:y*sc,width:d*sc,height:d*sc,fill:`var(--${s.col}Bg)`,stroke:`var(--${s.col})`,'stroke-width':d*sc>6?1.6:.6,'data-k':k}));
+      if(d*sc>=30){const fs=Math.min(15,d*sc*.3),t=mk(grp,'text',{x:(x+d/2)*sc,y:(y+d/2)*sc+fs*.36,'text-anchor':'middle','font-size':fs,'font-weight':600,fill:`var(--${s.col})`,'data-k':k,'data-j':j,class:'sq'});t.textContent=d;P.lbl.push(t)}
+      j++})});
+    P.gridG=mk(svg,'g',{'pointer-events':'none'});
+    mk(svg,'rect',{x:0,y:0,width:W,height:H,fill:'none',stroke:'var(--ink)','stroke-width':2});
+    const tl=mk(svg,'text',{x:W/2,y:-9,'text-anchor':'middle','font-size':13,fill:'var(--muted)'});tl.textContent=P.L;
+    const ll=mk(svg,'text',{x:-9,y:H/2,'text-anchor':'middle','font-size':13,fill:'var(--muted)',transform:`rotate(-90 -9 ${H/2})`});ll.textContent=P.S;
+    list.innerHTML=P.steps.map((s,k)=>`<li tabindex="0" data-k="${k}" class="on"><span class="sw" style="background:var(--${s.col}Bg);border-color:var(--${s.col})"></span><span>${s.big} = <b>${s.q}</b> · ${s.small} + ${s.r}</span><span class="nt">${s.q} square${s.q===1?'':'s'} of side ${s.small}${s.r===0?', nothing left: gcd = '+s.small:', a strip '+s.r+' wide is left'}</span></li>`).join('');
+    const canGrid=P.g*sc>=4;
+    gridBtn.disabled=!canGrid;gridBtn.title=canGrid?'':'The g × g squares are too small to draw here';
+    if(!canGrid)showGrid=false;
+    drawGrid();paint();sayEnd()}
+  function drawGrid(){
+    P.gridG.textContent='';gridBtn.classList.toggle('on',showGrid);gridBtn.setAttribute('aria-pressed',showGrid);
+    if(!showGrid)return;const sc=P.sc,g=P.g;
+    for(let x=g;x<P.L;x+=g)mk(P.gridG,'line',{x1:x*sc,y1:0,x2:x*sc,y2:P.S*sc,stroke:'var(--cg)','stroke-width':1,'stroke-opacity':.75});
+    for(let y=g;y<P.S;y+=g)mk(P.gridG,'line',{x1:0,y1:y*sc,x2:P.L*sc,y2:y*sc,stroke:'var(--cg)','stroke-width':1,'stroke-opacity':.75})}
+  function paint(){
+    P.sqs.concat(P.lbl).forEach(r=>{const k=+r.dataset.k;r.style.opacity=sel<0||k===sel?1:.18});
+    list.querySelectorAll('li').forEach(li=>li.classList.toggle('sel',+li.dataset.k===sel))}
+  function sayEnd(){
+    const {L,S,g,steps}=P,n=steps.length;
+    let s=`${n} division${n===1?'':'s'}. The last squares, <span class="g">${g} × ${g}</span>, fit exactly, so <span class="g">gcd(${L}, ${S}) = ${g}</span>. `;
+    s+=g===1?`The gcd is 1: ${L} and ${S} are coprime, and only 1 × 1 squares tile the whole rectangle.`:`They tile the whole rectangle: ${L} = ${L/g} · ${g} and ${S} = ${S/g} · ${g}.`;
+    if(sel>=0){const t=steps[sel];s=`Division ${sel+1}: ${t.big} = <span class="q">${t.q}</span> · ${t.small} + <span class="r">${t.r}</span>. From a ${t.big} × ${t.small} rectangle it cuts <span class="q">${t.q}</span> square${t.q===1?'':'s'} of side ${t.small}`+(t.r?`, and a ${t.r} × ${t.small} strip is left. `:`, and nothing is left: ${t.small} is the gcd. `)+`Click the line again to see all.`}
+    say.innerHTML=s}
+  function setAll(o){P.sqs.concat(P.lbl).forEach(r=>{r.style.transition=o===null?'':'none';if(o!==null)r.style.opacity=o})}
+  function play(){
+    if(RM.matches){build();return}
+    sel=-1;paint();showGrid=false;drawGrid();
+    const N=P.sqs.length,per=Math.min(420,5000/N);
+    setAll(0);
+    const lis=[...list.querySelectorAll('li')];lis.forEach(li=>li.classList.remove('on'));
+    anim={t0:performance.now(),per};$('rc-play').textContent='■ Stop';
+    let shownK=-1;
+    const step=now=>{
+      if(!anim)return;
+      const t=(now-anim.t0)/anim.per;
+      P.sqs.forEach((r,j)=>{r.style.opacity=Math.max(0,Math.min(1,t-j))});
+      P.lbl.forEach(r=>{r.style.opacity=Math.max(0,Math.min(1,t-(+r.dataset.j)))});
+      const k=+P.sqs[Math.min(N-1,Math.floor(t))].dataset.k;
+      if(k!==shownK){shownK=k;lis.forEach(li=>li.classList.toggle('on',+li.dataset.k<=k));
+        const cs=P.steps[k];say.innerHTML=`Division ${k+1}: ${cs.big} = <span class="q">${cs.q}</span> · ${cs.small} + <span class="r">${cs.r}</span>: cutting ${cs.q} square${cs.q===1?'':'s'} of side ${cs.small}…`}
+      if(t>=N){stop();return}
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step)}
+  function stop(){cancelAnimationFrame(raf);raf=0;anim=null;setAll(1);setAll(null);list.querySelectorAll('li').forEach(li=>li.classList.add('on'));$('rc-play').textContent='▶ Play';paint();sayEnd()}
+  function pick(k){if(anim)stop();sel=sel===k?-1:k;paint();sayEnd()}
+  list.addEventListener('click',e=>{const li=e.target.closest('li[data-k]');if(li)pick(+li.dataset.k)});
+  list.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const li=e.target.closest('li[data-k]');if(li){e.preventDefault();pick(+li.dataset.k)}});
+  svg.addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)pick(+r.dataset.k)});
+  $('rc-play').addEventListener('click',()=>{anim?stop():play()});
+  gridBtn.addEventListener('click',()=>{if(anim)stop();showGrid=!showGrid;drawGrid()});
+  document.querySelectorAll('#fig-rect .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.ex.split(',');$('rc-a').value=x;$('rc-b').value=y;showGrid=false;build()}));
+  ['rc-a','rc-b'].forEach(id=>$(id).addEventListener('input',()=>{showGrid=false;build()}));
+  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==lastW){const g=showGrid,k=sel;build();sel=k;showGrid=g&&!gridBtn.disabled;drawGrid();paint();sayEnd()}},150)});
+  build();
+})();
+
+/* ---------- Figure 3: extended Euclidean algorithm ---------- */
+(()=>{
+  const grid=$('xe-grid'),say=$('xe-say');let R=[],shown=2,A=0n,B=0n;
+  const parse=el=>{const s=el.value.trim().replace(/[\s _ ]/g,'');if(!/^\d+$/.test(s))return null;if(s.length>60)return 'big';const v=BigInt(s);return v<1n?null:v};
+  function build(){
+    const a=parse($('xe-a')),b=parse($('xe-b'));
+    if(a===null||b===null||a==='big'||b==='big'){R=[];grid.innerHTML='';say.innerHTML=`<span class="err">${a==='big'||b==='big'?'Please use numbers with at most 60 digits.':'Type two whole numbers of at least 1 for a and b.'}</span>`;return false}
+    A=a;B=b;R=[{q:null,r:a,x:1n,y:0n},{q:null,r:b,x:0n,y:1n}];
+    while(R[R.length-1].r!==0n){const p=R[R.length-2],c=R[R.length-1],q=p.r/c.r;R.push({q,r:p.r-q*c.r,x:p.x-q*c.x,y:p.y-q*c.y})}
+    return true}
+  function render(){
+    if(!R.length)return;
+    const last=R.length-1,gi=last-1,done=shown>R.length;
+    let h='<table><thead><tr><th>row</th><th>q</th><th class="rv">r</th><th class="xv">x</th><th class="yv">y</th></tr></thead><tbody>';
+    for(let i=0;i<Math.min(shown,R.length);i++){const w=R[i];
+      const cls=[];if(done){if(i===gi)cls.push('gcd');if(i===last)cls.push('zero')}else if(shown>=3){if(i===shown-1)cls.push('cur');if(i===shown-2||i===shown-3)cls.push('par')}
+      h+=`<tr class="${cls.join(' ')}"><td class="n">${i+1}</td><td>${w.q===null?'':fmt(w.q)}</td><td>${fmt(w.r)}</td><td>${fmt(w.x)}</td><td>${fmt(w.y)}</td></tr>`}
+    grid.innerHTML=h+'</tbody></table>';
+    const a=fmt(A),b=fmt(B);let s;
+    if(shown<=2)s=`The first two rows say ${a} = ${a} · 1 + ${b} · 0 and ${b} = ${a} · 0 + ${b} · 1. Press Next row.`;
+    else if(!done){const i=shown-1,w=R[i],p=R[i-2],c=R[i-1];
+      s=`Row ${i+1}: <span class="q">q = ${fmt(w.q)}</span>, the quotient of ${fmt(p.r)} by ${fmt(c.r)}. Take row ${i-1} minus ${fmt(w.q)} × row ${i}: `+
+        `<span class="r">r = ${fmt(p.r)} − ${fmt(w.q)} · ${par(c.r)} = ${fmt(w.r)}</span>, <span class="a">x = ${fmt(p.x)} − ${fmt(w.q)} · ${par(c.x)} = ${fmt(w.x)}</span>, <span class="q">y = ${fmt(p.y)} − ${fmt(w.q)} · ${par(c.y)} = ${fmt(w.y)}</span>. `+
+        `Check: ${a} · ${par(w.x)} + ${b} · ${par(w.y)} = ${fmt(w.r)}${A*w.x+B*w.y===w.r?' ✓':' <span class="err">(check failed)</span>'}.`;
+      if(w.r===0n)s+=' The remainder is 0, so the algorithm stops. Press Next row once more for the result.'}
+    else{const g=R[gi];
+      s=`The remainder is 0, so the gcd is the last non-zero r: <span class="g">gcd(${a}, ${b}) = ${fmt(g.r)}</span>, and its row says <span class="g">${a} · ${par(g.x)} + ${b} · ${par(g.y)} = ${fmt(g.r)}</span>${A*g.x+B*g.y===g.r?' ✓':' <span class="err">(check failed)</span>'}. `+
+        `${R.length-2} division${R.length-2===1?'':'s'} were needed. `;
+      if(g.r===1n){const inv=(x,m)=>((x%m)+m)%m;const parts=[];
+        if(B>1n){const v=inv(g.x,B);parts.push(`${a}<sup>−1</sup> <span class="up">mod</span> ${b} = ${fmt(g.x)} <span class="up">mod</span> ${b} = <b>${fmt(v)}</b>${(A*v)%B===1n?'':' <span class="err">(check failed)</span>'}`)}
+        if(A>1n){const v=inv(g.y,A);parts.push(`${b}<sup>−1</sup> <span class="up">mod</span> ${a} = ${fmt(g.y)} <span class="up">mod</span> ${a} = <b>${fmt(v)}</b>${(B*v)%A===1n?'':' <span class="err">(check failed)</span>'}`)}
+        if(parts.length)s+=`Since the gcd is 1, the row gives the inverses: ${parts.join(', and ')}.`}
+      else s+=`The last row (r = 0) has x = ${fmt(R[last].x)} and y = ${fmt(R[last].y)}, which are ± ${b}/${fmt(g.r)} and ± ${a}/${fmt(g.r)}: adding it to the gcd row gives another pair x, y. Section 7 explains why.`}
+    say.innerHTML=s}
+  $('xe-next').addEventListener('click',()=>{if(!R.length)return;if(shown<=R.length)shown++;render()});
+  $('xe-all').addEventListener('click',()=>{if(!R.length)return;shown=R.length+1;render()});
+  $('xe-reset').addEventListener('click',()=>{if(!R.length)return;shown=2;render()});
+  const restart=()=>{shown=2;if(build())render()};
+  document.querySelectorAll('#fig-ext .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.ex.split(',');$('xe-a').value=x;$('xe-b').value=y;restart()}));
+  ['xe-a','xe-b'].forEach(id=>$(id).addEventListener('input',restart));
+  restart();
+})();
+
+/* ---------- Figure 4: lattice points on the line ax + by = c ---------- */
+(()=>{
+  const svg=$('la-svg'),say=$('la-say');
+  const egcd=(a,b)=>{let r0=a,r1=b,x0=1,x1=0,y0=0,y1=1;while(r1){const q=Math.floor(r0/r1);[r0,r1]=[r1,r0-q*r1];[x0,x1]=[x1,x0-q*x1];[y0,y1]=[y1,y0-q*y1]}return[r0,x0,y0]};
+  const term=(k,v)=>k===0?'':(k===1?v:k===-1?'−'+v:fmt(k)+v);
+  const lin=(c0,k,v)=>{if(c0===0)return term(k,v)||'0';if(k===0)return fmt(c0);return fmt(c0)+(k>0?' + ':' − ')+term(Math.abs(k),v)};
+  const eqs=(a,b,c)=>`${a===1?'':a}x + ${b===1?'':b}y = ${fmt(c)}`;
+  function render(){
+    const a=clampInt($('la-a'),1,999,7),b=clampInt($('la-b'),1,999,11),c=clampInt($('la-c'),-99999,99999,100);
+    const [g,xp,yp]=egcd(a,b),ok=c%g===0,dx=b/g,dy=a/g;
+    let cx,cy,H,X=0,Y=0;
+    if(ok){const k=c/g;const X0=xp*k,Y0=yp*k;
+      const t1=-X0/dx,t2=Y0/dy;let lo=Math.floor(Math.min(t1,t2))-1,hi=Math.ceil(Math.max(t1,t2))+1,best=null;
+      if(hi-lo>300000){lo=Math.round(t1)-2;hi=lo+4}
+      for(let t=lo;t<=hi;t++){const x=X0+dx*t,y=Y0-dy*t,v=Math.abs(x)+Math.abs(y);if(!best||v<best[0])best=[v,x,y]}
+      X=best[1];Y=best[2];cx=X;cy=Y;H=Math.min(30,Math.max(8,Math.max(dx,dy)+2))}
+    else{const d=a*a+b*b;cx=Math.round(a*c/d);cy=Math.round(b*c/d);H=10}
+    svg.textContent='';
+    const S=300/(2*H),px=x=>20+(x-cx+H)*S,py=y=>20+(cy+H-y)*S;
+    const clip=mk(svg,'clipPath',{id:'la-clip'});mk(clip,'rect',{x:14,y:14,width:312,height:312});
+    mk(svg,'rect',{x:14,y:14,width:312,height:312,fill:'var(--bg)',stroke:'var(--line)',rx:6});
+    const G=mk(svg,'g',{'clip-path':'url(#la-clip)'});
+    if(cx-H<=0&&0<=cx+H)mk(G,'line',{x1:px(0),y1:14,x2:px(0),y2:326,stroke:'var(--faint)','stroke-width':1.2});
+    if(cy-H<=0&&0<=cy+H)mk(G,'line',{x1:14,y1:py(0),x2:326,y2:py(0),stroke:'var(--faint)','stroke-width':1.2});
+    const dr=H>20?1.3:H>12?1.8:2.4;
+    for(let x=cx-H;x<=cx+H;x++)for(let y=cy-H;y<=cy+H;y++)mk(G,'circle',{cx:px(x),cy:py(y),r:dr,fill:'var(--tick)'});
+    const xa=cx-H-2,xb=cx+H+2;
+    mk(G,'line',{x1:px(xa),y1:py((c-a*xa)/b),x2:px(xb),y2:py((c-a*xb)/b),stroke:'var(--ca)','stroke-width':2.2});
+    const sols=[];
+    if(ok){for(let t=-80;t<=80;t++){const x=X+dx*t,y=Y-dy*t;if(Math.abs(x-cx)<=H&&Math.abs(y-cy)<=H)sols.push([x,y,t])}
+      sols.forEach(([x,y,t])=>{mk(G,'circle',{cx:px(x),cy:py(y),r:t===0?6.5:5,fill:'var(--cg)',stroke:t===0?'var(--ink)':'var(--panel)','stroke-width':t===0?2:1.5})});
+      if(H<=16&&sols.length<=7)sols.forEach(([x,y])=>{const lx=px(x)+8,ly=py(y)-8,tx=mk(G,'text',{x:lx>290?px(x)-8:lx,y:ly<28?py(y)+18:ly,'text-anchor':lx>290?'end':'start','font-size':12,'font-weight':600,fill:'var(--cg)',stroke:'var(--bg)','stroke-width':3,'paint-order':'stroke'});tx.textContent=`(${fmt(x)}, ${fmt(y)})`})}
+    if(cx-H<=0&&0<=cx+H&&cy-H<=0&&0<=cy+H){const o=mk(svg,'text',{x:px(0)-5,y:py(0)+14,'text-anchor':'end','font-size':11,fill:'var(--faint)'});o.textContent='0'}
+    const lx=mk(svg,'text',{x:322,y:cy-H<=0&&0<=cy+H?py(0)-5:332,'text-anchor':'end','font-size':12,'font-style':'italic',fill:'var(--muted)'});lx.textContent='x';
+    const ly=mk(svg,'text',{x:cx-H<=0&&0<=cx+H?px(0)+6:6,y:26,'font-size':12,'font-style':'italic',fill:'var(--muted)'});ly.textContent='y';
+    const E=eqs(a,b,c);let s;
+    if(ok){const k=c/g;
+      s=`gcd(${a}, ${b}) = ${g} divides ${fmt(c)}, so <b>${E}</b> has whole-number solutions. Euclid gives ${a} · ${par(xp)} + ${b} · ${par(yp)} = ${g}`+(k===1?'. ':`; multiplied by ${fmt(c)}/${g} = ${fmt(k)} this gives the solution x = ${fmt(xp*k)}, y = ${fmt(yp*k)}. `)+
+        `The solution closest to (0, 0) is <span class="g">x = ${fmt(X)}, y = ${fmt(Y)}</span> (ringed): ${a} · ${par(X)} + ${b} · ${par(Y)} = ${fmt(a*X+b*Y)}. `+
+        `All solutions: <b>x = ${lin(X,dx,'t')}, y = ${lin(Y,-dy,'t')}</b>, for every whole number t. Along the line they are ${dx} step${dx===1?'':'s'} right and ${dy} down from each other`+(sols.length<2?' (so the next one is outside the picture)':'')+'. ';
+      if(c>=0){const tl=Math.ceil(-X/dx),th=Math.floor(Y/dy),n=th-tl+1;
+        if(n<=0)s+='None of them has both x ≥ 0 and y ≥ 0.';
+        else{const L=[];for(let t=tl;t<=th&&L.length<5;t++)L.push(`(${fmt(X+dx*t)}, ${fmt(Y-dy*t)})`);
+          s+=n===1?`Exactly one has x ≥ 0 and y ≥ 0: ${L[0]}.`:`${n} have x ≥ 0 and y ≥ 0: ${L.join(', ')}${n>5?', …':''}.`}}}
+    else s=`gcd(${a}, ${b}) = ${g} does not divide ${fmt(c)}, so <b>${E}</b> has <span class="err">no whole-number solutions</span>: ${a}x + ${b}y is always a multiple of ${g}, and ${fmt(c)} is not. The line passes between the grid points without touching any of them.`;
+    say.innerHTML=s}
+  document.querySelectorAll('#fig-lat .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y,z]=b.dataset.ex.split(',');$('la-a').value=x;$('la-b').value=y;$('la-c').value=z;render()}));
+  ['la-a','la-b','la-c'].forEach(id=>$(id).addEventListener('input',render));
+  render();
+})();
+
+/* ---------- Exercises ---------- */
+(()=>{
+  const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/[\s ]/g,'');return /^-?\d+$/.test(s)?Number(s):NaN};
+  const md=(a,n)=>((a%n)+n)%n;
+  const EX=[
+    {q:'Compute gcd(90, 168).',a:6,sol:'With primes: 90 = 2 · 3² · 5 and 168 = 2³ · 3 · 7. The common primes are 2 and 3, each with the smaller exponent 1, so the gcd is 2 · 3 = 6. With Euclid:<div class="calc nw">168 = 1 · 90 + 78\n 90 = 1 · 78 + 12\n 78 = 6 · 12 + 6\n 12 = 2 ·  6 + 0</div>The last non-zero remainder is 6.'},
+    {q:'Use Euclid’s algorithm to compute gcd(1071, 1029).',a:21,sol:'<div class="calc nw">1071 =  1 · 1029 + 42\n1029 = 24 ·   42 + 21\n  42 =  2 ·   21 + 0</div>The last non-zero remainder is 21. (24 · 42 = 1008, and 1029 − 1008 = 21.)'},
+    {q:'How many divisions does Euclid’s algorithm need for gcd(233, 144)?',a:11,sol:'233 and 144 are neighbouring Fibonacci numbers, so every quotient is 1 until the end:<div class="calc nw">233 = 1 · 144 + 89\n144 = 1 ·  89 + 55\n 89 = 1 ·  55 + 34\n 55 = 1 ·  34 + 21\n 34 = 1 ·  21 + 13\n 21 = 1 ·  13 + 8\n 13 = 1 ·   8 + 5\n  8 = 1 ·   5 + 3\n  5 = 1 ·   3 + 2\n  3 = 1 ·   2 + 1\n  2 = 2 ·   1 + 0</div>That is 11 divisions, and gcd = 1. Lamé’s bound is 5 · 3 = 15, since 144 has 3 digits.'},
+    {q:'Are 35 and 64 coprime?',yn:true,a:'yes',sol:'Yes. 35 = 5 · 7 and 64 = 2⁶ have no prime in common. With Euclid: 64 = 1 · 35 + 29, 35 = 1 · 29 + 6, 29 = 4 · 6 + 5, 6 = 1 · 5 + 1, 5 = 5 · 1 + 0, so gcd(35, 64) = 1.'},
+    {q:'Compute lcm(15, 25).',a:75,sol:'gcd(15, 25) = 5, so lcm(15, 25) = 15 · 25 / 5 = 375 / 5 = 75. Check: 75 = 5 · 15 = 3 · 25, and no smaller positive number is a multiple of both.'},
+    {q:'Write the fraction 391/493 in lowest terms. (Type it as p/q.)',frac:[23,29],sol:'Find the gcd first:<div class="calc nw">493 = 1 · 391 + 102\n391 = 3 · 102 + 85\n102 = 1 ·  85 + 17\n 85 = 5 ·  17 + 0</div>gcd(391, 493) = 17, and 391 = 17 · 23, 493 = 17 · 29, so 391/493 = 23/29. Since 23 and 29 are different primes, this cannot be reduced further.'},
+    {q:'Find the inverse of 17 modulo 60: the number x between 1 and 59 with 17x ≡ 1 (<span class="up">mod</span> 60).',a:53,m:60,sol:'<div class="calc nw">60 = 3 · 17 + 9\n17 = 1 ·  9 + 8\n 9 = 1 ·  8 + 1\n 8 = 8 ·  1 + 0</div>Going back up: 1 = 9 − 8 = 9 − (17 − 9) = 2 · 9 − 17 = 2 · (60 − 3 · 17) − 17 = 2 · 60 − 7 · 17. So 17 · (−7) ≡ 1 (<span class="up">mod</span> 60), and −7 + 60 = 53. Check: 17 · 53 = 901 = 15 · 60 + 1.'},
+    {q:'The affine cipher with multiplier 11 is decrypted with 11<sup>−1</sup> <span class="up">mod</span> 26. Find it (a number between 1 and 25).',a:19,m:26,sol:'<div class="calc nw">26 = 2 · 11 + 4\n11 = 2 ·  4 + 3\n 4 = 1 ·  3 + 1\n 3 = 3 ·  1 + 0</div>Going back up: 1 = 4 − 3 = 4 − (11 − 2 · 4) = 3 · 4 − 11 = 3 · (26 − 2 · 11) − 11 = 3 · 26 − 7 · 11. So 11 · (−7) ≡ 1 (<span class="up">mod</span> 26), and −7 + 26 = 19. Check: 11 · 19 = 209 = 8 · 26 + 1.'},
+    {q:'Does 6x + 9y = 20 have a solution in whole numbers x, y?',yn:true,a:'no',sol:'No. gcd(6, 9) = 3, and 6x + 9y = 3(2x + 3y) is always a multiple of 3, while 20 is not. (Choose 6x + 9y = 20 in Figure 4: the line misses every grid point.)'},
+    {q:'Tickets cost 5 manat and 8 manat. You spent exactly 46 manat. How many 5-manat tickets did you buy?',a:6,sol:'Solve 5x + 8y = 46 with x, y ≥ 0. Modulo 5 the equation says 8y ≡ 46, that is 3y ≡ 1 (<span class="up">mod</span> 5), so y ≡ 2 (<span class="up">mod</span> 5), because 3 · 2 = 6 ≡ 1. For y = 2: 5x = 46 − 16 = 30, so x = 6. The next candidate y = 7 already costs 56 &gt; 46. So 6 tickets at 5 manat and 2 at 8 manat: 30 + 16 = 46.'}
+  ];
+  const ol=$('exs');
+  EX.forEach((x,i)=>{
+    const li=document.createElement('li');li.className='ex-q';
+    const inp=x.yn?`<select aria-label="Answer to exercise ${i+1}"><option value="">choose…</option><option value="yes">yes</option><option value="no">no</option></select>`:`<input type="text" inputmode="${x.frac?'text':'numeric'}" aria-label="Answer to exercise ${i+1}" autocomplete="off"${x.frac?' placeholder="p/q"':''}>`;
+    li.innerHTML=`<p class="t">${x.q}</p><div class="in">${inp}<button type="button" class="btn">Check</button><span class="fb" aria-live="polite"></span></div><details><summary>Show the solution</summary><div>${x.sol}</div></details>`;
+    const f=li.querySelector('input,select'),fb=li.querySelector('.fb');
+    const check=()=>{const v=f.value;let ok,hint='';
+      if(v.trim()===''){fb.className='fb no';fb.textContent='Type an answer first.';return}
+      if(x.yn)ok=v===x.a;
+      else if(x.frac){const m=v.replace(/[\s ]/g,'').match(/^(-?\d+)\/(-?\d+)$/);
+        if(!m)hint='Type the fraction as p/q, for example 2/3.';
+        else{const p=+m[1],q=+m[2];ok=p===x.frac[0]&&q===x.frac[1];
+          if(!ok&&q!==0&&p*x.frac[1]===q*x.frac[0])hint='That is the same number, but it can still be reduced: divide by the gcd.'}}
+      else{ok=num(v)===x.a;
+        if(!ok&&x.m&&Number.isFinite(num(v))&&md(num(v),x.m)===x.a)hint='Almost: your number works, but the answer must be between 1 and '+(x.m-1)+'. Add or subtract '+x.m+'.'}
+      fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'✓ Correct':hint||'✗ Not yet. Try again, or open the solution.'};
+    li.querySelector('.btn').addEventListener('click',check);
+    f.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+    ol.appendChild(li)});
+})();
+</script>
+</body>
+</html>
