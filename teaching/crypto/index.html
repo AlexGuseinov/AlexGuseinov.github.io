@@ -81,17 +81,18 @@
 
 <!-- maths:start -->
 <h2 id="maths">Mathematics, step by step</h2>
-<p>All the maths the course uses, in the order to learn it. Each step builds on the ones before it. The title opens the step on its interactive page, and the chips under it open the other parts of that step.</p>
-
-<h3 id="maths-remainders">Remainders and divisors</h3>
+<p>All the maths the course uses, in the order to learn it. Each step builds on the ones before it. Open the list, then click a title to start that step on its interactive page; the chips under it open the other parts of the step.</p>
+<details class="sylbox" id="mathbox">
+<summary><span class="sx-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H7l6.5 7L7 19h10"/></svg></span><span class="sx-t"><b>Maths topics, in order</b><small>17 steps in 4 sections · each opens its interactive page</small></span><span class="sx-go"><span class="sx-c">Show the steps</span><span class="sx-o">Hide the steps</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+<div class="mbody">
+<h3 class="msec" id="maths-remainders">Remainders and divisors<span>Steps 1–4</span></h3>
 <ol class="syl">
   <li><span class="wk">1</span><div class="bd"><a class="tp" href="demos/fields.html#num">Numbers: ℕ, ℤ, ℚ, ℝ and ℂ</a><div class="mt">The number sets, one inside the other, and which operations keep you inside each set</div></div><a class="op" href="demos/fields.html#num" aria-label="Open step 1">Open →</a></li>
   <li><span class="wk">2</span><div class="bd"><a class="tp" href="demos/euclid.html#div">Division with remainder and a mod n</a><div class="mt">a = q·b + r with 0 ≤ r &lt; b, and what a mod n means</div><div class="dm"><span>Interactive:</span><a href="demos/euclid.html#div">Remainder</a><a href="demos/euclid.html#calc">Calculator</a></div></div><a class="op" href="demos/euclid.html#div" aria-label="Open step 2">Open →</a></li>
   <li><span class="wk">3</span><div class="bd"><a class="tp" href="demos/euclid.html#gcd">Common divisors and Euclid’s algorithm</a><div class="mt">The greatest common divisor, and Euclid’s algorithm line by line</div><div class="dm"><span>Interactive:</span><a href="demos/euclid.html#gcd">Common divisors</a><a href="demos/euclid.html#euc">Euclid’s algorithm</a><a href="demos/numtheory.html#gcd">gcd as bars</a></div></div><a class="op" href="demos/euclid.html#gcd" aria-label="Open step 3">Open →</a></li>
   <li><span class="wk">4</span><div class="bd"><a class="tp" href="demos/euclid.html#ext">Extended Euclid and the inverse mod n</a><div class="mt">The Bézout coefficients from the extended algorithm, and the inverse a⁻¹ mod n they give</div><div class="dm"><span>Interactive:</span><a href="demos/euclid.html#ext">Extended Euclid</a><a href="demos/euclid.html#inv">Inverse mod n</a><a href="demos/numtheory.html#inv">Inverses on a clock</a><a href="demos/numtheory.html#eea">The table</a><a href="demos/euclid.html#try">Your turn</a></div></div><a class="op" href="demos/euclid.html#ext" aria-label="Open step 4">Open →</a></li>
 </ol>
-
-<h3 id="maths-numtheory">Number theory for public key</h3>
+<h3 class="msec" id="maths-numtheory">Number theory for public key<span>Steps 5–9</span></h3>
 <ol class="syl">
   <li><span class="wk">5</span><div class="bd"><a class="tp" href="demos/numtheory.html#phi">Euler’s φ(n)</a><div class="mt">How many numbers up to n share no factor with n, and φ(p·q) = (p − 1)(q − 1)</div><div class="dm"><span>Interactive:</span><a href="demos/numtheory.html#phi">φ(n)</a><a href="demos/rsa.html#mod">Modular maths for RSA</a></div></div><a class="op" href="demos/numtheory.html#phi" aria-label="Open step 5">Open →</a></li>
   <li><span class="wk">6</span><div class="bd"><a class="tp" href="demos/numtheory.html#fe">Fermat’s little theorem and Euler’s theorem</a><div class="mt">a<sup>p−1</sup> ≡ 1 mod p and a<sup>φ(n)</sup> ≡ 1 mod n, seen in tables of powers, and how they shrink a huge exponent</div><div class="dm"><span>Interactive:</span><a href="demos/numtheory.html#fe">Tables of powers</a><a href="demos/crt.html#fermat">Shrinking the exponent</a></div></div><a class="op" href="demos/numtheory.html#fe" aria-label="Open step 6">Open →</a></li>
@@ -100,8 +101,7 @@
   <li><span class="wk">9</span><div class="bd"><a class="tp" href="demos/primality.html#fermat">Primality tests: Fermat and <span style="white-space:nowrap">Miller–Rabin</span></a><div class="mt">Deciding that a number is prime without factoring it</div><div class="dm"><span>Interactive:</span><a href="demos/primality.html#fermat">Fermat test</a><a href="demos/primality.html#liars">Carmichael numbers</a><a href="demos/primality.html#roots">Square roots of 1</a><a href="demos/primality.html#mr">Miller–Rabin</a><a href="demos/primality.html#rounds">Many rounds</a></div></div><a class="op" href="demos/primality.html#fermat" aria-label="Open step 9">Open →</a></li>
   <li class="xtra"><span class="wk" aria-label="Worked examples">+</span><div class="bd"><a class="tp" href="slides/#rsa-maths">RSA maths, step by step: worked examples</a><div class="mt">95 slides · extended Euclid, square and multiply, Fermat, the CRT and Miller–Rabin worked by hand, one step per slide</div></div><a class="op" href="slides/#rsa-maths" aria-label="Slides: RSA maths, step by step">Slides →</a></li>
 </ol>
-
-<h3 id="maths-algebra">Groups, rings and fields</h3>
+<h3 class="msec" id="maths-algebra">Groups, rings and fields<span>Steps 10–13</span></h3>
 <ol class="syl">
   <li><span class="wk">10</span><div class="bd"><a class="tp" href="demos/fields.html#grp">Groups</a><div class="mt">The group rules, then the order of an element, generators and cyclic groups modulo p</div><div class="dm"><span>Interactive:</span><a href="demos/fields.html#grp">Group</a><a href="demos/dlog.html#grp">Orders and generators</a></div></div><a class="op" href="demos/fields.html#grp" aria-label="Open step 10">Open →</a></li>
   <li><span class="wk">11</span><div class="bd"><a class="tp" href="demos/fields.html#ring">Rings and fields</a><div class="mt">A second operation: what makes a ring, and when every non-zero element has an inverse</div><div class="dm"><span>Interactive:</span><a href="demos/fields.html#ring">Ring</a><a href="demos/fields.html#field">Field</a></div></div><a class="op" href="demos/fields.html#ring" aria-label="Open step 11">Open →</a></li>
@@ -109,14 +109,40 @@
   <li><span class="wk">13</span><div class="bd"><a class="tp" href="demos/dlog.html#dl">The discrete logarithm</a><div class="mt">Powers modulo p are easy, the way back is hard: brute force, baby-step giant-step, Pollard’s rho and Pohlig–Hellman</div><div class="dm"><span>Interactive:</span><a href="demos/dlog.html#dl">Breaking the log</a><a href="demos/dlog.html#ph">Pohlig–Hellman</a></div></div><a class="op" href="demos/dlog.html#dl" aria-label="Open step 13">Open →</a></li>
   <li class="xtra"><span class="wk" aria-label="Worked examples">+</span><div class="bd"><a class="tp" href="slides/#dlog-steps">Discrete log, step by step: worked examples</a><div class="mt">69 slides · cyclic groups and generators, brute force, baby-step giant-step, Diffie–Hellman and ElGamal, one step per slide</div></div><a class="op" href="slides/#dlog-steps" aria-label="Slides: Discrete log, step by step">Slides →</a></li>
 </ol>
-
-<h3 id="maths-curves">Elliptic curves and lattices</h3>
+<h3 class="msec" id="maths-curves">Elliptic curves and lattices<span>Steps 14–17</span></h3>
 <ol class="syl">
   <li><span class="wk">14</span><div class="bd"><a class="tp" href="demos/ecc.html#cv">Elliptic curves and adding points</a><div class="mt">The curve y² = x³ + ax + b, and the chord-and-tangent rule that adds two points</div><div class="dm"><span>Interactive:</span><a href="demos/ecc.html#cv">The curve</a><a href="demos/ecc.html#add">Adding points</a></div></div><a class="op" href="demos/ecc.html#cv" aria-label="Open step 14">Open →</a></li>
   <li><span class="wk">15</span><div class="bd"><a class="tp" href="demos/ecc.html#fp">Curves over GF(p) and multiples of a point</a><div class="mt">The same rule with remainders, and why finding k from k·P is hard</div><div class="dm"><span>Interactive:</span><a href="demos/ecc.html#fp">Over GF(p)</a><a href="demos/ecc.html#mul">Multiples of a point</a><a href="demos/ecc.html#tor">On a torus</a></div></div><a class="op" href="demos/ecc.html#fp" aria-label="Open step 15">Open →</a></li>
   <li><span class="wk">16</span><div class="bd"><a class="tp" href="demos/lattice.html#lat">Lattices and their bases</a><div class="mt">Whole-number combinations of basis vectors, good and bad bases, and the shortest and closest vector problems</div><div class="dm"><span>Interactive:</span><a href="demos/lattice.html#lat">A lattice</a><a href="demos/lattice.html#bas">Good and bad bases</a><a href="demos/lattice.html#cvp">SVP and CVP</a><a href="demos/lattice.html#d3">Into 3D</a></div></div><a class="op" href="demos/lattice.html#lat" aria-label="Open step 16">Open →</a></li>
   <li><span class="wk">17</span><div class="bd"><a class="tp" href="demos/lattice.html#lwe">Learning with errors</a><div class="mt">Linear equations with small noise added: the problem behind ML-KEM</div><div class="dm"><span>Interactive:</span><a href="demos/lattice.html#lwe">LWE</a><a href="demos/lattice.html#kem">ML-KEM</a></div></div><a class="op" href="demos/lattice.html#lwe" aria-label="Open step 17">Open →</a></li>
 </ol>
+</div>
+</details>
+<script>
+(()=>{const d=document.getElementById('mathbox'),sum=d.querySelector('summary'),body=d.querySelector('.mbody'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+  let anim=null,gen=0;
+  const save=()=>{try{sessionStorage.setItem('maths-open',d.open?'1':'0')}catch(e){}};
+  const isOpen=()=>d.open&&!d.classList.contains('closing');
+  // the same opening and closing as the slides box above: only the part that fits on the screen is animated
+  function set(open){
+    const from=d.open?body.getBoundingClientRect().height:0,room=Math.max(160,innerHeight-sum.getBoundingClientRect().bottom);
+    const g=++gen;if(anim){anim.cancel();anim=null}
+    const end=()=>{if(g!==gen)return;gen++;if(anim){anim.cancel();anim=null}if(!open){d.open=false;d.classList.remove('closing')}save()};
+    if(RM.matches||!body.animate){d.classList.remove('closing');d.open=open;save();return}
+    if(open){d.classList.remove('closing');d.open=true;const to=Math.min(body.scrollHeight,room);
+      anim=body.animate([{height:Math.min(from,to)+'px',opacity:from?1:0},{height:to+'px',opacity:1}],{duration:300,easing:'cubic-bezier(.33,1,.68,1)'});
+      anim.onfinish=end;setTimeout(end,400);save()}
+    else{d.classList.add('closing');
+      anim=body.animate([{height:Math.min(from,room)+'px',opacity:1},{height:'0px',opacity:0}],{duration:200,easing:'cubic-bezier(.32,0,.67,0)'});
+      anim.onfinish=end;setTimeout(end,300)}}
+  try{if(sessionStorage.getItem('maths-open')==='1')d.open=true}catch(e){}
+  sum.addEventListener('click',e=>{e.preventDefault();set(!isOpen())});
+  // #maths opens the list; a section link such as #maths-algebra opens it at once and goes to that section
+  const fromHash=()=>{const h=location.hash;if(h==='#maths'){if(!isOpen())set(true)}
+    else if(h.startsWith('#maths-')){const t=document.getElementById(h.slice(1));if(t&&d.contains(t)){if(anim){anim.cancel();anim=null}gen++;d.classList.remove('closing');d.open=true;save();t.scrollIntoView()}}};
+  fromHash();addEventListener('hashchange',fromHash);
+  document.addEventListener('click',e=>{if(e.target.closest('a[href="#maths"]')&&!isOpen())set(true)})})();
+</script>
 <!-- maths:end -->
 
 <h2 id="explainers">Interactive algorithm explainers</h2>
