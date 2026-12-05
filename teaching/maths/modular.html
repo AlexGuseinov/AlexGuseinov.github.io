@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Modular arithmetic · Ali Huseynli</title>
+<meta name="description" content="Modular arithmetic from the beginning: division with remainder, congruences, computing modulo n, when you can divide, and where it is used, with pictures you can change, exercises and textbook references.">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+:root{
+  --serif:"STIX Two Text","STIXGeneral","Cambria Math","Cambria","Times New Roman",serif;
+  --ca:#1d5fa6;--caBg:#e8f0fa;
+  --cr:#b45309;--crBg:#fdf0e1;
+  --cq:#6d28d9;--cqBg:#f1ebfd;
+  --cg:#15803d;--cgBg:#e7f5ec;
+  --cw:#b42318;--cwBg:#fdecea;
+  --tick:#c9c6bc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ca:#8ab8ee;--caBg:#1c2a3b;
+  --cr:#f0a35e;--crBg:#33261a;
+  --cq:#c4b0fa;--cqBg:#29223a;
+  --cg:#6fd394;--cgBg:#1a2e22;
+  --cw:#f19a90;--cwBg:#3a1f1c;
+  --tick:#45454b;
+}}
+.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}
+.crumb a{color:var(--muted)}
+.lead{font-size:17px;color:var(--muted);margin:0 0 18px}
+var,.v{font-family:var(--serif);font-style:italic;font-size:1.08em}
+.up{font-family:var(--serif);font-style:normal;font-size:1.08em}
+.eq{font-family:var(--serif);font-size:19px;text-align:center;margin:14px 0;overflow-x:auto;white-space:nowrap;padding:2px 0}
+.eq var{font-size:1em}
+.ctoc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:0 0 8px}
+.ctoc b{font-size:14px}
+.ctoc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:28px;font-size:15px}
+.ctoc li{break-inside:avoid;margin:0 0 2px}
+@media (max-width:560px){.ctoc ol{columns:1}}
+main h2{scroll-margin-top:12px}
+main h2 .no{color:var(--faint);font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:10px 16px;margin:14px 0;background:var(--panel)}
+.box>.h{font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box.def{border-left-color:var(--ca)}.box.def>.h{color:var(--ca)}
+.box.thm{border-left-color:var(--cq)}.box.thm>.h{color:var(--cq)}
+.box.ex{border-left-color:var(--cg)}.box.ex>.h{color:var(--cg)}
+.box.warn{border-left-color:var(--cr);background:var(--crBg)}.box.warn>.h{color:var(--cr)}
+.box.hist{border-left-color:var(--faint)}.box.hist>.h{color:var(--muted)}
+.box.read{border-left-color:var(--faint);background:transparent;font-size:15px}.box.read>.h{color:var(--muted)}
+.box.read ul{margin:0;padding-left:20px}
+.proof{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.proof b{font-style:italic;font-weight:600}
+.calc{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0;white-space:pre-wrap;line-height:1.55}
+@media (max-width:560px){.calc{font-size:12.5px;padding:8px 10px}}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+.fig .fh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px 0}
+.fig .fh b{font-size:15px}
+.fig .fh span{font-size:13px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;font-size:14px}
+.ctl label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.ctl input[type=number],.ctl input[type=text],.ctl select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:84px}
+.ctl select{width:auto}
+.ctl input:focus-visible,.ctl select:focus-visible,.btn:focus-visible,.ex-q input:focus-visible,.ex-q select:focus-visible{outline:2px solid var(--ca);outline-offset:1px}
+.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ca);background:var(--caBg);border:1px solid color-mix(in srgb,var(--ca) 40%,var(--line));border-radius:999px;padding:5px 14px;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--ca) 16%,var(--panel))}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:var(--bg);color:var(--muted);padding:4px 12px;cursor:pointer}
+.seg button.on{background:var(--caBg);color:var(--ca);font-weight:600}
+.say{padding:10px 16px 14px;font-size:15px;border-top:1px solid var(--line);min-height:3.4em}
+.say .r{color:var(--cr);font-weight:600}.say .q{color:var(--cq);font-weight:600}.say .a{color:var(--ca);font-weight:600}
+.err{color:var(--cw)}
+.clockwrap{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:6px 18px;align-items:center;padding:0 16px 6px}
+.clockwrap svg{width:100%;height:auto;display:block}
+.clockside{font-size:14px;color:var(--muted)}
+.clockside .big{font-family:var(--serif);font-size:30px;color:var(--ink);line-height:1.2}
+.clockside .cs2{margin-top:6px}
+@media (max-width:560px){.clockwrap{grid-template-columns:1fr}.clockwrap svg{max-width:280px;margin:0 auto}.clockside{display:flex;justify-content:center;align-items:flex-end;gap:22px;text-align:left}.clockside .cs2{margin:0 0 4px}}
+svg text{font-family:var(--sans)}
+.fold{overflow-x:auto;padding:0 16px 8px}
+.fold table{border-collapse:separate;border-spacing:3px;margin:0 auto;font-variant-numeric:tabular-nums}
+.fold th{font-size:12px;font-weight:600;color:var(--faint);padding:2px 4px;white-space:nowrap}
+.fold th.qh{text-align:right;color:var(--cq);font-weight:500}
+.fold th.rh.on{color:var(--cr)}
+.fold td{min-width:38px;height:32px;text-align:center;font-size:14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);cursor:pointer;padding:0 4px;transition:background-color .2s,border-color .2s,color .2s}
+.fold td.col{background:var(--crBg);border-color:color-mix(in srgb,var(--cr) 35%,var(--line))}
+.fold td.qrow{border-color:color-mix(in srgb,var(--cq) 45%,var(--line))}
+.fold td.me{background:var(--ca);border-color:var(--ca);color:var(--panel);font-weight:700}
+.fold td:hover{border-color:var(--ca)}
+.pw{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 10px}
+.pw .c{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.pw .c small{font-size:11px;color:var(--faint)}
+.pw .c b{font-size:16px;font-variant-numeric:tabular-nums}
+.pw .c.cyc{background:var(--cgBg);border-color:color-mix(in srgb,var(--cg) 40%,var(--line))}
+.pw .c.hit{background:var(--ca);border-color:var(--ca)}
+.pw .c.hit b,.pw .c.hit small{color:var(--panel)}
+.pw .back{align-self:center;font-size:13px;color:var(--cg);white-space:nowrap}
+.zt{overflow-x:auto;padding:0 16px 8px}
+.zt table{border-collapse:collapse;margin:0 auto;font-variant-numeric:tabular-nums;font-size:14px}
+.zt th,.zt td{width:30px;height:28px;text-align:center;border:1px solid var(--line);padding:0}
+.zt th{background:var(--bg);color:var(--muted);font-weight:600}
+.zt th.op{color:var(--ink)}
+.zt td{cursor:pointer}
+.zt td.one{background:var(--cgBg);color:var(--cg);font-weight:700}
+.zt td.zero{color:var(--faint)}
+.zt tr.dim td{opacity:.45}
+.zt td.sel{outline:2px solid var(--ca);outline-offset:-2px;background:var(--caBg);opacity:1}
+.zt th.u{color:var(--cg)}
+.zt td:hover{background:var(--caBg)}
+.exs{counter-reset:ex;list-style:none;padding:0;margin:0}
+.ex-q{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 16px;margin:0 0 10px}
+.ex-q .t{margin:0 0 8px}
+.ex-q .t:before{counter-increment:ex;content:counter(ex) ". ";font-weight:700;color:var(--faint)}
+.ex-q .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ex-q input,.ex-q select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:140px}
+.ex-q .fb{font-size:14px;font-weight:600}
+.ex-q .fb.ok{color:var(--cg)}.ex-q .fb.no{color:var(--cw)}
+.ex-q details{margin-top:8px;font-size:15px}
+.ex-q summary{cursor:pointer;color:var(--ca);font-size:14px}
+.sum{padding-left:20px}.sum li{margin:0 0 6px}
+.refs li{margin:0 0 8px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+@media (prefers-reduced-motion:reduce){.fold td{transition:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <span class="name">Ali Huseynli</span>
+  <a href="../../">Home</a>
+  <a href="../../publications.html">Publications</a>
+  <a href="../" class="on">Teaching</a>
+</div></nav>
+
+<main class="wrap">
+<p class="crumb"><a href="../">Teaching</a> › <a href="../#maths">Mathematics</a> › Chapter 1</p>
+<h1>Modular arithmetic</h1>
+<p class="lead">Arithmetic where numbers wrap around, like the hours on a clock. It needs nothing more than whole numbers and division, and it is the arithmetic that calendars, check digits and cryptography run on.</p>
+
+<nav class="ctoc" aria-label="Sections of this chapter"><b>In this chapter</b>
+<ol>
+  <li><a href="#clock">Arithmetic on a clock</a></li>
+  <li><a href="#division">Division with remainder</a></li>
+  <li><a href="#congruence">Congruence</a></li>
+  <li><a href="#classes">Residue classes and ℤ<sub>n</sub></a></li>
+  <li><a href="#computing">Computing modulo n</a></li>
+  <li><a href="#dividing">Dividing needs care</a></li>
+  <li><a href="#uses">Where it is used</a></li>
+  <li><a href="#exercises">Exercises</a></li>
+  <li><a href="#summary">Summary and further reading</a></li>
+</ol></nav>
+
+<h2 id="clock"><span class="no">1</span>Arithmetic on a clock</h2>
+<p>It is 9 o’clock. What time will it be in 5 hours? Not 14 o’clock on a 12-hour clock, but 2 o’clock: the hand goes past the top once and stops at 2. You computed 9 + 5 and then threw away the full turn of 12 hours. That is all modular arithmetic is: <b>count as usual, then keep only what is left after removing whole turns</b>.</p>
+<p>The weekdays work the same way with 7 instead of 12. Today plus 7 days is the same weekday, so “in 100 days” is the same weekday as “in 2 days”, because 100 = 14 · 7 + 2.</p>
+<p>Mathematicians number the positions on such a clock from 0, so a clock with <var>n</var> positions shows 0, 1, …, <var>n</var> − 1, and the top is 0 instead of 12. Try it below: choose the number of positions <var>n</var>, two numbers, and press Play. The hand starts at 0 and walks step by step.</p>
+
+<figure class="fig" id="fig-clock">
+  <div class="fh"><b>Figure 1.</b><span>A clock with n positions. Addition walks a steps, then b more; multiplication makes b jumps of a steps each.</span></div>
+  <div class="ctl">
+    <label>n <input type="number" id="ck-n" min="2" max="24" value="12"></label>
+    <label>a <input type="number" id="ck-a" min="0" max="999" value="9"></label>
+    <span class="seg" role="group" aria-label="Operation"><button type="button" class="on" data-op="+">a + b</button><button type="button" data-op="*">a · b</button></span>
+    <label>b <input type="number" id="ck-b" min="0" max="999" value="5"></label>
+    <button type="button" class="btn" id="ck-play">▶ Play</button>
+  </div>
+  <div class="clockwrap">
+    <svg id="ck-svg" viewBox="0 0 320 320" role="img" aria-label="Clock with n positions"></svg>
+    <div class="clockside" id="ck-side"></div>
+  </div>
+  <div class="say" id="ck-say" aria-live="polite"></div>
+</figure>
+
+<h2 id="division"><span class="no">2</span>Division with remainder</h2>
+<p>Removing whole turns of <var>n</var> from a number <var>a</var> is division with remainder, the kind you learned at school before fractions: 23 divided by 5 is 4, remainder 3, because 23 = 4 · 5 + 3. The remainder is always smaller than the divisor; otherwise you could take out one more 5.</p>
+
+<div class="box thm"><div class="h">Theorem (division with remainder)</div>
+<p>For every integer <var>a</var> and every integer <var>n</var> ≥ 1 there are exactly one <b>quotient</b> <var>q</var> and exactly one <b>remainder</b> <var>r</var> such that</p>
+<div class="eq"><var>a</var> = <var>q</var> · <var>n</var> + <var>r</var>  and  0 ≤ <var>r</var> &lt; <var>n</var>.</div>
+<p>The remainder <var>r</var> is written <var>a</var> <span class="up">mod</span> <var>n</var>.</p>
+<div class="proof"><b>Why.</b> Take the multiples of <var>n</var>: …, −2<var>n</var>, −<var>n</var>, 0, <var>n</var>, 2<var>n</var>, … They cut the number line into pieces of length <var>n</var>, and <var>a</var> lies in exactly one piece, between <var>q</var><var>n</var> and (<var>q</var> + 1)<var>n</var>. Its distance from the left end, <var>r</var> = <var>a</var> − <var>q</var><var>n</var>, is one of 0, 1, …, <var>n</var> − 1. Because the piece is unique, so are <var>q</var> and <var>r</var>.</div>
+</div>
+
+<p>The proof is exactly the picture below. Fold the number line into rows of <var>n</var> numbers: row <var>q</var> holds <var>q</var><var>n</var>, <var>q</var><var>n</var> + 1, …, <var>q</var><var>n</var> + <var>n</var> − 1. Every whole number lands in one cell; <span style="color:var(--cq)">its row is the quotient</span> and <span style="color:var(--cr)">its column is the remainder</span>. Type any number, negative ones too, or click a cell.</p>
+
+<figure class="fig" id="fig-fold">
+  <div class="fh"><b>Figure 2.</b><span>The number line folded into rows of n. Row = quotient q, column = remainder r.</span></div>
+  <div class="ctl">
+    <label>a <input type="text" inputmode="numeric" id="fd-a" value="23" style="width:110px"></label>
+    <label>n <input type="number" id="fd-n" min="2" max="20" value="5"></label>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="23,5">23, 5</button><button type="button" data-ex="-13,5">−13, 5</button><button type="button" data-ex="100,7">100, 7</button><button type="button" data-ex="38,12">38, 12</button></span>
+  </div>
+  <div class="fold" id="fd-grid"></div>
+  <div class="say" id="fd-say" aria-live="polite"></div>
+</figure>
+
+<div class="box ex"><div class="h">Examples</div>
+<div class="calc">  23 = 4 · 5 + 3       so  23 mod 5 = 3
+ 100 = 14 · 7 + 2      so 100 mod 7 = 2
+  35 = 5 · 7 + 0       so  35 mod 7 = 0   (7 divides 35)
+ −13 = (−3) · 5 + 2    so −13 mod 5 = 2</div>
+<p>The last line is the one people get wrong. −13 = (−2) · 5 − 3 looks natural, but −3 is not allowed as a remainder, because a remainder must be between 0 and <var>n</var> − 1. Go one more multiple down: −15 is below −13, and −13 is 2 above it. In Figure 2, −13 sits in row −3, column 2.</p>
+</div>
+
+<div class="box warn"><div class="h">Careful: the % operator in programming languages</div>
+<p>For negative numbers, many languages do not give the remainder of the theorem. In C and Java the <code>%</code> operator gives <code>-13 % 5 == -3</code>, because their division rounds toward zero. Python’s <code>%</code> gives <code>-13 % 5 == 2</code>, the remainder used in mathematics and in this chapter. If you get a negative result in C or Java, add <var>n</var> once.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="division"></ul>
+</div>
+
+<h2 id="congruence"><span class="no">3</span>Congruence</h2>
+<p>On a 12-hour clock, 2, 14 and 38 are the same position: they differ by whole turns (14 − 2 = 12, 38 − 2 = 36 = 3 · 12). Instead of saying “they leave the same remainder when divided by 12”, we say they are <b>congruent modulo 12</b>.</p>
+
+<div class="box def"><div class="h">Definition</div>
+<p>Let <var>n</var> ≥ 1. Two integers <var>a</var> and <var>b</var> are <b>congruent modulo <var>n</var></b> if <var>n</var> divides their difference <var>a</var> − <var>b</var>. We write</p>
+<div class="eq"><var>a</var> ≡ <var>b</var>  (<span class="up">mod</span> <var>n</var>).</div>
+<p>The number <var>n</var> is the <b>modulus</b>. If <var>n</var> does not divide <var>a</var> − <var>b</var>, we write <var>a</var> ≢ <var>b</var> (<span class="up">mod</span> <var>n</var>).</p>
+</div>
+
+<div class="box ex"><div class="h">Examples</div>
+<div class="calc">38 ≡ 14 (mod 12)   because 38 − 14 = 24 = 2 · 12
+−13 ≡ 2 (mod 5)    because −13 − 2 = −15 = (−3) · 5
+100 ≡ 2 (mod 7)    because 100 − 2 = 98 = 14 · 7
+ 17 ≢ 5 (mod 7)    because 17 − 5 = 12 is not a multiple of 7</div>
+</div>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p><var>a</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) exactly when <var>a</var> and <var>b</var> leave the same remainder when divided by <var>n</var>, that is, when <var>a</var> <span class="up">mod</span> <var>n</var> = <var>b</var> <span class="up">mod</span> <var>n</var>.</p>
+<div class="proof"><b>Why.</b> Write <var>a</var> = <var>q</var><var>n</var> + <var>r</var> and <var>b</var> = <var>q</var>′<var>n</var> + <var>r</var>′ with remainders 0 ≤ <var>r</var>, <var>r</var>′ &lt; <var>n</var>. Then <var>a</var> − <var>b</var> = (<var>q</var> − <var>q</var>′)<var>n</var> + (<var>r</var> − <var>r</var>′). If <var>r</var> = <var>r</var>′, the difference is a multiple of <var>n</var>. Conversely, if <var>n</var> divides <var>a</var> − <var>b</var>, it also divides <var>r</var> − <var>r</var>′; but −<var>n</var> &lt; <var>r</var> − <var>r</var>′ &lt; <var>n</var>, and the only multiple of <var>n</var> strictly between −<var>n</var> and <var>n</var> is 0, so <var>r</var> = <var>r</var>′.</div>
+</div>
+
+<p>In Figure 2 this theorem is easy to see: <b>congruent numbers are the numbers in the same column</b>. Choose <var>a</var> = 38 and <var>n</var> = 12: the column of 38 also holds 2, 14, 26 and −10.</p>
+
+<div class="box warn"><div class="h">Careful: two meanings of “mod”</div>
+<p><var>a</var> <span class="up">mod</span> <var>n</var> (without brackets) is an <b>operation</b> that produces one number, the remainder: 38 <span class="up">mod</span> 12 = 2. In <var>a</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) the brackets mark a <b>relation</b> between two numbers, and <var>b</var> need not be the remainder: 38 ≡ 14 (<span class="up">mod</span> 12) is true, but 38 <span class="up">mod</span> 12 = 14 is false.</p>
+</div>
+
+<div class="box hist"><div class="h">History</div>
+<p>The sign ≡ and the word “congruent” come from Carl Friedrich Gauss’s book <cite>Disquisitiones Arithmeticae</cite>, which he wrote at 21 and published in 1801. The sign resembles =, and with reason: as the next sections show, congruence behaves very much like equality.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="congruence"></ul>
+</div>
+
+<h2 id="classes"><span class="no">4</span>Residue classes and ℤ<sub>n</sub></h2>
+<p>Congruence behaves like “=” in three ways, for every modulus <var>n</var>:</p>
+<ul>
+  <li><b>Reflexive:</b> <var>a</var> ≡ <var>a</var>, since <var>a</var> − <var>a</var> = 0 = 0 · <var>n</var>.</li>
+  <li><b>Symmetric:</b> if <var>a</var> ≡ <var>b</var> then <var>b</var> ≡ <var>a</var>, since <var>b</var> − <var>a</var> = −(<var>a</var> − <var>b</var>).</li>
+  <li><b>Transitive:</b> if <var>a</var> ≡ <var>b</var> and <var>b</var> ≡ <var>c</var> then <var>a</var> ≡ <var>c</var>, since <var>a</var> − <var>c</var> = (<var>a</var> − <var>b</var>) + (<var>b</var> − <var>c</var>) is a sum of two multiples of <var>n</var>.</li>
+</ul>
+<p>A relation with these three properties is called an <b>equivalence relation</b>. It sorts the integers into groups of numbers that are “the same” for the relation, and here those groups are the columns of Figure 2.</p>
+
+<div class="box def"><div class="h">Definition</div>
+<p>The <b>residue class</b> of <var>a</var> modulo <var>n</var> is the set of all integers congruent to <var>a</var>:</p>
+<div class="eq">[<var>a</var>] = { …, <var>a</var> − 2<var>n</var>, <var>a</var> − <var>n</var>, <var>a</var>, <var>a</var> + <var>n</var>, <var>a</var> + 2<var>n</var>, … }.</div>
+<p>There are exactly <var>n</var> residue classes, [0], [1], …, [<var>n</var> − 1], one for each possible remainder. The set of these classes is written ℤ<sub><var>n</var></sub> (also ℤ/<var>n</var>ℤ). In practice we name each class by its remainder and write ℤ<sub><var>n</var></sub> = {0, 1, …, <var>n</var> − 1}.</p>
+</div>
+
+<div class="box ex"><div class="h">Example: ℤ<sub>5</sub></div>
+<div class="calc">[0] = { …, −10, −5, 0, 5, 10, 15, … }
+[1] = { …,  −9, −4, 1, 6, 11, 16, … }
+[2] = { …, −13, −8, −3, 2, 7, 12, 17, … }
+[3] = { …,  −7, −2, 3, 8, 13, 18, … }
+[4] = { …,  −6, −1, 4, 9, 14, 19, … }</div>
+<p>Every integer is in exactly one of these five sets. Even numbers and odd numbers are the two residue classes modulo 2.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="classes"></ul>
+</div>
+
+<h2 id="computing"><span class="no">5</span>Computing modulo n</h2>
+<p>The most useful fact of the chapter: you may reduce <b>before</b> you compute, not only after. If you only care about the remainder of a sum, a difference or a product, replace each number by its remainder first.</p>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>If <var>a</var> ≡ <var>a</var>′ and <var>b</var> ≡ <var>b</var>′ (<span class="up">mod</span> <var>n</var>), then</p>
+<div class="eq"><var>a</var> + <var>b</var> ≡ <var>a</var>′ + <var>b</var>′,   <var>a</var> − <var>b</var> ≡ <var>a</var>′ − <var>b</var>′,   <var>a</var><var>b</var> ≡ <var>a</var>′<var>b</var>′,   <var>a</var><sup><var>k</var></sup> ≡ <var>a</var>′<sup><var>k</var></sup>  (<span class="up">mod</span> <var>n</var>)</div>
+<p>for every whole number <var>k</var> ≥ 1.</p>
+<div class="proof"><b>Why.</b> Write <var>a</var> = <var>a</var>′ + <var>s</var><var>n</var> and <var>b</var> = <var>b</var>′ + <var>t</var><var>n</var>. Then <var>a</var> + <var>b</var> = (<var>a</var>′ + <var>b</var>′) + (<var>s</var> + <var>t</var>)<var>n</var>, which differs from <var>a</var>′ + <var>b</var>′ by a multiple of <var>n</var>. For the product, <var>a</var><var>b</var> = <var>a</var>′<var>b</var>′ + (<var>a</var>′<var>t</var> + <var>b</var>′<var>s</var> + <var>s</var><var>t</var><var>n</var>)<var>n</var>. Powers are repeated products.</div>
+</div>
+
+<div class="box ex"><div class="h">Example: a product</div>
+<p>What is 123 · 456 <span class="up">mod</span> 7? Reduce first: 123 = 17 · 7 + 4 and 456 = 65 · 7 + 1, so</p>
+<div class="calc">123 · 456 ≡ 4 · 1 = 4 (mod 7)</div>
+<p>Check the long way: 123 · 456 = 56 088 = 8012 · 7 + 4. Same answer, with much smaller numbers.</p>
+</div>
+
+<div class="box ex"><div class="h">Example: a huge power</div>
+<p>What is the last digit of 7<sup>2026</sup>? The last digit of a number is its remainder modulo 10. The powers of 7 modulo 10 are</p>
+<div class="calc">7¹ ≡ 7,  7² = 49 ≡ 9,  7³ ≡ 9 · 7 = 63 ≡ 3,  7⁴ ≡ 3 · 7 = 21 ≡ 1 (mod 10)</div>
+<p>Since 7⁴ ≡ 1, the remainders repeat every 4 steps: 7, 9, 3, 1, 7, 9, 3, 1, … Write 2026 = 506 · 4 + 2. Then 7<sup>2026</sup> = (7⁴)<sup>506</sup> · 7² ≡ 1<sup>506</sup> · 49 ≡ 9 (<span class="up">mod</span> 10). The last digit is 9, found without computing a number with 1713 digits.</p>
+</div>
+
+<p>Powers modulo <var>n</var> always end up in a cycle, because there are only <var>n</var> possible remainders and each power is computed from the one before. Explore the cycles here; the exponent may be as large as you like.</p>
+
+<figure class="fig" id="fig-pow">
+  <div class="fh"><b>Figure 3.</b><span>The powers a¹, a², a³, … modulo n repeat in a cycle (green).</span></div>
+  <div class="ctl">
+    <label>a <input type="number" id="pw-a" min="0" max="999" value="7"></label>
+    <label>n <input type="number" id="pw-n" min="2" max="99" value="10"></label>
+    <label>exponent <input type="text" inputmode="numeric" id="pw-e" value="2026" style="width:140px"></label>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="7,10,2026">7, 10</button><button type="button" data-ex="2,7,100">2, 7</button><button type="button" data-ex="3,10,100">3, 10</button><button type="button" data-ex="2,12,50">2, 12</button></span>
+  </div>
+  <div class="pw" id="pw-row"></div>
+  <div class="say" id="pw-say" aria-live="polite"></div>
+</figure>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="computing"></ul>
+</div>
+
+<h2 id="dividing"><span class="no">6</span>Dividing needs care</h2>
+<p>Addition, subtraction and multiplication carry over from ordinary arithmetic. Division does not, at least not always. In ordinary arithmetic, 2 · 3 = 2 · 8 would force 3 = 8. Modulo 10 it does not:</p>
+<div class="calc">2 · 3 = 6 ≡ 16 = 2 · 8 (mod 10),   but   3 ≢ 8 (mod 10)</div>
+<p>You cannot cancel the 2, because 2 and 10 have the common factor 2. Here is the rule that tells when you can.</p>
+
+<div class="box def"><div class="h">Definition</div>
+<p>An <b>inverse</b> of <var>a</var> modulo <var>n</var> is a number <var>x</var> with <var>a</var> · <var>x</var> ≡ 1 (<span class="up">mod</span> <var>n</var>). It is written <var>a</var><sup>−1</sup> <span class="up">mod</span> <var>n</var>. Dividing by <var>a</var> modulo <var>n</var> means multiplying by <var>a</var><sup>−1</sup>.</p>
+</div>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p><var>a</var> has an inverse modulo <var>n</var> exactly when gcd(<var>a</var>, <var>n</var>) = 1, that is, when <var>a</var> and <var>n</var> have no common factor larger than 1. In that case you may cancel <var>a</var>: <var>a</var><var>b</var> ≡ <var>a</var><var>c</var> (<span class="up">mod</span> <var>n</var>) implies <var>b</var> ≡ <var>c</var> (<span class="up">mod</span> <var>n</var>).</p>
+<div class="proof"><b>Why.</b> If gcd(<var>a</var>, <var>n</var>) = <var>g</var> &gt; 1, then <var>a</var><var>x</var> − <var>k</var><var>n</var> is a multiple of <var>g</var> for all <var>x</var> and <var>k</var>, so <var>a</var><var>x</var> can never leave remainder 1. If gcd(<var>a</var>, <var>n</var>) = 1, the extended Euclidean algorithm finds integers <var>x</var>, <var>y</var> with <var>a</var><var>x</var> + <var>n</var><var>y</var> = 1 (Bézout’s identity), and then <var>a</var><var>x</var> ≡ 1 (<span class="up">mod</span> <var>n</var>). To cancel, multiply both sides of <var>a</var><var>b</var> ≡ <var>a</var><var>c</var> by <var>x</var>.</div>
+</div>
+
+<div class="box ex"><div class="h">Examples</div>
+<div class="calc">3 · 7 = 21 ≡ 1 (mod 10)    so 3⁻¹ mod 10 = 7
+3 · 4 = 12 ≡ 1 (mod 11)    so 3⁻¹ mod 11 = 4</div>
+<p>2 has no inverse modulo 10: 2<var>x</var> is always even, and an even number minus a multiple of 10 is still even, so the remainder is never 1.</p>
+</div>
+
+<p>The multiplication table shows the theorem at a glance. A row contains a 1 (green) exactly when that number has an inverse; the rows without a 1 are faded, and their gcd with <var>n</var> is larger than 1. Click a cell to see the calculation, and switch to + to compare: in the addition table every row contains every number.</p>
+
+<figure class="fig" id="fig-tab">
+  <div class="fh"><b>Figure 4.</b><span>The addition and multiplication tables of ℤ<sub>n</sub>.</span></div>
+  <div class="ctl">
+    <label>n <input type="number" id="tb-n" min="2" max="16" value="10"></label>
+    <span class="seg" role="group" aria-label="Table"><button type="button" data-op="+">+</button><button type="button" class="on" data-op="*">·</button></span>
+  </div>
+  <div class="zt" id="tb-grid"></div>
+  <div class="say" id="tb-say" aria-live="polite"></div>
+</figure>
+
+<p>For small <var>n</var> you can read the inverse off the table. For large moduli (in RSA the modulus has more than 600 digits) the extended Euclidean algorithm finds it in a few steps; it is worked out line by line on the page <a href="../crypto/demos/euclid.html#ext">Remainders and Euclid’s algorithm</a>.</p>
+<p>When <var>n</var> = <var>p</var> is a prime, every number from 1 to <var>p</var> − 1 has gcd 1 with <var>p</var>, so every non-zero number has an inverse: in ℤ<sub><var>p</var></sub> you can divide by anything except 0, just as with ordinary fractions. Set <var>n</var> = 7 or 11 in Figure 4 and every row except 0 contains a 1.</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="dividing"></ul>
+</div>
+
+<h2 id="uses"><span class="no">7</span>Where it is used</h2>
+
+<h3>Divisibility tests</h3>
+<p>Since 10 = 9 + 1, we have 10 ≡ 1 (<span class="up">mod</span> 9), and so 10<sup><var>k</var></sup> ≡ 1 for every <var>k</var>. A number written with digits <var>d</var><sub><var>k</var></sub>…<var>d</var><sub>1</sub><var>d</var><sub>0</sub> is <var>d</var><sub>0</sub> + 10<var>d</var><sub>1</sub> + 100<var>d</var><sub>2</sub> + …, which is therefore congruent to <var>d</var><sub>0</sub> + <var>d</var><sub>1</sub> + <var>d</var><sub>2</sub> + … modulo 9. <b>A number and the sum of its digits leave the same remainder modulo 9</b>, and so also modulo 3:</p>
+<div class="calc">7 654 321 → 7 + 6 + 5 + 4 + 3 + 2 + 1 = 28
+       28 → 2 + 8 = 10
+       10 → 1 + 0 = 1
+so 7 654 321 mod 9 = 1</div>
+<p>Similarly 10 ≡ −1 (<span class="up">mod</span> 11), so 10<sup><var>k</var></sup> ≡ (−1)<sup><var>k</var></sup>, and a number is divisible by 11 exactly when the alternating sum of its digits, taken from the right, is:</p>
+<div class="calc">918 082 → 2 − 8 + 0 − 8 + 1 − 9 = −22
+−22 = (−2) · 11, so 11 divides 918 082
+check: 918 082 = 11 · 83 462</div>
+
+<h3>Calendars</h3>
+<p>Weekdays are arithmetic modulo 7. A year of 365 days is 52 weeks and 1 day (365 = 52 · 7 + 1), so 365 ≡ 1 (<span class="up">mod</span> 7) and a date moves one weekday forward from one year to the next, or two when a 29 February comes in between (366 ≡ 2). 1 January 2027 is a Friday, so 1 January 2028 is a Saturday, and because 2028 is a leap year, 1 January 2029 is a Monday.</p>
+
+<h3>Check digits</h3>
+<p>The last digit of an ISBN-10 book number is chosen so that a weighted sum is divisible by 11. For 0-306-40615-2:</p>
+<div class="calc">  10·0 + 9·3 + 8·0 + 7·6 + 6·4
++ 5·0 + 4·6 + 3·1 + 2·5 + 1·2
+= 132 = 12 · 11 ≡ 0 (mod 11)</div>
+<p>Change any single digit, or swap two neighbouring digits, and the sum is no longer ≡ 0, so the typing error is caught. A bank account number in IBAN form is checked the same way, modulo 97: move the first four characters to the end, replace each letter by a number (A = 10, B = 11, …, Z = 35), and the resulting integer must leave remainder 1 when divided by 97.</p>
+
+<h3>Cryptography</h3>
+<p>The Caesar cipher adds a key <var>k</var> to each letter modulo 26 (<a href="../crypto/demos/classic.html#caesar">see it step by step</a>), and the affine cipher multiplies too, which only works when the multiplier has an inverse modulo 26. RSA encrypts by computing <var>m</var><sup><var>e</var></sup> <span class="up">mod</span> <var>n</var> with a modulus <var>n</var> of more than 600 digits, using exactly the rules of Section 5, and its private key <var>d</var> is an inverse in the sense of Section 6: <var>e</var> · <var>d</var> ≡ 1 (<span class="up">mod</span> φ(<var>n</var>)) (<a href="../crypto/demos/rsa.html#ov">see RSA step by step</a>).</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="uses"></ul>
+</div>
+
+<h2 id="exercises"><span class="no">8</span>Exercises</h2>
+<p>Type your answer and press Check. Each exercise has a worked solution to open when you are done.</p>
+<ol class="exs" id="exs"></ol>
+
+<h2 id="summary"><span class="no">9</span>Summary and further reading</h2>
+<ul class="sum">
+  <li>Every integer <var>a</var> can be written as <var>a</var> = <var>q</var><var>n</var> + <var>r</var> with 0 ≤ <var>r</var> &lt; <var>n</var>; the remainder is <var>a</var> <span class="up">mod</span> <var>n</var>, and it is never negative.</li>
+  <li><var>a</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) means that <var>n</var> divides <var>a</var> − <var>b</var>, which is the same as saying that <var>a</var> and <var>b</var> leave the same remainder.</li>
+  <li>The integers fall into <var>n</var> residue classes, and ℤ<sub><var>n</var></sub> = {0, 1, …, <var>n</var> − 1} names one number from each.</li>
+  <li>Sums, differences, products and powers may be reduced modulo <var>n</var> at any point of a calculation.</li>
+  <li>Division by <var>a</var> is possible modulo <var>n</var> exactly when gcd(<var>a</var>, <var>n</var>) = 1; modulo a prime, every non-zero number can be divided by.</li>
+</ul>
+<p>Next in this series: the gcd and Euclid’s algorithm in depth, which the inverse of Section 6 is built on. Until that chapter is written, the interactive page <a href="../crypto/demos/euclid.html">Remainders and Euclid’s algorithm</a> covers it.</p>
+
+<h3>Books</h3>
+<ol class="refs" id="booklist"></ol>
+
+<nav class="pager"><a href="../#maths">← All maths chapters</a><a href="../crypto/demos/euclid.html">Euclid’s algorithm →</a></nav>
+</main>
+
+<footer class="wrap">© 2026 Ali Huseynli</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const md=(a,n)=>((a%n)+n)%n;
+const bmd=(a,n)=>((a%n)+n)%n;
+const fmt=x=>{const s=String(x);const neg=s[0]==='-';const d=neg?s.slice(1):s;const g=d.length>4?d.replace(/\B(?=(\d{3})+(?!\d))/g,' '):d;return (neg?'−':'')+g};
+const par=x=>(x<0?'('+fmt(x)+')':fmt(x));
+const clampInt=(el,lo,hi,def)=>{let v=parseInt(el.value,10);if(!Number.isFinite(v))v=def;v=Math.min(hi,Math.max(lo,v));return v};
+function segPick(seg,attr,val){seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset[attr]===val))}
+
+/* ---------- books ---------- */
+const BOOKS={
+  burton:'David M. Burton, <cite>Elementary Number Theory</cite>, 7th ed., McGraw-Hill, 2011.',
+  rosen:'Kenneth H. Rosen, <cite>Elementary Number Theory and Its Applications</cite>, 6th ed., Pearson, 2011.',
+  stein:'William Stein, <cite>Elementary Number Theory: Primes, Congruences, and Secrets. A Computational Approach</cite>, Springer, 2009. <a href="https://wstein.org/ent/" target="_blank" rel="noopener">Free online</a>.',
+  shoup:'Victor Shoup, <cite>A Computational Introduction to Number Theory and Algebra</cite>, 2nd ed., Cambridge University Press, 2008. <a href="https://shoup.net/ntb/" target="_blank" rel="noopener">Free online</a>.',
+  gkp:'Ronald L. Graham, Donald E. Knuth, Oren Patashnik, <cite>Concrete Mathematics</cite>, 2nd ed., Addison-Wesley, 1994.',
+  gauss:'Carl Friedrich Gauss, <cite>Disquisitiones Arithmeticae</cite>, 1801. English translation by Arthur A. Clarke, Yale University Press, 1966; corrected edition, Springer, 1986.',
+  paar:'Christof Paar, Jan Pelzl, Tim Güneysu, <cite>Understanding Cryptography</cite>, 2nd ed., Springer, 2024.'
+};
+const SHORT={burton:'Burton',rosen:'Rosen',stein:'Stein',shoup:'Shoup',gkp:'Graham, Knuth, Patashnik',gauss:'Gauss',paar:'Paar, Pelzl, Güneysu'};
+const REFS={
+  division:[['burton','§2.2 The Division Algorithm'],['rosen','§1.5 Divisibility'],['shoup','§1.1 Divisibility and primality'],['gkp','§3.4 ‘mod’: the binary operation (also for negative numbers)']],
+  congruence:[['gauss','Section I, Articles 1–2: the definition and the sign ≡'],['burton','§4.2 Basic Properties of Congruence'],['rosen','§4.1 Introduction to Congruences'],['stein','§2.1 Congruences Modulo n'],['paar','§1.4.1 Modular Arithmetic']],
+  classes:[['shoup','§2.1 Equivalence relations and §2.5 Residue classes'],['gkp','§4.6 ‘mod’: the congruence relation'],['paar','§1.4.2 Integer Rings']],
+  computing:[['burton','§4.2 Basic Properties of Congruence'],['rosen','§4.1 Introduction to Congruences'],['shoup','§2.2 Definitions and basic properties of congruences']],
+  dividing:[['rosen','§4.1 and §4.2 Linear Congruences'],['shoup','§2.2 and §2.3 Solving linear congruences'],['stein','§2.1 Congruences Modulo n']],
+  uses:[['burton','§4.3 Binary and Decimal Representations of Integers (divisibility tests)'],['rosen','§5.1 Divisibility Tests, §5.2 The Perpetual Calendar, §5.5 Check Digits']]
+};
+document.querySelectorAll('[data-refs]').forEach(ul=>{ul.innerHTML=REFS[ul.dataset.refs].map(([b,s])=>'<li>'+SHORT[b]+', '+s+'</li>').join('')});
+$('booklist').innerHTML=['gauss','burton','rosen','stein','shoup','gkp','paar'].map(k=>'<li>'+BOOKS[k]+'</li>').join('');
+
+/* ---------- Figure 1: clock ---------- */
+(()=>{
+  const svg=$('ck-svg'),side=$('ck-side'),say=$('ck-say'),NS='http://www.w3.org/2000/svg';
+  const C=160,R=112;let op='+',raf=0,S=null;
+  const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+  const ang=s=>s*2*Math.PI;
+  const at=(f,r)=>[C+r*Math.sin(ang(f)),C-r*Math.cos(ang(f))];
+  function vals(){return{n:clampInt($('ck-n'),2,24,12),a:clampInt($('ck-a'),0,999,9),b:clampInt($('ck-b'),0,999,5)}}
+  function text(v){
+    const {n,a,b}=v,t=op==='+'?a+b:a*b,q=Math.floor(t/n),r=t%n;
+    const e=op==='+'?`${a} + ${b}`:`${a} · ${b}`;
+    let s=`${e} = ${t} = <span class="q">${q}</span> · ${n} + <span class="r">${r}</span>. `;
+    s+=op==='+'?`The hand walks ${a} steps, then ${b} more, `:`The hand makes ${b} jump${b===1?'':'s'} of ${a} step${a===1?'':'s'}, `;
+    s+=q===0?`never goes past 0, and stops at <span class="r">${r}</span>. `:`goes past 0 <span class="q">${q===1?'once':q+' times'}</span> (each full turn of ${n} is thrown away) and stops at <span class="r">${r}</span>. `;
+    s+=`So (${e}) <span class="up">mod</span> ${n} = <span class="r">${r}</span>.`;
+    return s}
+  function draw(v,pos,phase,done){
+    const {n,a,b}=v,t=op==='+'?a+b:a*b;
+    svg.textContent='';
+    el('circle',{cx:C,cy:C,r:R,fill:'none',stroke:'var(--line)','stroke-width':2});
+    const cur=md(Math.floor(pos+1e-9),n);
+    for(let k=0;k<n;k++){
+      const [x,y]=at(k/n,R),[lx,ly]=at(k/n,R+24),end=done&&k===t%n;
+      el('circle',{cx:x,cy:y,r:end?8:4.5,fill:end?'var(--cr)':(k===0?'var(--ink)':'var(--tick)')});
+      const tx=el('text',{x:lx,y:ly+5,'text-anchor':'middle','font-size':n>16?12:14,'font-weight':end||k===0?700:400,fill:end?'var(--cr)':'var(--muted)'});tx.textContent=k;
+    }
+    const f=pos/n,[hx,hy]=at(f,R-2);
+    el('line',{x1:C,y1:C,x2:hx,y2:hy,stroke:phase===2?'var(--cr)':'var(--ca)','stroke-width':3,'stroke-linecap':'round'});
+    el('circle',{cx:C,cy:C,r:5,fill:'var(--ink)'});
+    el('circle',{cx:hx,cy:hy,r:9,fill:phase===2?'var(--cr)':'var(--ca)',stroke:'var(--panel)','stroke-width':2.5});
+    const laps=Math.floor(pos/n+1e-9);
+    side.innerHTML=`<div><div>count so far</div><div class="big">${fmt(Math.round(pos))}</div></div><div class="cs2"><div>full turns: <b style="color:var(--cq)">${laps}</b></div><div>hand at: <b style="color:${done?'var(--cr)':'var(--ink)'}">${cur}</b></div></div>`;
+  }
+  function still(){cancelAnimationFrame(raf);raf=0;S=null;const v=vals(),t=op==='+'?v.a+v.b:v.a*v.b;draw(v,t,0,true);say.innerHTML=text(v);$('ck-play').textContent='▶ Play'}
+  function play(){
+    const v=vals(),t=op==='+'?v.a+v.b:v.a*v.b;
+    if(RM.matches||t===0){still();return}
+    cancelAnimationFrame(raf);
+    // time per step: slow for a few steps, faster for many; the whole walk takes at most about 5 s, and a jump at least 0.32 s unless there are many
+    const per=Math.min(170,5200/t);
+    const segs=[];
+    if(op==='+'){segs.push({from:0,to:v.a,ph:1});segs.push({from:v.a,to:t,ph:2})}
+    else if(v.b>40)segs.push({from:0,to:t,ph:1,jump:v.b});
+    else for(let j=0;j<v.b;j++)segs.push({from:j*v.a,to:(j+1)*v.a,ph:j%2?2:1,jump:j+1});
+    S={v,segs,i:0,t0:performance.now()};
+    say.innerHTML=op==='+'?`Walking ${v.a} steps…`:v.b>40?`Making ${v.b} jumps of ${v.a} steps…`:`Jump 1 of ${v.b}…`;
+    $('ck-play').textContent='■ Stop';
+    const step=now=>{
+      if(!S)return;
+      let g=S.segs[S.i];const len=g.to-g.from,dur=Math.max(len*per,op==='*'?Math.min(320,5200/S.segs.length):0),p=Math.min(1,(now-S.t0)/Math.max(dur,1));
+      const e=op==='*'?(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2):p;
+      draw(S.v,g.from+len*e,g.ph,false);
+      if(p>=1){S.i++;S.t0=now;
+        if(S.i>=S.segs.length){still();return}
+        g=S.segs[S.i];
+        say.innerHTML=op==='+'?`…and ${S.v.b} more steps…`:`Jump ${g.jump} of ${S.v.b}…`}
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step)}
+  $('ck-play').addEventListener('click',()=>{S?still():play()});
+  document.querySelectorAll('#fig-clock .seg button').forEach(b=>b.addEventListener('click',()=>{op=b.dataset.op;segPick(b.parentNode,'op',op);
+    if(op==='*'&&$('ck-a').value==='9'&&$('ck-b').value==='5'){$('ck-a').value=4;$('ck-b').value=5}
+    else if(op==='+'&&$('ck-a').value==='4'&&$('ck-b').value==='5'){$('ck-a').value=9;$('ck-b').value=5}
+    still()}));
+  ['ck-n','ck-a','ck-b'].forEach(id=>$(id).addEventListener('input',still));
+  still();
+})();
+
+/* ---------- Figure 2: folded number line ---------- */
+(()=>{
+  const grid=$('fd-grid'),say=$('fd-say'),ia=$('fd-a'),inn=$('fd-n');
+  function parseA(){const s=ia.value.trim().replace(/[−–]/g,'-').replace(/[\s _]/g,'');if(!/^-?\d+$/.test(s))return null;const v=BigInt(s);if(v>10n**15n||v<-(10n**15n))return 'big';return v}
+  function render(){
+    const a=parseA(),n=clampInt(inn,2,20,5),N=BigInt(n);
+    if(a===null||a==='big'){grid.innerHTML='';say.innerHTML=a===null?'<span class="err">Type a whole number for a, for example 23 or −13.</span>':'<span class="err">Please keep a between −10¹⁵ and 10¹⁵.</span>';return}
+    const r=bmd(a,N),q=(a-r)/N;
+    let h='<table><thead><tr><th></th>';
+    for(let c=0;c<n;c++)h+=`<th class="rh${BigInt(c)===r?' on':''}">r = ${c}</th>`;
+    h+='</tr></thead><tbody>';
+    for(let dq=-2n;dq<=2n;dq++){const row=q+dq;h+=`<tr><th class="qh">q = ${fmt(row)}</th>`;
+      for(let c=0n;c<N;c++){const v=row*N+c,cls=[v===a?'me':'',c===r&&v!==a?'col':'',dq===0n&&v!==a?'qrow':''].filter(Boolean).join(' ');h+=`<td class="${cls}" data-v="${v}">${fmt(v)}</td>`}
+      h+='</tr>'}
+    grid.innerHTML=h+'</tbody></table>';
+    const same=[-2n,-1n,1n,2n].map(k=>fmt(a+k*N));
+    say.innerHTML=`<span class="a">${fmt(a)}</span> = <span class="q">${par(q)}</span> · ${n} + <span class="r">${fmt(r)}</span>, so ${fmt(a)} <span class="up">mod</span> ${n} = <span class="r">${fmt(r)}</span>. `+
+      `It sits in row <span class="q">${fmt(q)}</span> and column <span class="r">${fmt(r)}</span>. `+
+      `The numbers in the same column, such as ${same[0]}, ${same[1]}, ${same[2]} and ${same[3]}, are all congruent to ${fmt(a)} modulo ${n}.`;
+    const me=grid.querySelector('td.me');if(me&&grid.scrollWidth>grid.clientWidth){grid.scrollLeft=Math.max(0,me.offsetLeft-grid.clientWidth/2)}
+  }
+  grid.addEventListener('click',e=>{const td=e.target.closest('td[data-v]');if(!td)return;ia.value=td.dataset.v.replace('-','−');render()});
+  document.querySelectorAll('#fig-fold .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.ex.split(',');ia.value=x.replace('-','−');inn.value=y;render()}));
+  [ia,inn].forEach(x=>x.addEventListener('input',render));
+  render();
+})();
+
+/* ---------- Figure 3: powers ---------- */
+(()=>{
+  const row=$('pw-row'),say=$('pw-say');
+  const mpow=(b,e,m)=>{let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r};
+  function render(){
+    const a=clampInt($('pw-a'),0,999,7),n=clampInt($('pw-n'),2,99,10);
+    const es=$('pw-e').value.trim().replace(/[\s _]/g,'');
+    const seq=[null];const seen=new Map();let start=0,per=0;
+    for(let k=1;k<=n+1;k++){const v=k===1?a%n:(seq[k-1]*a)%n;if(seen.has(v)){start=seen.get(v);per=k-start;break}seen.set(v,k);seq.push(v)}
+    const last=start+per-1;
+    let E=null;if(/^\d+$/.test(es)&&es.length<=60)E=BigInt(es);
+    let hitK=null;if(E!==null&&E>=1n){hitK=E<=BigInt(last)?Number(E):start+Number((E-BigInt(start))%BigInt(per))}
+    let h='';for(let k=1;k<=last;k++)h+=`<div class="c${k>=start?' cyc':''}${k===hitK?' hit':''}"><small>${a}<sup>${k}</sup></small><b>${seq[k]}</b></div>`;
+    h+=`<span class="back">↺ back to ${a}<sup>${start}</sup></span>`;
+    row.innerHTML=h;
+    if(E===null||E<1n){say.innerHTML='<span class="err">Type a whole number of at least 1 as the exponent.</span>';return}
+    const res=mpow(BigInt(a),E,BigInt(n));
+    const cyc=seq.slice(start,last+1).join(', ');
+    let s=start===1?`The remainders of ${a}¹, ${a}², … modulo ${n} repeat every <b>${per}</b> step${per===1?'':'s'}: ${cyc}. `:`From ${a}<sup>${start}</sup> on, the remainders repeat every <b>${per}</b> step${per===1?'':'s'}: ${cyc}. `;
+    if(E<=BigInt(last))s+=`The exponent ${fmt(E)} is inside the list, so ${a}<sup>${fmt(E)}</sup> <span class="up">mod</span> ${n} = <span class="a">${res}</span>.`;
+    else{const off=(E-BigInt(start))%BigInt(per),qq=(E-BigInt(start))/BigInt(per);
+      const P=BigInt(per),R0=E%P;
+      s+=start===1?(R0===0n?`${fmt(E)} = ${fmt(E/P)} · ${per} is a multiple of ${per}`:`Write ${fmt(E)} = ${fmt(E/P)} · ${per} + ${fmt(R0)}`):`Write ${fmt(E)} − ${start} = ${fmt(qq)} · ${per} + ${fmt(off)}`;
+      s+=`, so ${a}<sup>${fmt(E)}</sup> leaves the same remainder as ${a}<sup>${hitK}</sup>: ${a}<sup>${fmt(E)}</sup> <span class="up">mod</span> ${n} = <span class="a">${res}</span>.`}
+    if(BigInt(seq[hitK])!==res)s+=' <span class="err">(check failed)</span>';
+    say.innerHTML=s}
+  document.querySelectorAll('#fig-pow .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y,z]=b.dataset.ex.split(',');$('pw-a').value=x;$('pw-n').value=y;$('pw-e').value=z;render()}));
+  ['pw-a','pw-n','pw-e'].forEach(id=>$(id).addEventListener('input',render));
+  render();
+})();
+
+/* ---------- Figure 4: tables ---------- */
+(()=>{
+  const grid=$('tb-grid'),say=$('tb-say');let op='*',sel=null;
+  const gcd=(x,y)=>{while(y){[x,y]=[y,x%y]}return x};
+  function render(){
+    const n=clampInt($('tb-n'),2,16,10);if(sel&&(sel[0]>=n||sel[1]>=n))sel=null;
+    let h=`<table><thead><tr><th class="op">${op==='+'?'+':'·'}</th>`;
+    for(let b=0;b<n;b++)h+=`<th>${b}</th>`;h+='</tr></thead><tbody>';
+    const units=[];
+    for(let a=0;a<n;a++){const unit=op==='*'&&gcd(a,n)===1;if(unit)units.push(a);
+      h+=`<tr class="${op==='*'&&!unit?'dim':''}"><th class="${unit?'u':''}">${a}</th>`;
+      for(let b=0;b<n;b++){const v=op==='+'?(a+b)%n:(a*b)%n,s=sel&&sel[0]===a&&sel[1]===b;h+=`<td class="${op==='*'&&v===1?'one':''}${v===0?' zero':''}${s?' sel':''}" data-a="${a}" data-b="${b}">${v}</td>`}
+      h+='</tr>'}
+    grid.innerHTML=h+'</tbody></table>';
+    let s='';
+    if(sel){const [a,b]=sel,t=op==='+'?a+b:a*b,q=Math.floor(t/n),r=t%n;
+      s=`${a} ${op==='+'?'+':'·'} ${b} = ${t} = <span class="q">${q}</span> · ${n} + <span class="r">${r}</span>, so the cell shows <span class="r">${r}</span>. `;
+      if(op==='*'&&r===1)s+=`So ${b} is the inverse of ${a} modulo ${n}. `;
+      if(op==='*'&&gcd(a,n)>1)s+=`Row ${a} has no 1 at all: gcd(${a}, ${n}) = ${gcd(a,n)}. `}
+    if(op==='*')s+=`Numbers with an inverse modulo ${n}: <b style="color:var(--cg)">${units.join(', ')}</b>, exactly those with gcd(a, ${n}) = 1${units.length===n-1?' (all non-zero numbers, since '+n+' is prime)':''}.`;
+    else if(!sel)s='Every row of the addition table contains every number 0, …, '+(n-1)+' exactly once: subtraction always works. Click a cell to see its calculation.';
+    say.innerHTML=s}
+  grid.addEventListener('click',e=>{const td=e.target.closest('td[data-a]');if(!td)return;sel=[+td.dataset.a,+td.dataset.b];render()});
+  document.querySelectorAll('#fig-tab .seg button').forEach(b=>b.addEventListener('click',()=>{op=b.dataset.op;segPick(b.parentNode,'op',op);render()}));
+  $('tb-n').addEventListener('input',render);
+  render();
+})();
+
+/* ---------- Exercises ---------- */
+(()=>{
+  const W=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/[\s ]/g,'');return /^-?\d+$/.test(s)?Number(s):NaN};
+  const EX=[
+    {q:'Compute 47 <span class="up">mod</span> 6.',a:5,m:6,sol:'47 = 7 · 6 + 5, and 0 ≤ 5 &lt; 6, so 47 <span class="up">mod</span> 6 = 5.'},
+    {q:'Compute −20 <span class="up">mod</span> 7. (The answer must be between 0 and 6.)',a:1,m:7,sol:'The multiple of 7 just below −20 is −21 = (−3) · 7. So −20 = (−3) · 7 + 1 and −20 <span class="up">mod</span> 7 = 1. (C and Java would print −6; add 7 to get 1.)'},
+    {q:'Is 59 ≡ 17 (<span class="up">mod</span> 6)?',yn:true,a:'yes',sol:'59 − 17 = 42 = 7 · 6, a multiple of 6, so yes. Check with remainders: 59 = 9 · 6 + 5 and 17 = 2 · 6 + 5, both leave 5.'},
+    {q:'Compute (37 · 58) <span class="up">mod</span> 9 without multiplying the numbers first.',a:4,m:9,sol:'37 = 4 · 9 + 1 and 58 = 6 · 9 + 4, so 37 · 58 ≡ 1 · 4 = 4 (<span class="up">mod</span> 9). Check: 37 · 58 = 2146, and 2 + 1 + 4 + 6 = 13, 1 + 3 = 4.'},
+    {q:'What is the last digit of 3<sup>100</sup>?',a:1,m:10,sol:'Modulo 10 the powers of 3 are 3, 9, 7, 1, and then they repeat, since 3⁴ = 81 ≡ 1. 100 = 25 · 4, so 3¹⁰⁰ = (3⁴)²⁵ ≡ 1²⁵ = 1 (<span class="up">mod</span> 10). The last digit is 1.'},
+    {q:'Compute 2<sup>50</sup> <span class="up">mod</span> 7.',a:4,m:7,sol:'2³ = 8 ≡ 1 (<span class="up">mod</span> 7), so the powers repeat every 3 steps. 50 = 16 · 3 + 2, so 2⁵⁰ = (2³)¹⁶ · 2² ≡ 1 · 4 = 4 (<span class="up">mod</span> 7).'},
+    {q:'Today is Monday. Which day of the week is it in 1000 days?',wd:true,a:'Sunday',sol:'1000 = 142 · 7 + 6, so 1000 ≡ 6 (<span class="up">mod</span> 7). Six days after Monday is Sunday.'},
+    {q:'Find the inverse of 3 modulo 11: the number x between 1 and 10 with 3x ≡ 1 (<span class="up">mod</span> 11).',a:4,m:11,sol:'Try the multiples of 3: 3, 6, 9, 12. 12 = 11 + 1 ≡ 1 (<span class="up">mod</span> 11), so x = 4. Check: 3 · 4 = 12 = 1 · 11 + 1.'},
+    {q:'Which of the numbers 1, 2, …, 11 have an inverse modulo 12? Type them separated by commas.',set:[1,5,7,11],sol:'Exactly those with gcd(a, 12) = 1, that is, those sharing no factor 2 or 3 with 12: 1, 5, 7 and 11. In fact each is its own inverse: 5 · 5 = 25 ≡ 1, 7 · 7 = 49 ≡ 1, 11 · 11 = 121 ≡ 1 (<span class="up">mod</span> 12).'}
+  ];
+  const ol=$('exs');
+  EX.forEach((x,i)=>{
+    const li=document.createElement('li');li.className='ex-q';
+    let inp;
+    if(x.yn)inp=`<select aria-label="Answer to exercise ${i+1}"><option value="">choose…</option><option value="yes">yes</option><option value="no">no</option></select>`;
+    else if(x.wd)inp=`<select aria-label="Answer to exercise ${i+1}"><option value="">choose…</option>${W.map(w=>`<option>${w}</option>`).join('')}</select>`;
+    else inp=`<input type="text" inputmode="${x.set?'text':'numeric'}" aria-label="Answer to exercise ${i+1}" autocomplete="off">`;
+    li.innerHTML=`<p class="t">${x.q}</p><div class="in">${inp}<button type="button" class="btn">Check</button><span class="fb" aria-live="polite"></span></div><details><summary>Show the solution</summary><p>${x.sol}</p></details>`;
+    const f=li.querySelector('input,select'),fb=li.querySelector('.fb');
+    const check=()=>{const v=f.value;let ok;
+      if(v.trim()===''){fb.className='fb no';fb.textContent='Type an answer first.';return}
+      if(x.set){const got=v.split(/[,;\s]+/).filter(Boolean).map(num);ok=!got.some(Number.isNaN)&&got.length===x.set.length&&x.set.every(k=>got.includes(k))}
+      else if(x.yn||x.wd)ok=v===x.a;
+      else ok=num(v)===x.a;
+      const near=!ok&&x.m&&Number.isFinite(num(v))&&md(num(v),x.m)===x.a;
+      fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'✓ Correct':near?'Almost: your number is congruent to the answer, but the remainder must be between 0 and '+(x.m-1)+'.':'✗ Not yet. Try again, or open the solution.'};
+    li.querySelector('.btn').addEventListener('click',check);
+    f.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+    ol.appendChild(li)});
+})();
+</script>
+</body>
+</html>
