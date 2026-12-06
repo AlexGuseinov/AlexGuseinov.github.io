@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Prime numbers · Ali Huseynli</title>
+<meta name="description" content="Prime numbers from the beginning: finding a prime factor, the fundamental theorem of arithmetic, Euclid’s proof that there are infinitely many primes, the sieve of Eratosthenes, how many primes there are, and where primes are used, with pictures you can change, exercises and textbook references.">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+:root{
+  --serif:"STIX Two Text","STIXGeneral","Cambria Math","Cambria","Times New Roman",serif;
+  --ca:#1d5fa6;--caBg:#e8f0fa;
+  --cr:#b45309;--crBg:#fdf0e1;
+  --cq:#6d28d9;--cqBg:#f1ebfd;
+  --cg:#15803d;--cgBg:#e7f5ec;
+  --cw:#b42318;--cwBg:#fdecea;
+  --tick:#c9c6bc;
+  --s1:#1d5fa6;--s2:#b45309;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ca:#8ab8ee;--caBg:#1c2a3b;
+  --cr:#f0a35e;--crBg:#33261a;
+  --cq:#c4b0fa;--cqBg:#29223a;
+  --cg:#6fd394;--cgBg:#1a2e22;
+  --cw:#f19a90;--cwBg:#3a1f1c;
+  --tick:#45454b;
+  --s1:#4b8ee0;--s2:#d27c30;
+}}
+.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}
+.crumb a{color:var(--muted)}
+.lead{font-size:17px;color:var(--muted);margin:0 0 18px}
+var,.v{font-family:var(--serif);font-style:italic;font-size:1.08em}
+.up{font-family:var(--serif);font-style:normal;font-size:1.08em}
+.eq{font-family:var(--serif);font-size:19px;text-align:center;margin:14px 0;overflow-x:auto;white-space:nowrap;padding:2px 0}
+.eq var{font-size:1em}
+.eq.wr{white-space:normal;line-height:1.7}
+.nw1{white-space:nowrap}
+.ctoc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:0 0 8px}
+.ctoc b{font-size:14px}
+.ctoc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:28px;font-size:15px}
+.ctoc li{break-inside:avoid;margin:0 0 2px}
+@media (max-width:560px){.ctoc ol{columns:1}}
+main h2{scroll-margin-top:12px}
+main h2 .no{color:var(--faint);font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:10px 16px;margin:14px 0;background:var(--panel)}
+.box>.h{font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box.def{border-left-color:var(--ca)}.box.def>.h{color:var(--ca)}
+.box.thm{border-left-color:var(--cq)}.box.thm>.h{color:var(--cq)}
+.box.ex{border-left-color:var(--cg)}.box.ex>.h{color:var(--cg)}
+.box.warn{border-left-color:var(--cr);background:var(--crBg)}.box.warn>.h{color:var(--cr)}
+.box.hist{border-left-color:var(--faint)}.box.hist>.h{color:var(--muted)}
+.box.open{border-left-color:var(--cq);background:var(--cqBg)}.box.open>.h{color:var(--cq)}
+.box.read{border-left-color:var(--faint);background:transparent;font-size:15px}.box.read>.h{color:var(--muted)}
+.box.read ul{margin:0;padding-left:20px}
+.proof{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.proof b{font-style:italic;font-weight:600}
+.calc{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0;white-space:pre-wrap;line-height:1.55}
+@media (max-width:560px){.calc{font-size:12.5px;padding:8px 10px}}
+.calc.nw{white-space:pre;overflow-x:auto}
+.plist{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 2px}
+.plist span{min-width:30px;text-align:center;padding:2px 6px;border-radius:6px;background:var(--cgBg);color:var(--cg);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+table.tv{border-collapse:collapse;margin:10px auto;font-variant-numeric:tabular-nums;font-size:15px}
+table.tv th,table.tv td{padding:5px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tv th{font-size:13px;color:var(--muted);font-weight:600}
+@media (max-width:560px){table.tv{font-size:13px}table.tv th,table.tv td{padding:4px 6px}}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+.fig .fh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px 0}
+.fig .fh b{font-size:15px}
+.fig .fh span{font-size:13px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;font-size:14px}
+.ctl label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.ctl input[type=text]{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:150px}
+.ctl input:focus-visible,.btn:focus-visible,.seg button:focus-visible,.ex-q input:focus-visible,.ex-q select:focus-visible,.pk:focus-visible{outline:2px solid var(--ca);outline-offset:1px}
+.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ca);background:var(--caBg);border:1px solid color-mix(in srgb,var(--ca) 40%,var(--line));border-radius:999px;padding:5px 14px;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--ca) 16%,var(--panel))}
+.btn[disabled]{opacity:.45;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);padding:3px 12px;cursor:pointer}
+.seg button:hover{border-color:var(--ca);color:var(--ca)}
+.seg button.on{background:var(--caBg);border-color:color-mix(in srgb,var(--ca) 45%,var(--line));color:var(--ca);font-weight:600}
+.say{padding:10px 16px 14px;font-size:15px;border-top:1px solid var(--line);min-height:3.4em}
+.say .r{color:var(--cr);font-weight:600}.say .q{color:var(--cq);font-weight:600}.say .a{color:var(--ca);font-weight:600}.say .g{color:var(--cg);font-weight:700}
+.err{color:var(--cw)}
+svg text{font-family:var(--sans)}
+/* Figure 1: trial division */
+.tres{padding:2px 16px 6px;font-family:var(--serif);font-size:22px;overflow-x:auto;white-space:nowrap}
+.tlog{list-style:none;margin:0;padding:0 16px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.tlog li{padding:3px 0 3px 22px;position:relative;border-top:1px dashed var(--line)}
+.tlog li:first-child{border-top:0}
+.tlog li:before{content:"";position:absolute;left:4px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--tick)}
+.tlog li.hit:before{background:var(--cr)}
+.tlog li.end:before{background:var(--cg)}
+.tlog .m{color:var(--muted)}
+/* Figure 2: Euclid's machine */
+.pks{display:flex;flex-wrap:wrap;gap:5px;padding:0 16px 8px}
+.pk{font:inherit;font-size:14px;min-width:36px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.pk.on{background:var(--ca);border-color:var(--ca);color:var(--panel);font-weight:700}
+.mach{padding:2px 16px 8px;font-size:15px}
+.mach .big{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:4px 0;overflow-x:auto;white-space:pre;line-height:1.6}
+.mach .nf{display:inline-block;padding:0 6px;border-radius:5px;background:var(--cgBg);color:var(--cg);font-weight:700}
+/* Figure 3: sieve */
+.sv{padding:4px 16px 8px}
+.sv .grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:460px;margin:0 auto}
+.sv .c{position:relative;text-align:center;font-size:14px;line-height:28px;border-radius:6px;background:var(--bg);border:1px solid var(--line);font-variant-numeric:tabular-nums;transition:background-color .18s,color .18s,border-color .18s}
+.sv .c.one{color:var(--faint)}
+.sv .c.x{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--faint);background:transparent;border-color:transparent}
+.sv .c.cur{background:var(--crBg);border-color:color-mix(in srgb,var(--cr) 50%,var(--line));color:var(--cr);text-decoration:line-through}
+.sv .c.p{background:var(--cgBg);border-color:color-mix(in srgb,var(--cg) 45%,var(--line));color:var(--cg);font-weight:700}
+.sv .c.now{background:var(--ca);border-color:var(--ca);color:var(--panel);font-weight:700}
+@media (max-width:560px){.sv .c{font-size:12.5px;line-height:25px}.sv .grid{gap:2px}}
+/* Figure 4: chart */
+.chart{padding:0 16px 4px;position:relative}
+.chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;padding:4px 16px 0;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.45;color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.12);white-space:nowrap;opacity:0;transition:opacity .12s;font-variant-numeric:tabular-nums}
+.tip.on{opacity:1}
+.tip i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+/* exercises */
+.exs{counter-reset:ex;list-style:none;padding:0;margin:0}
+.ex-q{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 16px;margin:0 0 10px}
+.ex-q .t{margin:0 0 8px}
+.ex-q .t:before{counter-increment:ex;content:counter(ex) ". ";font-weight:700;color:var(--faint)}
+.ex-q .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ex-q input,.ex-q select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:140px}
+.ex-q .fb{font-size:14px;font-weight:600}
+.ex-q .fb.ok{color:var(--cg)}.ex-q .fb.no{color:var(--cw)}
+.ex-q details{margin-top:8px;font-size:15px}
+.ex-q summary{cursor:pointer;color:var(--ca);font-size:14px}
+@media (min-width:561px){.ex-q .calc{font-size:13.5px}}
+.sum{padding-left:20px}.sum li{margin:0 0 6px}
+.refs li{margin:0 0 8px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+@media (prefers-reduced-motion:reduce){.sv .c,.tip{transition:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <span class="name">Ali Huseynli</span>
+  <a href="../../">Home</a>
+  <a href="../../publications.html">Publications</a>
+  <a href="../" class="on">Teaching</a>
+</div></nav>
+
+<main class="wrap">
+<p class="crumb"><a href="../">Teaching</a> › <a href="../#maths">Mathematics</a> › Chapter 3</p>
+<h1>Prime numbers</h1>
+<p class="lead">The numbers that cannot be split into smaller factors. Every whole number is built from them in exactly one way, there are infinitely many of them, and they thin out in a pattern that took a century to prove. Public-key cryptography rests on the fact that multiplying primes is easy and splitting a product back into them is hard.</p>
+
+<nav class="ctoc" aria-label="Sections of this chapter"><b>In this chapter</b>
+<ol>
+  <li><a href="#primes">Primes and composite numbers</a></li>
+  <li><a href="#trial">Finding a prime factor</a></li>
+  <li><a href="#fta">The fundamental theorem of arithmetic</a></li>
+  <li><a href="#infinite">There are infinitely many primes</a></li>
+  <li><a href="#sieve">The sieve of Eratosthenes</a></li>
+  <li><a href="#counting">How many primes are there?</a></li>
+  <li><a href="#using">What the factorisation tells you</a></li>
+  <li><a href="#uses">Where it is used</a></li>
+  <li><a href="#exercises">Exercises</a></li>
+  <li><a href="#summary">Summary and further reading</a></li>
+</ol></nav>
+
+<h2 id="primes"><span class="no">1</span>Primes and composite numbers</h2>
+<p>Some numbers split into smaller factors: 12 = 3 · 4 and 35 = 5 · 7. Others do not: the only way to write 13 as a product of two positive whole numbers is 1 · 13. In <a href="gcd.html#divisors">Chapter 2</a> we called the numbers that divide <var>n</var> its divisors; the primes are the numbers with as few divisors as possible.</p>
+
+<div class="box def"><div class="h">Definition</div>
+<p>An integer <var>p</var> ≥ 2 is <b>prime</b> if its only positive divisors are 1 and <var>p</var>. An integer <var>n</var> ≥ 2 that is not prime is <b>composite</b>: it can be written as <var>n</var> = <var>a</var> · <var>b</var> with 1 &lt; <var>a</var>, <var>b</var> &lt; <var>n</var>. The number 1 is neither prime nor composite.</p>
+</div>
+
+<p>The 25 primes below 100:</p>
+<div class="plist" aria-label="The primes below 100"><span>2</span><span>3</span><span>5</span><span>7</span><span>11</span><span>13</span><span>17</span><span>19</span><span>23</span><span>29</span><span>31</span><span>37</span><span>41</span><span>43</span><span>47</span><span>53</span><span>59</span><span>61</span><span>67</span><span>71</span><span>73</span><span>79</span><span>83</span><span>89</span><span>97</span></div>
+<p>2 is the only even prime, because every other even number has the factor 2. After 2 and 3, every prime is one more or one less than a multiple of 6: the other numbers, 6<var>k</var>, 6<var>k</var> + 2, 6<var>k</var> + 3 and 6<var>k</var> + 4, are divisible by 2 or 3.</p>
+
+<div class="box warn"><div class="h">Why is 1 not a prime?</div>
+<p>Because of the theorem of Section 3: every number is a product of primes in exactly one way. If 1 were a prime, 6 = 2 · 3 = 1 · 2 · 3 = 1 · 1 · 2 · 3 = … would have endlessly many factorisations, and the theorem would need an exception in every statement. Some older books did count 1 as a prime; the modern definition leaves it out so that the theorem is clean.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="primes"></ul>
+</div>
+
+<h2 id="trial"><span class="no">2</span>Finding a prime factor</h2>
+<p>How do you decide whether a number is prime, and if it is not, how do you split it? The first step is to see that a composite number always has a <b>small</b> prime factor.</p>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>(1) Every integer <var>n</var> ≥ 2 has a prime divisor; in fact its smallest divisor larger than 1 is a prime.</p>
+<p>(2) If <var>n</var> is composite, it has a prime divisor <var>p</var> ≤ √<var>n</var>.</p>
+<div class="proof"><b>Why.</b> (1) Let <var>d</var> be the smallest divisor of <var>n</var> with <var>d</var> &gt; 1. If <var>d</var> were composite, <var>d</var> = <var>a</var><var>b</var> with 1 &lt; <var>a</var> &lt; <var>d</var>, and <var>a</var> would divide <var>d</var> and therefore <var>n</var>, a divisor larger than 1 and smaller than <var>d</var>. So <var>d</var> is prime. (2) Write <var>n</var> = <var>a</var><var>b</var> with 1 &lt; <var>a</var> ≤ <var>b</var>. Then <var>a</var> · <var>a</var> ≤ <var>a</var> · <var>b</var> = <var>n</var>, so <var>a</var> ≤ √<var>n</var>, and by (1) the smallest prime divisor of <var>a</var> is at most <var>a</var>.</div>
+</div>
+
+<p>This gives the oldest method of factoring, <b>trial division</b>: divide <var>n</var> by the primes 2, 3, 5, 7, … in turn. When a prime <var>p</var> divides, write <var>n</var> = <var>p</var> · <var>m</var> and continue with <var>m</var>, starting again from the same <var>p</var> (it may divide more than once). Stop as soon as <var>p</var>² is larger than what is left: by part (2), what is left is then 1 or a prime.</p>
+
+<div class="box ex"><div class="h">Examples</div>
+<p><b>91.</b> √91 ≈ 9.5, so the primes to try are 2, 3, 5 and 7. The first three do not divide 91, but 7 does: 91 = 7 · 13. What is left, 13, is smaller than 7² = 49, so it is prime, and 91 = 7 · 13.</p>
+<p><b>360.</b> 2 divides three times, then 3 twice, and 5 is left:</p>
+<div class="calc">360 = 2 · 180 = 2 · 2 · 90 = 2 · 2 · 2 · 45
+ 45 = 3 · 15 = 3 · 3 · 5
+360 = 2³ · 3² · 5</div>
+<p><b>997.</b> √997 ≈ 31.6. None of the 11 primes 2, 3, 5, …, 31 divides 997, so 997 is prime.</p>
+<p>91 is the classic number that “looks prime” and is not. The last example shows the cost: to prove a number prime, you must try <b>every</b> prime up to its square root.</p>
+</div>
+
+<figure class="fig" id="fig-trial">
+  <div class="fh"><b>Figure 1.</b><span>Trial division. Each prime is tried in turn until its square is larger than what is left.</span></div>
+  <div class="ctl">
+    <label>n <input type="text" inputmode="numeric" id="td-n" value="360"></label>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="360">360</button><button type="button" data-ex="91">91</button><button type="button" data-ex="997">997</button><button type="button" data-ex="123456789">123 456 789</button><button type="button" data-ex="4294967297">2³² + 1</button><button type="button" data-ex="999999999989">999 999 999 989</button></span>
+  </div>
+  <div class="tres" id="td-res"></div>
+  <ol class="tlog" id="td-log"></ol>
+  <div class="say" id="td-say" aria-live="polite"></div>
+</figure>
+
+<div class="box warn"><div class="h">Fine for small numbers, hopeless for large ones</div>
+<p>For a number of 12 digits, trial division needs at most 78 498 divisions (the primes below one million), a blink for a computer. For a number of 600 digits, the primes up to its square root number about 10<sup>297</sup>. A computer doing 10<sup>18</sup> divisions per second would need about 10<sup>279</sup> seconds; the universe is about 4 · 10<sup>17</sup> seconds old. Better factoring methods exist, but none is fast enough for such numbers, and RSA depends on exactly that (Section 8).</p>
+</div>
+
+<div class="box hist"><div class="h">History</div>
+<p>Pierre de Fermat noticed that 2<sup>1</sup> + 1 = 3, 2<sup>2</sup> + 1 = 5, 2<sup>4</sup> + 1 = 17, 2<sup>8</sup> + 1 = 257 and 2<sup>16</sup> + 1 = 65 537 are all prime, and in 1640 he wrote that he believed every number 2<sup>2<sup><var>k</var></sup></sup> + 1 is prime. In 1732 Leonhard Euler showed that the next one is not: 2<sup>32</sup> + 1 = 4 294 967 297 = 641 · 6 700 417. Trial division finds 641 after 116 primes; choose 2³² + 1 in Figure 1.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="trial"></ul>
+</div>
+
+<h2 id="fta"><span class="no">3</span>The fundamental theorem of arithmetic</h2>
+<p>Trial division always ends with a list of primes whose product is <var>n</var>. Could a different method end with a different list? No, and this is the most important fact about the integers.</p>
+
+<div class="box thm"><div class="h">Theorem (fundamental theorem of arithmetic)</div>
+<p>Every integer <var>n</var> ≥ 2 is a product of primes, <var>n</var> = <var>p</var><sub>1</sub> <var>p</var><sub>2</sub> ⋯ <var>p</var><sub><var>k</var></sub>, and this product is unique apart from the order of the factors. Collecting equal primes gives the <b>canonical form</b></p>
+<div class="eq wr"><span class="nw1"><var>n</var> = <var>p</var><sub>1</sub><sup><var>e</var><sub>1</sub></sup> · <var>p</var><sub>2</sub><sup><var>e</var><sub>2</sub></sup> ⋯ <var>p</var><sub><var>r</var></sub><sup><var>e</var><sub><var>r</var></sub></sup>,</span>   <span class="nw1"><var>p</var><sub>1</sub> &lt; <var>p</var><sub>2</sub> &lt; ⋯ &lt; <var>p</var><sub><var>r</var></sub>,</span>   <span class="nw1">all <var>e</var><sub><var>i</var></sub> ≥ 1.</span></div>
+<div class="proof"><b>Why it exists.</b> If <var>n</var> is prime, it is its own factorisation. Otherwise <var>n</var> = <var>a</var><var>b</var> with smaller factors; split each of them again if it is composite, and so on. Every split makes the factors smaller, and factors cannot go below 2, so the splitting stops, and then every factor is prime. (Written out carefully, this is a proof by induction; induction gets its own chapter later.)<br>
+<b>Why it is unique.</b> Suppose <var>p</var><sub>1</sub> <var>p</var><sub>2</sub> ⋯ <var>p</var><sub><var>k</var></sub> = <var>q</var><sub>1</sub> <var>q</var><sub>2</sub> ⋯ <var>q</var><sub><var>l</var></sub> with all factors prime. The prime <var>p</var><sub>1</sub> divides the right-hand side, so by Euclid’s lemma (<a href="gcd.html#consequences">Chapter 2, Section 6</a>), used again and again, it divides one of the <var>q</var><sub><var>j</var></sub>. A prime’s only divisors are 1 and itself, so <var>p</var><sub>1</sub> = <var>q</var><sub><var>j</var></sub>. Cancel it from both sides and repeat. If one side ran out of primes before the other, a product of primes would equal 1, which is impossible.</div>
+</div>
+
+<div class="box ex"><div class="h">Examples</div>
+<div class="calc">       360 = 2³ · 3² · 5
+      1001 = 7 · 11 · 13
+ 123456789 = 3² · 3607 · 3803
+      2026 = 2 · 1013        (1013 is prime)
+      2027 = 2027            (prime)</div>
+</div>
+
+<div class="box warn"><div class="h">Uniqueness is not automatic</div>
+<p>Look only at the numbers 1, 5, 9, 13, 17, 21, …, those that leave remainder 1 when divided by 4. A product of two such numbers is again such a number, so we can do arithmetic inside this set. Call a number of the set “prime in the set” if it is not a product of two smaller numbers of the set. Then 9, 21 and 49 are prime in the set (their ordinary factors 3 and 7 leave remainder 3, so they are outside), and</p>
+<div class="calc">441 = 9 · 49 = 21 · 21</div>
+<p>has two different factorisations. What goes wrong is Euclid’s lemma: 21 divides 9 · 49 but neither 9 nor 49. The lemma came from Bézout’s identity, which needs all the integers, negative ones and subtraction included. That is why the theorem above needs a proof.</p>
+</div>
+
+<div class="box hist"><div class="h">History</div>
+<p>Euclid’s <cite>Elements</cite> contains the two key steps: Book VII, Proposition 30 is Euclid’s lemma, and Book IX, Proposition 14 says that the smallest number measured by given primes is measured by no other prime. The theorem in the form above was first stated and proved by Gauss, in Article 16 of <cite>Disquisitiones Arithmeticae</cite> (1801), the book that also introduced congruences (<a href="modular.html#congruence">Chapter 1</a>).</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="fta"></ul>
+</div>
+
+<h2 id="infinite"><span class="no">4</span>There are infinitely many primes</h2>
+<p>Among 1 to 100 there are 25 primes, among 901 to 1000 only 14. Do they run out? Euclid answered this with one of the most famous proofs in mathematics.</p>
+
+<div class="box thm"><div class="h">Theorem (Euclid)</div>
+<p>There are infinitely many primes.</p>
+<div class="proof"><b>Why.</b> We show that no finite list of primes contains them all. Take any list <var>p</var><sub>1</sub>, <var>p</var><sub>2</sub>, …, <var>p</var><sub><var>k</var></sub> and form
+<span class="eq" style="display:block"><var>N</var> = <var>p</var><sub>1</sub> <var>p</var><sub>2</sub> ⋯ <var>p</var><sub><var>k</var></sub> + 1.</span>
+<var>N</var> ≥ 2, so it has a prime divisor <var>q</var> (Section 2). If <var>q</var> were one of the <var>p</var><sub><var>i</var></sub>, it would divide both <var>N</var> and the product <var>N</var> − 1, so it would divide their difference 1, which is impossible. So <var>q</var> is a prime that is not in the list.</div>
+</div>
+
+<div class="box warn"><div class="h">Careful: N itself need not be prime</div>
+<div class="calc">2 + 1 = 3                         prime
+2 · 3 + 1 = 7                     prime
+2 · 3 · 5 + 1 = 31                prime
+2 · 3 · 5 · 7 + 1 = 211           prime
+2 · 3 · 5 · 7 · 11 + 1 = 2311      prime
+2 · 3 · 5 · 7 · 11 · 13 + 1 = 30031 = 59 · 509</div>
+<p>The proof does not claim that <var>N</var> is prime, only that its prime factors are new. For the first six primes, <var>N</var> = 30031 is composite, and its factors 59 and 509 are indeed not in the list.</p>
+</div>
+
+<p>Run the argument yourself. Choose some primes; the figure multiplies them, adds 1, and factors the result. Every prime factor it finds is new. “Add the smallest new prime” repeats the step, starting from a list of your choice.</p>
+
+<figure class="fig" id="fig-euclid">
+  <div class="fh"><b>Figure 2.</b><span>Euclid’s argument as a machine: multiply the chosen primes, add 1, factor.</span></div>
+  <div class="pks" id="eu-pks" role="group" aria-label="Choose primes"></div>
+  <div class="ctl" style="padding-top:2px">
+    <button type="button" class="btn" id="eu-add">Add the smallest new prime</button>
+    <span class="seg" role="group" aria-label="Start from"><button type="button" data-ex="2">Start from 2</button><button type="button" data-ex="2,3,5,7,11,13">2 to 13</button><button type="button" data-ex="3,5">3 and 5</button></span>
+  </div>
+  <div class="mach" id="eu-out"></div>
+  <div class="say" id="eu-say" aria-live="polite"></div>
+</figure>
+
+<div class="box hist"><div class="h">History</div>
+<p>The theorem is Proposition 20 of Book IX of Euclid’s <cite>Elements</cite>, about 300 BC. Euclid phrases it without the word “infinite”: there are more primes than any given number of them. Starting from 2 and always adding the smallest new prime gives 2, 3, 7, 43, 13, 53, 5, 6 221 671, …, the Euclid–Mullin sequence; nobody knows whether every prime eventually appears in it.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="infinite"></ul>
+</div>
+
+<h2 id="sieve"><span class="no">5</span>The sieve of Eratosthenes</h2>
+<p>Trial division tests one number at a time. To list <b>all</b> primes up to a bound <var>N</var>, there is a much better method, more than 2000 years old.</p>
+
+<div class="box def"><div class="h">The sieve of Eratosthenes</div>
+<ol class="steps" style="margin:4px 0 0;padding-left:22px">
+  <li>Write down the numbers 2, 3, …, <var>N</var>.</li>
+  <li>The smallest number not yet crossed out is prime. Call it <var>p</var>.</li>
+  <li>Cross out the multiples of <var>p</var>, starting from <var>p</var>²: <var>p</var>², <var>p</var>² + <var>p</var>, <var>p</var>² + 2<var>p</var>, …</li>
+  <li>Go back to step 2 with the next number not crossed out. As soon as <var>p</var>² &gt; <var>N</var>, stop: every number not crossed out is prime.</li>
+</ol>
+</div>
+
+<p>Two details make it fast. Crossing out can start at <var>p</var>², because a smaller multiple <var>k</var><var>p</var> with <var>k</var> &lt; <var>p</var> has a prime factor smaller than <var>p</var> and is already crossed out. And the sieve can stop at √<var>N</var>, because by Section 2 every composite number up to <var>N</var> has a prime factor at most √<var>N</var>. Press Play.</p>
+
+<figure class="fig" id="fig-sieve">
+  <div class="fh"><b>Figure 3.</b><span>The sieve of Eratosthenes. Orange: the multiples being crossed out now. Green: primes.</span></div>
+  <div class="ctl">
+    <button type="button" class="btn" id="sv-play">▶ Play</button>
+    <button type="button" class="btn" id="sv-step">Next prime</button>
+    <button type="button" class="btn" id="sv-reset">Start again</button>
+    <span class="seg" role="group" aria-label="Up to"><button type="button" class="on" data-n="100">up to 100</button><button type="button" data-n="200">200</button><button type="button" data-n="400">400</button></span>
+  </div>
+  <div class="sv"><div class="grid" id="sv-grid"></div></div>
+  <div class="say" id="sv-say" aria-live="polite"></div>
+</figure>
+
+<div class="box hist"><div class="h">History</div>
+<p>The method is named after Eratosthenes of Cyrene (about 276–194 BC), head of the library of Alexandria, who is also remembered for measuring the circumference of the Earth. His own writings are lost; the sieve is known from the <cite>Introduction to Arithmetic</cite> of Nicomachus of Gerasa, written around AD 100. Refined versions of it are still the fastest way to list all primes up to a bound.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="sieve"></ul>
+</div>
+
+<h2 id="counting"><span class="no">6</span>How many primes are there?</h2>
+<p>There are infinitely many, but they become rarer. Write π(<var>x</var>) for the number of primes up to <var>x</var> (the letter π here has nothing to do with 3.14159…). So π(10) = 4, counting 2, 3, 5 and 7.</p>
+
+<table class="tv">
+  <thead><tr><th><var>x</var></th><th>π(<var>x</var>)</th><th><var>x</var> / ln <var>x</var></th><th>π(<var>x</var>) ÷ (<var>x</var> / ln <var>x</var>)</th></tr></thead>
+  <tbody>
+    <tr><td>10</td><td>4</td><td>4.3</td><td>0.921</td></tr>
+    <tr><td>100</td><td>25</td><td>21.7</td><td>1.151</td></tr>
+    <tr><td>1 000</td><td>168</td><td>144.8</td><td>1.161</td></tr>
+    <tr><td>10 000</td><td>1 229</td><td>1 085.7</td><td>1.132</td></tr>
+    <tr><td>100 000</td><td>9 592</td><td>8 685.9</td><td>1.104</td></tr>
+    <tr><td>1 000 000</td><td>78 498</td><td>72 382.4</td><td>1.084</td></tr>
+    <tr><td>10 000 000</td><td>664 579</td><td>620 420.7</td><td>1.071</td></tr>
+    <tr><td>100 000 000</td><td>5 761 455</td><td>5 428 681.0</td><td>1.061</td></tr>
+  </tbody>
+</table>
+
+<p>Here ln <var>x</var> is the natural logarithm. The last column creeps towards 1. That is the content of one of the great theorems of mathematics:</p>
+
+<div class="box thm"><div class="h">Prime number theorem</div>
+<p>π(<var>x</var>) ÷ (<var>x</var> / ln <var>x</var>) → 1 as <var>x</var> → ∞. In words: near a large number <var>x</var>, about one number in ln <var>x</var> is prime.</p>
+</div>
+
+<figure class="fig" id="fig-pi">
+  <div class="fh"><b>Figure 4.</b><span>The number of primes up to x, π(x), and the estimate x / ln x. Move along the chart to read the values.</span></div>
+  <div class="ctl" style="padding-bottom:4px"><span class="seg" role="group" aria-label="Range"><button type="button" data-x="100">up to 100</button><button type="button" class="on" data-x="1000">1000</button><button type="button" data-x="10000">10 000</button><button type="button" data-x="100000">100 000</button><button type="button" data-x="1000000">1 000 000</button></span></div>
+  <div class="legend"><span><i style="border-color:var(--s1)"></i>π(x), the number of primes up to x</span><span><i style="border-color:var(--s2);border-top-style:dashed"></i>x / ln x</span></div>
+  <div class="chart" id="pi-box"><svg id="pi-svg" role="img" aria-label="Chart of the prime counting function and x divided by ln x"></svg><div class="tip" id="pi-tip"></div></div>
+  <div class="say" id="pi-say" aria-live="polite"></div>
+</figure>
+
+<p>For cryptography this is good news. A 1024-bit number is about 2<sup>1024</sup>, and ln 2<sup>1024</sup> ≈ 710, so about one number in 710 of that size is prime, one in 355 if you only try odd numbers. Picking random odd numbers and testing each with a fast primality test (<a href="../crypto/demos/primality.html#mr">Miller–Rabin</a>) finds a prime after a few hundred tries.</p>
+
+<h3>Gaps</h3>
+<p>Primes can be very far apart. For any <var>n</var> ≥ 2, the <var>n</var> − 1 numbers</p>
+<div class="eq"><var>n</var>! + 2,  <var>n</var>! + 3,  …,  <var>n</var>! + <var>n</var></div>
+<p>are all composite, because <var>k</var> divides <var>n</var>! + <var>k</var> for each <var>k</var> from 2 to <var>n</var>. (Here <var>n</var>! = 1 · 2 · 3 ⋯ <var>n</var>.) For <var>n</var> = 5: 122 = 2 · 61, 123 = 3 · 41, 124 = 2² · 31, 125 = 5³. Below 100 the longest gap is from 89 to 97; below one million it is from 492 113 to 492 227, a gap of 114.</p>
+
+<div class="box open"><div class="h">Unsolved problems</div>
+<p><b>Twin primes.</b> Pairs of primes that differ by 2, such as 3 and 5, 11 and 13, or 71 and 73. There are 8 such pairs below 100. Are there infinitely many? Nobody knows. In 2013 Yitang Zhang proved that infinitely many pairs of primes differ by at most 70 million, and collaborative work soon brought that bound down to 246.</p>
+<p><b>Goldbach’s conjecture.</b> In a letter to Euler in 1742, Christian Goldbach suggested what is now stated as: every even number larger than 2 is the sum of two primes. For example 100 = 3 + 97 = 11 + 89 = 17 + 83 = 29 + 71 = 41 + 59 = 47 + 53. Computers have checked it for every even number up to 4 · 10<sup>18</sup>, but there is no proof.</p>
+</div>
+
+<div class="box hist"><div class="h">History</div>
+<p>Gauss, as a teenager in the 1790s, counted primes in tables and guessed that their density near <var>x</var> is about 1 / ln <var>x</var>. The prime number theorem was proved a century later, in 1896, independently by Jacques Hadamard and Charles de la Vallée Poussin, using complex analysis.</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="counting"></ul>
+</div>
+
+<h2 id="using"><span class="no">7</span>What the factorisation tells you</h2>
+<p>Once you know the canonical form of a number, many questions about it become bookkeeping with exponents.</p>
+
+<h3>All divisors, and how many there are</h3>
+<p>If <var>n</var> = <var>p</var><sub>1</sub><sup><var>e</var><sub>1</sub></sup> ⋯ <var>p</var><sub><var>r</var></sub><sup><var>e</var><sub><var>r</var></sub></sup>, then by uniqueness the divisors of <var>n</var> are exactly the numbers <var>p</var><sub>1</sub><sup><var>f</var><sub>1</sub></sup> ⋯ <var>p</var><sub><var>r</var></sub><sup><var>f</var><sub><var>r</var></sub></sup> with 0 ≤ <var>f</var><sub><var>i</var></sub> ≤ <var>e</var><sub><var>i</var></sub>. Each exponent <var>f</var><sub><var>i</var></sub> has <var>e</var><sub><var>i</var></sub> + 1 choices, so the number of divisors is</p>
+<div class="eq">τ(<var>n</var>) = (<var>e</var><sub>1</sub> + 1)(<var>e</var><sub>2</sub> + 1) ⋯ (<var>e</var><sub><var>r</var></sub> + 1).</div>
+<div class="box ex"><div class="h">Example</div>
+<p>360 = 2³ · 3² · 5, so τ(360) = 4 · 3 · 2 = 24. The divisors are 2<sup><var>a</var></sup> · 3<sup><var>b</var></sup> · 5<sup><var>c</var></sup> with <var>a</var> ∈ {0, 1, 2, 3}, <var>b</var> ∈ {0, 1, 2}, <var>c</var> ∈ {0, 1}. Type 360 into Figure 1 of <a href="gcd.html#gcd">Chapter 2</a> to see all 24.</p>
+</div>
+
+<h3>gcd and lcm</h3>
+<p>As in <a href="gcd.html#gcd">Chapter 2</a>: the gcd takes every common prime with the smaller exponent, the lcm takes every prime with the larger one. This only works because the factorisation is unique.</p>
+
+<h3>Squares and √2</h3>
+<p>A number is a perfect square exactly when every exponent in its canonical form is even, since squaring doubles every exponent. This gives a short proof of a fact the Greeks already knew:</p>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>√2 is irrational: it is not a fraction <var>a</var> / <var>b</var> of whole numbers.</p>
+<div class="proof"><b>Why.</b> If √2 = <var>a</var> / <var>b</var>, then <var>a</var>² = 2<var>b</var>². Count the factors 2 on each side. In <var>a</var>² the prime 2 appears an even number of times (twice as often as in <var>a</var>), and in 2<var>b</var>² an odd number of times (once more than an even number). By uniqueness of the factorisation, the two sides cannot be equal. The same argument shows that √<var>n</var> is irrational whenever <var>n</var> is not a perfect square.</div>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="using"></ul>
+</div>
+
+<h2 id="uses"><span class="no">8</span>Where it is used</h2>
+
+<h3>RSA: easy one way, hard the other</h3>
+<p>An RSA key starts with two random primes <var>p</var> and <var>q</var> of about 300 digits each (found as in Section 6), and publishes their product <var>n</var> = <var>p</var><var>q</var>. Multiplying takes a computer microseconds. Undoing it, finding <var>p</var> and <var>q</var> from <var>n</var>, would break the key, and nobody knows how to do that for numbers of this size. In 2020 a team of researchers factored the 250-digit challenge number RSA-250 using about 2700 years of computer time (spread over many machines); current keys of 2048 bits have 617 digits. Large quantum computers running Shor’s algorithm would change this, which is why new public-key methods are being introduced (see <a href="../crypto/demos/lattice.html#lwe">lattices and LWE</a>). See <a href="../crypto/demos/rsa.html#ov">RSA step by step</a> for the whole scheme.</p>
+
+<h3>The largest known primes</h3>
+<p>The record primes are <b>Mersenne numbers</b> 2<sup><var>p</var></sup> − 1, because for them there is a special fast test (the Lucas–Lehmer test). Since 1996 a volunteer project, GIMPS (the Great Internet Mersenne Prime Search), has run this test on thousands of computers. As of December 2026 the largest known prime is 2<sup>136 279 841</sup> − 1, found by a GIMPS volunteer in October 2024. Written out, it has 41 024 320 digits. Euclid’s theorem guarantees that there are larger ones; nobody has found one yet.</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="uses"></ul>
+</div>
+
+<h2 id="exercises"><span class="no">9</span>Exercises</h2>
+<p>Type your answer and press Check. Each exercise has a worked solution to open when you are done. The figures are allowed.</p>
+<ol class="exs" id="exs"></ol>
+
+<h2 id="summary"><span class="no">10</span>Summary and further reading</h2>
+<ul class="sum">
+  <li>A prime is an integer <var>p</var> ≥ 2 whose only positive divisors are 1 and <var>p</var>; 1 is not a prime.</li>
+  <li>A composite number <var>n</var> has a prime factor at most √<var>n</var>, so trial division up to √<var>n</var> decides primality, but it is far too slow for large numbers.</li>
+  <li>Fundamental theorem of arithmetic: every <var>n</var> ≥ 2 is a product of primes in exactly one way; uniqueness rests on Euclid’s lemma.</li>
+  <li>There are infinitely many primes: <var>p</var><sub>1</sub> ⋯ <var>p</var><sub><var>k</var></sub> + 1 always has a prime factor outside the list.</li>
+  <li>The sieve of Eratosthenes lists all primes up to <var>N</var>, crossing out multiples of each prime <var>p</var> ≤ √<var>N</var> from <var>p</var>² on.</li>
+  <li>π(<var>x</var>) is about <var>x</var> / ln <var>x</var> (prime number theorem); twin primes and Goldbach’s conjecture are still open.</li>
+  <li>From the canonical form you can read off all divisors, their number τ(<var>n</var>), the gcd and lcm, and whether <var>n</var> is a square.</li>
+</ul>
+<p>Next in this series: linear congruences and the Chinese remainder theorem.</p>
+
+<h3>Books</h3>
+<ol class="refs" id="booklist"></ol>
+
+<nav class="pager"><a href="gcd.html">← The gcd and Euclid’s algorithm</a><a href="../#maths">All maths chapters →</a></nav>
+</main>
+
+<footer class="wrap">© 2026 Ali Huseynli</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const fmt=x=>{const s=String(x);const neg=s[0]==='-';const d=neg?s.slice(1):s;const g=d.length>4?d.replace(/\B(?=(\d{3})+(?!\d))/g,' '):d;return (neg?'−':'')+g};
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=e=>String(e).split('').map(c=>SUP[c]).join('');
+const SVGNS='http://www.w3.org/2000/svg';
+const mk=(p,t,a)=>{const e=document.createElementNS(SVGNS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+
+/* one sieve for the whole page: primes up to 3 200 000 */
+const LIM=3200000,COMP=new Uint8Array(LIM+1);COMP[0]=COMP[1]=1;
+for(let i=2;i*i<=LIM;i++)if(!COMP[i])for(let j=i*i;j<=LIM;j+=i)COMP[j]=1;
+const PR=[];for(let i=2;i<=LIM;i++)if(!COMP[i])PR.push(i);
+/* factor n ≤ 10^13 (exact in doubles) by trial division; returns [primes...] and the number of trials */
+function factor(n){const f=[];let m=n,tries=0;for(const p of PR){if(p*p>m)break;tries++;while(m%p===0){f.push(p);m/=p}}if(m>1)f.push(m);return{f,tries}}
+const canon=f=>{const c=[];f.forEach(p=>{const l=c[c.length-1];if(l&&l[0]===p)l[1]++;else c.push([p,1])});return c};
+const showC=(f,html)=>canon(f).map(([p,e])=>fmt(p)+(e>1?(html?'<sup>'+e+'</sup>':sup(e)):'')).join(' · ');
+
+/* ---------- books ---------- */
+const BOOKS={
+  euclid:'Euclid, <cite>Elements</cite>, about 300 BC, Books VII and IX. English translation by Thomas L. Heath, Cambridge University Press, 1908; Dover, 1956. <a href="http://mathcs.clarku.edu/~djoyce/elements/bookIX/propIX20.html" target="_blank" rel="noopener">Online edition by David E. Joyce</a>.',
+  burton:'David M. Burton, <cite>Elementary Number Theory</cite>, 7th ed., McGraw-Hill, 2011.',
+  rosen:'Kenneth H. Rosen, <cite>Elementary Number Theory and Its Applications</cite>, 6th ed., Pearson, 2011.',
+  stein:'William Stein, <cite>Elementary Number Theory: Primes, Congruences, and Secrets. A Computational Approach</cite>, Springer, 2009. <a href="https://wstein.org/ent/" target="_blank" rel="noopener">Free online</a>.',
+  shoup:'Victor Shoup, <cite>A Computational Introduction to Number Theory and Algebra</cite>, 2nd ed., Cambridge University Press, 2008. <a href="https://shoup.net/ntb/" target="_blank" rel="noopener">Free online</a>.',
+  gkp:'Ronald L. Graham, Donald E. Knuth, Oren Patashnik, <cite>Concrete Mathematics</cite>, 2nd ed., Addison-Wesley, 1994.'
+};
+const SHORT={euclid:'Euclid, Elements',burton:'Burton',rosen:'Rosen',stein:'Stein',shoup:'Shoup',gkp:'Graham, Knuth, Patashnik'};
+const REFS={
+  primes:[['burton','§3.1 The Fundamental Theorem of Arithmetic'],['rosen','§3.1 Prime Numbers'],['stein','§1.1.1 Primes'],['shoup','§1.1 Divisibility and primality']],
+  trial:[['stein','§1.1.3 Numbers Factor as Products of Primes'],['shoup','§1.1 Divisibility and primality']],
+  fta:[['euclid','Book VII, Proposition 30, and Book IX, Proposition 14'],['burton','§3.1 The Fundamental Theorem of Arithmetic'],['rosen','§3.5 The Fundamental Theorem of Arithmetic'],['stein','§1.1.4 The Fundamental Theorem of Arithmetic'],['shoup','§1.1 Divisibility and primality (Theorem 1.3)'],['gkp','§4.2 Primes']],
+  infinite:[['euclid','Book IX, Proposition 20'],['stein','§1.2.1 There Are Infinitely Many Primes'],['shoup','§1.3 Some consequences of unique factorization (Theorem 1.11)'],['gkp','§4.3 Prime Examples']],
+  sieve:[['burton','§3.2 The Sieve of Eratosthenes'],['stein','§1.2.2 Enumerating Primes'],['shoup','§5.4 The sieve of Eratosthenes']],
+  counting:[['rosen','§3.2 The Distribution of Primes'],['stein','§1.2.5 How Many Primes are There?'],['shoup','§5.1 Chebyshev’s theorem on the density of primes and §5.5 The prime number theorem … and beyond'],['burton','§3.3 The Goldbach Conjecture']],
+  using:[['burton','§3.1 The Fundamental Theorem of Arithmetic'],['shoup','§1.3 Some consequences of unique factorization'],['gkp','§4.2 Primes']],
+  uses:[['stein','§1.2.3 The Largest Known Prime']]
+};
+document.querySelectorAll('[data-refs]').forEach(ul=>{ul.innerHTML=REFS[ul.dataset.refs].map(([b,s])=>'<li>'+SHORT[b]+', '+s+'</li>').join('')});
+$('booklist').innerHTML=['euclid','burton','rosen','stein','shoup','gkp'].map(k=>'<li>'+BOOKS[k]+'</li>').join('');
+
+/* ---------- Figure 1: trial division ---------- */
+(()=>{
+  const res=$('td-res'),log=$('td-log'),say=$('td-say'),inp=$('td-n');
+  const list=a=>a.length<=6?a.map(fmt).join(', '):`${fmt(a[0])}, ${fmt(a[1])}, ${fmt(a[2])}, …, ${fmt(a[a.length-1])} (${fmt(a.length)} primes)`;
+  function render(){
+    const s=inp.value.trim().replace(/[\s _ ]/g,'');
+    if(!/^\d+$/.test(s)||s.length>13||+s<2||+s>1e12){res.textContent='';log.innerHTML='';say.innerHTML='<span class="err">Type a whole number from 2 to 10¹² (one million million).</span>';return}
+    const n=+s;let m=n,tries=0,miss=[];const rows=[];
+    for(const p of PR){
+      if(p*p>m){rows.push({miss,stop:p});break}
+      tries++;let hit=false;
+      while(m%p===0){if(!hit&&miss.length){rows.push({miss,at:m});miss=[]}hit=true;rows.push({p,from:m,to:m/p});m/=p}
+      if(!hit)miss.push(p)}
+    const f=factor(n).f;
+    res.innerHTML=f.length===1?`${fmt(n)} is prime`:`${fmt(n)} = ${showC(f,true)}`;
+    let h='',shown=0;const MAX=14;
+    for(const r of rows){
+      if(shown>=MAX){h+=`<li class="m">… ${rows.length-shown} more steps</li>`;break}
+      if(r.stop!==undefined){
+        if(r.miss.length)h+=`<li class="m">${list(r.miss)} do${r.miss.length===1?'es':''} not divide ${fmt(m)}</li>`;
+        h+=m===1?`<li class="end">Nothing is left. Done.</li>`:`<li class="end">Stop: the next prime is ${fmt(r.stop)}, and ${fmt(r.stop)}² = ${fmt(r.stop*r.stop)} &gt; ${fmt(m)}. So ${fmt(m)} is prime.</li>`;break}
+      if(r.p===undefined){h+=`<li class="m">${list(r.miss)} do${r.miss.length===1?'es':''} not divide ${fmt(r.at)}</li>`}
+      else h+=`<li class="hit"><b>${fmt(r.p)}</b> divides: ${fmt(r.from)} = ${fmt(r.p)} · ${fmt(r.to)}</li>`;
+      shown++}
+    log.innerHTML=h;
+    const sq=Math.sqrt(n);
+    let t=f.length===1?`No prime up to √${fmt(n)} ≈ ${fmt(sq<100?sq.toFixed(1):Math.floor(sq))} divides ${fmt(n)}, so it is <span class="g">prime</span>. `:`The factorisation is <span class="g">${fmt(n)} = ${showC(f,true)}</span>. `;
+    t+=tries===1?'Only one prime had to be tried.':`${fmt(tries)} primes had to be tried`+(tries>=1000?'; a computer does this in a moment.':'.');
+    say.innerHTML=t}
+  document.querySelectorAll('#fig-trial .seg button').forEach(b=>b.addEventListener('click',()=>{inp.value=b.dataset.ex;render()}));
+  inp.addEventListener('input',render);
+  render();
+})();
+
+/* ---------- Figure 2: Euclid's machine ---------- */
+(()=>{
+  const pks=$('eu-pks'),out=$('eu-out'),say=$('eu-say');
+  const base=PR.slice(0,16);let extra=[],chosen=new Set([2,3,5,7,11,13]);
+  function chips(){
+    const all=[...base,...extra.filter(p=>!base.includes(p))].sort((a,b)=>a-b);
+    pks.innerHTML=all.map(p=>`<button type="button" class="pk${chosen.has(p)?' on':''}" data-p="${p}" aria-pressed="${chosen.has(p)}">${fmt(p)}</button>`).join('')}
+  let next=null;
+  function render(){
+    chips();
+    const L=[...chosen].sort((a,b)=>a-b);
+    if(!L.length){out.innerHTML='';say.innerHTML='Choose at least one prime above.';$('eu-add').disabled=true;next=null;return}
+    const P=L.reduce((a,p)=>a*BigInt(p),1n),N=P+1n;
+    let h=`<div class="big">${L.map(fmt).join(' · ')} = ${fmt(P)}\nN = ${fmt(P)} + 1 = ${fmt(N)}</div>`;
+    let s;
+    if(N<=10n**13n){
+      const f=factor(Number(N)).f,c=canon(f);next=f[0];
+      h+=`<div>N = ${f.length===1?'<span class="nf">'+fmt(N)+'</span>, a prime':c.map(([p,e])=>`<span class="nf">${fmt(p)}</span>${e>1?'<sup>'+e+'</sup>':''}`).join(' · ')}</div>`;
+      const fresh=c.every(([p])=>!chosen.has(p));
+      s=`Divided by any prime of the list, N leaves remainder 1 (it is one more than a multiple of each). So its prime factor${c.length===1?' ':'s '}${c.map(([p])=>fmt(p)).join(' and ')} ${c.length===1?'is':'are'} not in the list${fresh?'':' <span class="err">(check failed)</span>'}`+(f.length===1?'. Here N itself happens to be prime.':'. N itself is not prime: the argument only needs its factors to be new.');
+      $('eu-add').disabled=false}
+    else{next=null;h+=`<div>N has ${String(N).length} digits, too many to factor on this page.</div>`;
+      s='We cannot show its factors here, but the argument does not need them: whatever they are, none of them is in your list, because N leaves remainder 1 when divided by each prime of the list.';$('eu-add').disabled=true}
+    out.innerHTML=h;say.innerHTML=s}
+  pks.addEventListener('click',e=>{const b=e.target.closest('.pk');if(!b)return;const p=+b.dataset.p;chosen.has(p)?chosen.delete(p):chosen.add(p);render()});
+  $('eu-add').addEventListener('click',()=>{if(next===null)return;chosen.add(next);if(!base.includes(next))extra.push(next);render()});
+  document.querySelectorAll('#fig-euclid .seg button').forEach(b=>b.addEventListener('click',()=>{chosen=new Set(b.dataset.ex.split(',').map(Number));extra=[];render()}));
+  render();
+})();
+
+/* ---------- Figure 3: sieve of Eratosthenes ---------- */
+(()=>{
+  const grid=$('sv-grid'),say=$('sv-say');let N=100,cells=[],state=null,raf=0,anim=null;
+  function reset(){
+    cancelAnimationFrame(raf);raf=0;anim=null;$('sv-play').textContent='▶ Play';
+    grid.innerHTML='';cells=[null];
+    for(let k=1;k<=N;k++){const d=document.createElement('div');d.className='c'+(k===1?' one':'');d.textContent=k;grid.appendChild(d);cells.push(d)}
+    state={crossed:new Uint8Array(N+1),primes:[],p:1,done:false};
+    $('sv-step').disabled=false;
+    say.innerHTML=`The numbers 1 to ${N}. 1 is not a prime and is left out. Press Play, or Next prime to go one prime at a time.`}
+  function nextP(){let p=state.p+1;while(p<=N&&state.crossed[p])p++;return p}
+  function finish(){
+    for(let k=2;k<=N;k++)if(!state.crossed[k]){cells[k].className='c p'}
+    state.done=true;$('sv-step').disabled=true;$('sv-play').textContent='▶ Play';
+    const cnt=[...Array(N-1)].reduce((a,_,i)=>a+(state.crossed[i+2]?0:1),0),q=state.p,nq=nextP();
+    say.innerHTML=`The next number not crossed out is ${nq}, and ${nq}² = ${nq*nq} &gt; ${N}, so we can stop: every composite number up to ${N} has a prime factor at most √${N} ${Number.isInteger(Math.sqrt(N))?'= '+Math.sqrt(N):'≈ '+Math.sqrt(N).toFixed(1)}, and those have all been used. The <span class="g">${cnt} numbers left are the primes up to ${N}</span>.`}
+  function settle(){cells.forEach((c,k)=>{if(c&&c.classList.contains('cur')){c.className='c x'}if(c&&c.classList.contains('now')){c.className='c p'}})}
+  function pass(p,instant){
+    settle();
+    const mult=[];for(let m=p*p;m<=N;m+=p)mult.push(m);
+    const fresh=mult.filter(m=>!state.crossed[m]).length;
+    cells[p].className='c now';state.p=p;state.primes.push(p);
+    const txt=`<span class="a">${p}</span> is not crossed out, so it is prime. Cross out its multiples from ${p}² = ${p*p}: ${mult.slice(0,4).join(', ')}${mult.length>4?', …, '+mult[mult.length-1]:''} (${mult.length} number${mult.length===1?'':'s'}, ${fresh} of them not crossed out before).`;
+    say.innerHTML=txt;
+    if(instant){mult.forEach(m=>{state.crossed[m]=1;cells[m].className='c cur'});return Promise.resolve()}
+    return new Promise(res=>{
+      const per=Math.min(140,2200/Math.max(1,mult.length));let i=0,t0=performance.now();
+      const step=now=>{if(!anim){res(false);return}
+        state.cur=mult;
+        while(i<mult.length&&now-t0>=(i+1)*per){const m=mult[i];state.crossed[m]=1;cells[m].className='c cur';i++}
+        if(i>=mult.length&&now-t0>=mult.length*per+450){state.cur=null;res(true);return}
+        raf=requestAnimationFrame(step)};
+      raf=requestAnimationFrame(step)})}
+  async function play(){
+    if(state.done)reset();
+    if(RM.matches){while(true){const p=nextP();if(p*p>N)break;await pass(p,true)}settle();finish();return}
+    anim={};$('sv-play').textContent='■ Stop';
+    while(anim){const p=nextP();if(p*p>N){settle();finish();anim=null;return}
+      const ok=await pass(p,false);if(!ok)return}}
+  function stop(){cancelAnimationFrame(raf);raf=0;anim=null;$('sv-play').textContent='▶ Play';
+    if(state.cur){state.cur.forEach(m=>{if(!state.crossed[m]){state.crossed[m]=1;cells[m].className='c cur'}});state.cur=null}}
+  function step(){if(anim){stop()}if(state.done)return;const p=nextP();if(p*p>N){settle();finish();return}pass(p,true)}
+  $('sv-play').addEventListener('click',()=>{anim?stop():play()});
+  $('sv-step').addEventListener('click',step);
+  $('sv-reset').addEventListener('click',reset);
+  document.querySelectorAll('#fig-sieve .seg button').forEach(b=>b.addEventListener('click',()=>{N=+b.dataset.n;document.querySelectorAll('#fig-sieve .seg button').forEach(x=>x.classList.toggle('on',x===b));reset()}));
+  reset();
+})();
+
+/* ---------- Figure 4: π(x) and x / ln x ---------- */
+(()=>{
+  const svg=$('pi-svg'),tip=$('pi-tip'),say=$('pi-say'),box=$('pi-box');
+  const XM=1000000,PI=new Int32Array(XM+1);for(let i=2,c=0;i<=XM;i++){if(!COMP[i])c++;PI[i]=c}
+  // the picture is drawn at the box's real width, so one unit is one screen pixel and the labels keep their size on phones
+  let W=640,H=300,pw=0,ph=0,lastW=0;const ml=58,mr=16,mt=14,mb=34;
+  let X=1000,sx,sy,ymax;
+  const nice=v=>{const e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e};
+  let ystep=1;
+  const est=x=>x/Math.log(x);
+  function draw(){
+    lastW=box.clientWidth;W=Math.max(280,Math.round(lastW-32));H=W<500?230:300;pw=W-ml-mr;ph=H-mt-mb;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    svg.textContent='';
+    const raw=Math.max(PI[X],est(X))*1.04;ystep=nice(raw/4);ymax=Math.ceil(raw/ystep)*ystep;
+    sx=x=>ml+x/X*pw;sy=y=>mt+ph-y/ymax*ph;
+    const g=mk(svg,'g',{});
+    for(let v=0;v<=ymax+1e-9;v+=ystep){const y=sy(v);mk(g,'line',{x1:ml,y1:y,x2:W-mr,y2:y,stroke:'var(--line)','stroke-width':1});const t=mk(g,'text',{x:ml-8,y:y+4,'text-anchor':'end','font-size':12,fill:'var(--muted)'});t.textContent=fmt(Math.round(v))}
+    const nx=W<500?2:5;
+    for(let i=0;i<=nx;i++){const v=X*i/nx,x=sx(v);const t=mk(g,'text',{x,y:H-mb+18,'text-anchor':i===0?'start':i===nx?'end':'middle','font-size':12,fill:'var(--muted)'});t.textContent=fmt(Math.round(v));mk(g,'line',{x1:x,y1:mt+ph,x2:x,y2:mt+ph+4,stroke:'var(--faint)'})}
+    mk(g,'line',{x1:ml,y1:mt+ph,x2:W-mr,y2:mt+ph,stroke:'var(--faint)','stroke-width':1});
+    // π(x): exact steps when few, sampled otherwise
+    let d=`M${sx(0)},${sy(0)}`;
+    if(X<=2000){let c=0;for(let x=2;x<=X;x++){if(PI[x]!==c){d+=`H${sx(x).toFixed(2)}V${sy(PI[x]).toFixed(2)}`;c=PI[x]}}d+=`H${sx(X)}`}
+    else{const S=900;for(let i=1;i<=S;i++){const x=Math.round(X*i/S);d+=`L${sx(x).toFixed(2)},${sy(PI[x]).toFixed(2)}`}}
+    mk(svg,'path',{d,fill:'none',stroke:'var(--s1)','stroke-width':2,'stroke-linejoin':'round'});
+    let e='';const S2=300;for(let i=0;i<=S2;i++){const x=Math.max(2.5,X*i/S2);e+=(i?'L':'M')+sx(x).toFixed(2)+','+sy(est(x)).toFixed(2)}
+    mk(svg,'path',{d:e,fill:'none',stroke:'var(--s2)','stroke-width':2,'stroke-dasharray':'6 4'});
+    const a=PI[X],b=est(X),above=a>=b;
+    const halo={stroke:'var(--panel)','stroke-width':4,'paint-order':'stroke','stroke-linejoin':'round'};
+    const l1=mk(svg,'text',{x:W-mr-4,y:sy(a)+(above?-9:18),'text-anchor':'end','font-size':12,'font-weight':600,fill:'var(--ink)',...halo});l1.textContent=`π(x) = ${fmt(a)}`;
+    const l2=mk(svg,'text',{x:W-mr-4,y:sy(b)+(above?22:-9),'text-anchor':'end','font-size':12,fill:'var(--muted)',...halo});l2.textContent=`x / ln x ≈ ${fmt(Math.round(b))}`;
+    svg.cross=mk(svg,'g',{style:'display:none'});
+    mk(svg.cross,'line',{x1:0,y1:mt,x2:0,y2:mt+ph,stroke:'var(--faint)','stroke-width':1});
+    svg.d1=mk(svg.cross,'circle',{r:4,fill:'var(--s1)',stroke:'var(--panel)','stroke-width':2});
+    svg.d2=mk(svg.cross,'circle',{r:4,fill:'var(--s2)',stroke:'var(--panel)','stroke-width':2});
+    say.innerHTML=`Up to ${fmt(X)} there are <b>${fmt(a)}</b> primes, and ${fmt(X)} / ln ${fmt(X)} ≈ ${fmt(Math.round(b))}, a ratio of ${(a/b).toFixed(3)}. On average one number in ${(X/a).toFixed(1)} is prime here; compare ln ${fmt(X)} ≈ ${Math.log(X).toFixed(1)}. From 1000 on, the ratio goes down slowly towards 1 as the range grows, which is what the prime number theorem says.`}
+  function hover(ev){
+    const r=svg.getBoundingClientRect(),k=W/r.width,px=(ev.clientX-r.left)*k;
+    if(px<ml||px>W-mr){leave();return}
+    const x=Math.max(2,Math.min(X,Math.round((px-ml)/pw*X))),a=PI[x],b=est(x),cx=sx(x);
+    svg.cross.style.display='';svg.cross.firstChild.setAttribute('x1',cx);svg.cross.firstChild.setAttribute('x2',cx);
+    svg.d1.setAttribute('cx',cx);svg.d1.setAttribute('cy',sy(a));svg.d2.setAttribute('cx',cx);svg.d2.setAttribute('cy',sy(b));
+    tip.innerHTML=`<b>x = ${fmt(x)}</b><br><i style="border-color:var(--s1)"></i>π(x) = ${fmt(a)}<br><i style="border-color:var(--s2);border-top-style:dashed"></i>x / ln x ≈ ${fmt(b<100?b.toFixed(1):Math.round(b))}<br><span style="color:var(--muted)">ratio ${(a/b).toFixed(3)}</span>`;
+    tip.classList.add('on');
+    const bx=box.getBoundingClientRect(),tw=tip.offsetWidth,left=ev.clientX-bx.left+14;
+    tip.style.left=Math.min(left,bx.width-tw-8)+'px';tip.style.top=Math.max(4,ev.clientY-bx.top-tip.offsetHeight-10)+'px'}
+  function leave(){tip.classList.remove('on');if(svg.cross)svg.cross.style.display='none'}
+  svg.addEventListener('pointermove',hover);svg.addEventListener('pointerdown',hover);svg.addEventListener('pointerleave',leave);
+  document.querySelectorAll('#fig-pi .seg button').forEach(b=>b.addEventListener('click',()=>{X=+b.dataset.x;document.querySelectorAll('#fig-pi .seg button').forEach(x=>x.classList.toggle('on',x===b));leave();draw()}));
+  let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(box.clientWidth!==lastW){leave();draw()}},150)});
+  draw();
+})();
+
+/* ---------- Exercises ---------- */
+(()=>{
+  const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/[\s ]/g,'');return /^-?\d+$/.test(s)?Number(s):NaN};
+  const SUPR={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+  // a product like "7·11·13", "2^3*3^2*5" or "2³ × 3² × 5" → sorted list of primes with repetition
+  const prod=s=>{s=String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'^'+m.split('').map(c=>SUPR[c]).join('')).replace(/\s+/g,'');
+    const parts=s.split(/[·*×x⋅.]/i);const out=[];for(const t of parts){const m=t.match(/^(\d+)(?:\^(\d+))?$/);if(!m)return null;const p=+m[1],e=m[2]?+m[2]:1;if(e>20)return null;for(let i=0;i<e;i++)out.push(p)}return out.sort((a,b)=>a-b)};
+  const EX=[
+    {q:'Is 221 prime?',yn:true,a:'no',sol:'No. √221 ≈ 14.9, so try the primes 2, 3, 5, 7, 11, 13. The first five do not divide 221, but 13 does: 221 = 13 · 17.'},
+    {q:'What is the smallest prime factor of 437?',a:19,sol:'√437 ≈ 20.9. The primes 2, 3, 5, 7, 11, 13 and 17 do not divide 437; 19 does: 437 = 19 · 23.'},
+    {q:'Write 1001 as a product of primes (for example 2·3·5, or 2^3·5).',prod:[7,11,13],sol:'1001 is odd, its digit sum 2 is not divisible by 3, and it does not end in 0 or 5. 7 divides it: 1001 = 7 · 143. Then 143 = 11 · 13. So 1001 = 7 · 11 · 13.'},
+    {q:'To prove that 997 is prime by trial division, what is the largest prime you have to try?',a:31,sol:'√997 ≈ 31.58. A composite 997 would have a prime factor at most 31.58, so it is enough to try the primes up to 31. The next prime, 37, has 37² = 1369 &gt; 997.'},
+    {q:'How many primes are there up to 50? That is, what is π(50)?',a:15,sol:'2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47: fifteen primes. (Run the sieve in Figure 3 and count the green numbers up to 50.)'},
+    {q:'Is 2 · 3 · 5 · 7 · 11 · 13 + 1 = 30031 prime?',yn:true,a:'no',sol:'No: 30031 = 59 · 509. Euclid’s proof only says that its prime factors are not among 2, 3, 5, 7, 11, 13, and indeed 59 and 509 are not.'},
+    {q:'How many positive divisors does 1000 have?',a:16,sol:'1000 = 2³ · 5³, so τ(1000) = (3 + 1)(3 + 1) = 16. The divisors are 2<sup>a</sup> · 5<sup>b</sup> with a, b ∈ {0, 1, 2, 3}.'},
+    {q:'Compute gcd(2³ · 3² · 7, 2² · 3⁵ · 5).',a:36,sol:'The common primes are 2 and 3. Take the smaller exponents: 2² and 3². So the gcd is 2² · 3² = 4 · 9 = 36. (7 and 5 appear in only one of the numbers.)'},
+    {q:'In how many ways can 60 be written as a sum of two primes, if the order does not matter?',a:6,sol:'Try each prime p ≤ 30 and check whether 60 − p is prime: 60 = 7 + 53 = 13 + 47 = 17 + 43 = 19 + 41 = 23 + 37 = 29 + 31. The others fail: 60 − 2 = 58, 60 − 3 = 57 = 3 · 19, 60 − 5 = 55, 60 − 11 = 49. So there are 6 ways.'},
+    {q:'The numbers n² − n + 41 are prime for n = 1, 2, 3, … for a long time. What is the smallest n ≥ 1 for which n² − n + 41 is not prime?',a:41,sol:'For n = 41: 41² − 41 + 41 = 41², which is not prime. For every n from 1 to 40 the value is prime (Euler noticed this polynomial). The lesson: many examples are not a proof.'}
+  ];
+  const ol=$('exs');
+  EX.forEach((x,i)=>{
+    const li=document.createElement('li');li.className='ex-q';
+    const inp=x.yn?`<select aria-label="Answer to exercise ${i+1}"><option value="">choose…</option><option value="yes">yes</option><option value="no">no</option></select>`:`<input type="text" inputmode="${x.prod?'text':'numeric'}" aria-label="Answer to exercise ${i+1}" autocomplete="off"${x.prod?' style="width:180px"':''}>`;
+    li.innerHTML=`<p class="t">${x.q}</p><div class="in">${inp}<button type="button" class="btn">Check</button><span class="fb" aria-live="polite"></span></div><details><summary>Show the solution</summary><div>${x.sol}</div></details>`;
+    const f=li.querySelector('input,select'),fb=li.querySelector('.fb');
+    const check=()=>{const v=f.value;let ok,hint='';
+      if(v.trim()===''){fb.className='fb no';fb.textContent='Type an answer first.';return}
+      if(x.yn)ok=v===x.a;
+      else if(x.prod){const got=prod(v);
+        if(!got)hint='Write it as a product, for example 2·3·5 or 2^3·5.';
+        else{ok=got.length===x.prod.length&&got.every((p,j)=>p===x.prod[j]);
+          if(!ok&&got.reduce((a,b)=>a*b,1)===x.prod.reduce((a,b)=>a*b,1))hint='The product is right, but not every factor is prime yet: split them further.'}}
+      else ok=num(v)===x.a;
+      fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'✓ Correct':hint||'✗ Not yet. Try again, or open the solution.'};
+    li.querySelector('.btn').addEventListener('click',check);
+    f.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+    ol.appendChild(li)});
+})();
+</script>
+</body>
+</html>
