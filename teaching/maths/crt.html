@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Congruences and the Chinese remainder theorem · Ali Huseynli</title>
+<meta name="description" content="Solving linear congruences ax ≡ b (mod n), systems of congruences, the Chinese remainder theorem with its proof and two ways to compute the solution, moduli that share a factor, and computing in pieces, with pictures you can change, exercises and textbook references.">
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+:root{
+  --serif:"STIX Two Text","STIXGeneral","Cambria Math","Cambria","Times New Roman",serif;
+  --ca:#1d5fa6;--caBg:#e8f0fa;
+  --cr:#b45309;--crBg:#fdf0e1;
+  --cq:#6d28d9;--cqBg:#f1ebfd;
+  --cg:#15803d;--cgBg:#e7f5ec;
+  --cw:#b42318;--cwBg:#fdecea;
+  --tick:#c9c6bc;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ca:#8ab8ee;--caBg:#1c2a3b;
+  --cr:#f0a35e;--crBg:#33261a;
+  --cq:#c4b0fa;--cqBg:#29223a;
+  --cg:#6fd394;--cgBg:#1a2e22;
+  --cw:#f19a90;--cwBg:#3a1f1c;
+  --tick:#45454b;
+}}
+.crumb{font-size:14px;color:var(--muted);margin:0 0 10px}
+.crumb a{color:var(--muted)}
+.lead{font-size:17px;color:var(--muted);margin:0 0 18px}
+var,.v{font-family:var(--serif);font-style:italic;font-size:1.08em}
+.up{font-family:var(--serif);font-style:normal;font-size:1.08em}
+.eq{font-family:var(--serif);font-size:19px;text-align:center;margin:14px 0;overflow-x:auto;white-space:nowrap;padding:2px 0}
+.eq var{font-size:1em}
+.eq.wr{white-space:normal;line-height:1.7}
+.nw1{white-space:nowrap}
+.ctoc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:0 0 8px}
+.ctoc b{font-size:14px}
+.ctoc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:28px;font-size:15px}
+.ctoc li{break-inside:avoid;margin:0 0 2px}
+@media (max-width:560px){.ctoc ol{columns:1}}
+main h2{scroll-margin-top:12px}
+main h2 .no{color:var(--faint);font-weight:600;margin-right:8px;font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:10px 16px;margin:14px 0;background:var(--panel)}
+.box>.h{font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+.box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+.box.def{border-left-color:var(--ca)}.box.def>.h{color:var(--ca)}
+.box.thm{border-left-color:var(--cq)}.box.thm>.h{color:var(--cq)}
+.box.ex{border-left-color:var(--cg)}.box.ex>.h{color:var(--cg)}
+.box.warn{border-left-color:var(--cr);background:var(--crBg)}.box.warn>.h{color:var(--cr)}
+.box.hist{border-left-color:var(--faint)}.box.hist>.h{color:var(--muted)}
+.box.read{border-left-color:var(--faint);background:transparent;font-size:15px}.box.read>.h{color:var(--muted)}
+.box.read ul{margin:0;padding-left:20px}
+.proof{font-size:15px;color:var(--ink);border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.proof b{font-style:italic;font-weight:600}
+.calc{font-family:var(--mono);font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0;white-space:pre-wrap;line-height:1.55}
+@media (max-width:560px){.calc{font-size:12.5px;padding:8px 10px}}
+.calc.nw{white-space:pre;overflow-x:auto}
+table.tv{border-collapse:collapse;margin:10px auto;font-variant-numeric:tabular-nums;font-size:15px}
+table.tv th,table.tv td{padding:5px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tv th{font-size:13px;color:var(--muted);font-weight:600}
+@media (max-width:560px){table.tv{font-size:13px}table.tv th,table.tv td{padding:4px 7px}}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:18px 0;overflow:hidden}
+.fig .fh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 16px 0}
+.fig .fh b{font-size:15px}
+.fig .fh span{font-size:13px;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px;font-size:14px}
+.ctl label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.ctl input[type=number],.ctl input[type=text]{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:76px}
+.ctl input:focus-visible,.btn:focus-visible,.seg button:focus-visible,.ex-q input:focus-visible,.ex-q select:focus-visible,.cg td:focus-visible{outline:2px solid var(--ca);outline-offset:1px}
+.btn{font:inherit;font-size:14px;font-weight:600;color:var(--ca);background:var(--caBg);border:1px solid color-mix(in srgb,var(--ca) 40%,var(--line));border-radius:999px;padding:5px 14px;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--ca) 16%,var(--panel))}
+.btn[disabled]{opacity:.45;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--muted);padding:3px 12px;cursor:pointer}
+.seg button:hover{border-color:var(--ca);color:var(--ca)}
+.seg button.on{background:var(--caBg);border-color:color-mix(in srgb,var(--ca) 45%,var(--line));color:var(--ca);font-weight:600}
+.seg button[disabled]{opacity:.45;cursor:default}
+.say{padding:10px 16px 14px;font-size:15px;border-top:1px solid var(--line);min-height:3.4em}
+.say .r{color:var(--cr);font-weight:600}.say .q{color:var(--cq);font-weight:600}.say .a{color:var(--ca);font-weight:600}.say .g{color:var(--cg);font-weight:700}
+.err{color:var(--cw)}
+/* Figure 1: the row a·x mod n */
+.lrow{display:flex;flex-wrap:wrap;gap:5px;padding:2px 16px 10px}
+.lrow .c{display:flex;flex-direction:column;align-items:center;min-width:40px;padding:3px 5px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-variant-numeric:tabular-nums}
+.lrow .c small{font-size:11px;color:var(--faint)}
+.lrow .c b{font-size:16px;color:var(--muted);font-weight:600}
+.lrow .c.hit{background:var(--cgBg);border-color:color-mix(in srgb,var(--cg) 45%,var(--line))}
+.lrow .c.hit b{color:var(--cg);font-weight:700}
+.lrow .c.hit small{color:var(--cg)}
+/* Figure 2: the table of remainder pairs */
+.cgw{overflow-x:auto;padding:2px 16px 10px}
+.cg{border-collapse:separate;border-spacing:3px;margin:0 auto;font-variant-numeric:tabular-nums}
+.cg th{font-size:12px;font-weight:600;color:var(--faint);padding:0 3px;white-space:nowrap}
+.cg th.rh{color:var(--cq)}.cg th.ch{color:var(--cr)}
+.cg td{min-width:30px;height:28px;text-align:center;font-size:14px;border-radius:6px;background:var(--bg);border:1px solid var(--line);cursor:pointer;padding:0 3px;transition:background-color .15s,color .15s}
+.cg td.f{background:var(--caBg);border-color:color-mix(in srgb,var(--ca) 35%,var(--line));color:var(--ink)}
+.cg td.now{background:var(--ca);border-color:var(--ca);color:var(--panel);font-weight:700}
+.cg td.sel{outline:2px solid var(--cg);outline-offset:-2px}
+.cg td.e{color:var(--faint)}
+.cg .corner{font-size:11px;color:var(--faint);font-weight:500;text-align:right}
+@media (max-width:560px){.cg td{min-width:24px;height:25px;font-size:12px}.cg{border-spacing:2px}.cg.dense{border-spacing:1px}.cg.dense td{min-width:0;font-size:10px;padding:0 1px;height:23px}.cg.dense th{padding:0 1px;font-size:10px}}
+/* Figure 3: solver */
+.rows{display:flex;flex-direction:column;gap:6px;padding:2px 16px 4px}
+.rows .r1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
+.rows input{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:150px}
+.rows input:focus-visible{outline:2px solid var(--ca);outline-offset:1px}
+.steps{margin:6px 16px 10px}
+/* Figure 4: in pieces */
+.pc{padding:2px 16px 10px;overflow-x:auto}
+.pc table{border-collapse:collapse;margin:0 auto;font-variant-numeric:tabular-nums;font-size:15px}
+.pc th,.pc td{padding:6px 14px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.pc th{font-size:13px;font-weight:600;color:var(--muted)}
+.pc td.lab{text-align:left;color:var(--muted);font-size:14px}
+.pc tr.res td{font-weight:700}
+.pc tr.res td.rv{background:var(--cgBg);color:var(--cg)}
+.pc .note{font-size:12px;color:var(--faint);font-weight:400;display:block}
+@media (max-width:560px){.pc table{font-size:13px}.pc th,.pc td{padding:5px 7px}}
+/* exercises */
+.exs{counter-reset:ex;list-style:none;padding:0;margin:0}
+.ex-q{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 16px;margin:0 0 10px}
+.ex-q .t{margin:0 0 8px}
+.ex-q .t:before{counter-increment:ex;content:counter(ex) ". ";font-weight:700;color:var(--faint)}
+.ex-q .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ex-q input,.ex-q select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px;width:140px}
+.ex-q .fb{font-size:14px;font-weight:600}
+.ex-q .fb.ok{color:var(--cg)}.ex-q .fb.no{color:var(--cw)}
+.ex-q details{margin-top:8px;font-size:15px}
+.ex-q summary{cursor:pointer;color:var(--ca);font-size:14px}
+@media (min-width:561px){.ex-q .calc{font-size:13.5px}}
+.sum{padding-left:20px}.sum li{margin:0 0 6px}
+.refs li{margin:0 0 8px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin:34px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+@media (prefers-reduced-motion:reduce){.cg td{transition:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <span class="name">Ali Huseynli</span>
+  <a href="../../">Home</a>
+  <a href="../../publications.html">Publications</a>
+  <a href="../" class="on">Teaching</a>
+</div></nav>
+
+<main class="wrap">
+<p class="crumb"><a href="../">Teaching</a> › <a href="../#maths">Mathematics</a> › Chapter 4</p>
+<h1>Congruences and the Chinese remainder theorem</h1>
+<p class="lead">How to solve equations like 6<var>x</var> ≡ 9 (mod 15), and how to find a number from its remainders. The second question is a puzzle from a Chinese book written more than 1500 years ago; its answer, the Chinese remainder theorem, is used today to speed up RSA and to compute with very large numbers in pieces.</p>
+
+<nav class="ctoc" aria-label="Sections of this chapter"><b>In this chapter</b>
+<ol>
+  <li><a href="#linear">Linear congruences</a></li>
+  <li><a href="#general">When a and n share a factor</a></li>
+  <li><a href="#systems">Several conditions at once</a></li>
+  <li><a href="#crt">The Chinese remainder theorem</a></li>
+  <li><a href="#noncoprime">When the moduli share a factor</a></li>
+  <li><a href="#pieces">Computing in pieces</a></li>
+  <li><a href="#uses">Where it is used</a></li>
+  <li><a href="#exercises">Exercises</a></li>
+  <li><a href="#summary">Summary and further reading</a></li>
+</ol></nav>
+
+<h2 id="linear"><span class="no">1</span>Linear congruences</h2>
+<p>In <a href="modular.html#dividing">Chapter 1</a> we looked for a number <var>x</var> with 3<var>x</var> ≡ 1 (<span class="up">mod</span> 11), and in <a href="gcd.html#consequences">Chapter 2</a> the extended Euclidean algorithm found such inverses quickly. Now we solve the general equation of this kind.</p>
+
+<div class="box def"><div class="h">Definition</div>
+<p>A <b>linear congruence</b> is an equation</p>
+<div class="eq"><var>a</var><var>x</var> ≡ <var>b</var>  (<span class="up">mod</span> <var>n</var>)</div>
+<p>with given integers <var>a</var>, <var>b</var> and modulus <var>n</var> ≥ 2, for an unknown integer <var>x</var>. If <var>x</var> is a solution, so is <var>x</var> + <var>n</var>, so solutions come in whole residue classes. “The number of solutions” means the number of solutions among 0, 1, …, <var>n</var> − 1.</p>
+</div>
+
+<p>When gcd(<var>a</var>, <var>n</var>) = 1, <var>a</var> has an inverse modulo <var>n</var>, and multiplying both sides by it gives the answer at once.</p>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>If gcd(<var>a</var>, <var>n</var>) = 1, then <var>a</var><var>x</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) has exactly one solution modulo <var>n</var>, namely <var>x</var> ≡ <var>a</var><sup>−1</sup> · <var>b</var> (<span class="up">mod</span> <var>n</var>).</p>
+<div class="proof"><b>Why.</b> If <var>a</var><var>x</var> ≡ <var>b</var>, multiply by <var>a</var><sup>−1</sup>: <var>x</var> ≡ <var>a</var><sup>−1</sup><var>a</var><var>x</var> ≡ <var>a</var><sup>−1</sup><var>b</var>. So any solution is this class. Conversely <var>x</var> = <var>a</var><sup>−1</sup><var>b</var> works, because <var>a</var> · <var>a</var><sup>−1</sup><var>b</var> ≡ 1 · <var>b</var> = <var>b</var>.</div>
+</div>
+
+<div class="box ex"><div class="h">Example: 3x ≡ 4 (mod 7)</div>
+<p>3 · 5 = 15 ≡ 1 (<span class="up">mod</span> 7), so 3<sup>−1</sup> <span class="up">mod</span> 7 = 5. Multiply both sides by 5:</p>
+<div class="calc">x ≡ 5 · 4 = 20 ≡ 6 (mod 7)
+check: 3 · 6 = 18 = 2 · 7 + 4</div>
+</div>
+
+<div class="box warn"><div class="h">Careful: never write x ≡ 4/3</div>
+<p>A fraction like 4/3 has no meaning modulo 7. “Dividing by 3” modulo 7 means multiplying by the inverse of 3, which is 5. That is why the answer is 6 and not 1.33….</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="linear"></ul>
+</div>
+
+<h2 id="general"><span class="no">2</span>When a and n share a factor</h2>
+<p>If gcd(<var>a</var>, <var>n</var>) &gt; 1, the inverse does not exist, and the equation may have no solution or several. The rule is the same as for the equations <var>a</var><var>x</var> + <var>b</var><var>y</var> = <var>c</var> of <a href="gcd.html#diophantine">Chapter 2, Section 7</a>, and for a good reason: <var>a</var><var>x</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) means exactly that <var>a</var><var>x</var> + <var>n</var><var>y</var> = <var>b</var> for some integer <var>y</var>.</p>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>Let <var>g</var> = gcd(<var>a</var>, <var>n</var>). The congruence <var>a</var><var>x</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) has a solution exactly when <var>g</var> | <var>b</var>. In that case it has exactly <var>g</var> solutions modulo <var>n</var>:</p>
+<div class="eq wr"><span class="nw1"><var>x</var><sub>0</sub>,  <var>x</var><sub>0</sub> + <var>n</var>/<var>g</var>,  <var>x</var><sub>0</sub> + 2<var>n</var>/<var>g</var>,  …,</span>  <span class="nw1"><var>x</var><sub>0</sub> + (<var>g</var> − 1)<var>n</var>/<var>g</var>,</span></div>
+<p>where <var>x</var><sub>0</sub> is the solution of (<var>a</var>/<var>g</var>)<var>x</var> ≡ <var>b</var>/<var>g</var> (<span class="up">mod</span> <var>n</var>/<var>g</var>).</p>
+<div class="proof"><b>Why.</b> <var>g</var> divides <var>a</var><var>x</var> + <var>n</var><var>y</var>, so if <var>g</var> ∤ <var>b</var> there is no solution. If <var>g</var> | <var>b</var>, divide the whole equation <var>a</var><var>x</var> + <var>n</var><var>y</var> = <var>b</var> by <var>g</var>: it becomes (<var>a</var>/<var>g</var>)<var>x</var> ≡ <var>b</var>/<var>g</var> (<span class="up">mod</span> <var>n</var>/<var>g</var>). Now <var>a</var>/<var>g</var> and <var>n</var>/<var>g</var> are coprime, so by Section 1 there is exactly one solution <var>x</var><sub>0</sub> modulo <var>n</var>/<var>g</var>. Between 0 and <var>n</var> − 1 the numbers congruent to <var>x</var><sub>0</sub> modulo <var>n</var>/<var>g</var> are the <var>g</var> numbers listed above.</div>
+</div>
+
+<div class="box ex"><div class="h">Example: 6x ≡ 9 (mod 15)</div>
+<p>gcd(6, 15) = 3, and 3 divides 9, so there are 3 solutions. Divide everything by 3:</p>
+<div class="calc">2x ≡ 3 (mod 5)
+2⁻¹ mod 5 = 3, so x ≡ 3 · 3 = 9 ≡ 4 (mod 5)
+modulo 15:  x = 4, 9, 14
+check: 6 · 4 = 24 ≡ 9,  6 · 9 = 54 ≡ 9,  6 · 14 = 84 ≡ 9 (mod 15)</div>
+<p>On the other hand 6<var>x</var> ≡ 8 (<span class="up">mod</span> 15) has no solution: 6<var>x</var> <span class="up">mod</span> 15 is always one of 0, 3, 6, 9, 12, a multiple of 3, and 8 is not.</p>
+</div>
+
+<p>The picture shows the whole story. It lists <var>a</var> · <var>x</var> <span class="up">mod</span> <var>n</var> for every <var>x</var> from 0 to <var>n</var> − 1 (one row of the multiplication table of <a href="modular.html#dividing">Chapter 1, Figure 4</a>) and marks the <var>x</var> where the value is <var>b</var>.</p>
+
+<figure class="fig" id="fig-lin">
+  <div class="fh"><b>Figure 1.</b><span>The values a · x mod n for x = 0, 1, …, n − 1. Green: the solutions of ax ≡ b (mod n).</span></div>
+  <div class="ctl">
+    <label>a <input type="number" id="lc-a" min="0" max="999" value="6"></label>
+    <label>b <input type="number" id="lc-b" min="0" max="999" value="9"></label>
+    <label>n <input type="number" id="lc-n" min="2" max="40" value="15"></label>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="3,4,7">3x ≡ 4 (7)</button><button type="button" data-ex="6,9,15">6x ≡ 9 (15)</button><button type="button" data-ex="6,8,15">6x ≡ 8 (15)</button><button type="button" data-ex="4,8,12">4x ≡ 8 (12)</button></span>
+  </div>
+  <div class="lrow" id="lc-row"></div>
+  <div class="say" id="lc-say" aria-live="polite"></div>
+</figure>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="general"></ul>
+</div>
+
+<h2 id="systems"><span class="no">3</span>Several conditions at once</h2>
+<p>A puzzle from the Chinese book <cite>Sunzi Suanjing</cite> (“Master Sun’s Mathematical Manual”), written somewhere between the 3rd and 5th centuries: some things are counted by threes, and 2 are left over; by fives, and 3 are left over; by sevens, and 2 are left over. How many things are there? In congruences:</p>
+<div class="calc">x ≡ 2 (mod 3)
+x ≡ 3 (mod 5)
+x ≡ 2 (mod 7)</div>
+
+<p>The simplest way is to take the conditions one at a time. The first says <var>x</var> = 2 + 3<var>k</var> for some integer <var>k</var>. Put this into the second:</p>
+<div class="calc">2 + 3k ≡ 3 (mod 5)
+    3k ≡ 1 (mod 5)
+     k ≡ 2 (mod 5)        because 3 · 2 = 6 ≡ 1
+     k = 2 + 5j
+     x = 2 + 3(2 + 5j) = 8 + 15j</div>
+<p>Now <var>x</var> = 8 + 15<var>j</var> satisfies the first two conditions. Put it into the third:</p>
+<div class="calc">8 + 15j ≡ 2 (mod 7)
+  1 + j ≡ 2 (mod 7)       because 8 ≡ 1 and 15 ≡ 1
+      j ≡ 1 (mod 7)
+      j = 1 + 7t
+      x = 8 + 15(1 + 7t) = 23 + 105t</div>
+<p>So <var>x</var> = 23 works (23 = 7 · 3 + 2 = 4 · 5 + 3 = 3 · 7 + 2), and so does every 23 + 105<var>t</var>; there are no others. Each step used Section 1: a linear congruence for the next unknown.</p>
+
+<p>Why does exactly one number in each block of 105 = 3 · 5 · 7 work? The picture explains it for two moduli. Write every number <var>x</var> into the cell of a table whose row is <var>x</var> <span class="up">mod</span> <var>m</var><sub>1</sub> and whose column is <var>x</var> <span class="up">mod</span> <var>m</var><sub>2</sub>. Going from <var>x</var> to <var>x</var> + 1 moves one step down and one step right, wrapping around at the edges. Press Play.</p>
+
+<figure class="fig" id="fig-walk">
+  <div class="fh"><b>Figure 2.</b><span>Each x goes into the row x mod m₁ (purple numbers) and the column x mod m₂ (orange numbers). Click a cell to see its number.</span></div>
+  <div class="ctl">
+    <label>m₁ <input type="number" id="wk-a" min="2" max="12" value="3"></label>
+    <label>m₂ <input type="number" id="wk-b" min="2" max="12" value="5"></label>
+    <button type="button" class="btn" id="wk-play">▶ Play</button>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="3,5">3, 5</button><button type="button" data-ex="5,7">5, 7</button><button type="button" data-ex="4,6">4, 6</button><button type="button" data-ex="6,9">6, 9</button></span>
+  </div>
+  <div class="cgw"><table class="cg" id="wk-grid"></table></div>
+  <div class="say" id="wk-say" aria-live="polite"></div>
+</figure>
+
+<p>When <var>m</var><sub>1</sub> and <var>m</var><sub>2</sub> are coprime, the walk fills every cell exactly once before it returns to the start. Every pair of remainders belongs to exactly one number between 0 and <var>m</var><sub>1</sub><var>m</var><sub>2</sub> − 1. When they share a factor, the walk returns early and some pairs are never reached. The next two sections turn these two observations into theorems.</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="systems"></ul>
+</div>
+
+<h2 id="crt"><span class="no">4</span>The Chinese remainder theorem</h2>
+<p>Numbers are <b>pairwise coprime</b> if every two of them are coprime: 3, 5, 7 are; 4, 9, 25 are; 4, 6, 7 are not (4 and 6 share 2).</p>
+
+<div class="box thm"><div class="h">Theorem (Chinese remainder theorem)</div>
+<p>Let <var>m</var><sub>1</sub>, <var>m</var><sub>2</sub>, …, <var>m</var><sub><var>k</var></sub> be pairwise coprime and <var>N</var> = <var>m</var><sub>1</sub><var>m</var><sub>2</sub> ⋯ <var>m</var><sub><var>k</var></sub>. For any integers <var>r</var><sub>1</sub>, …, <var>r</var><sub><var>k</var></sub> the system</p>
+<div class="eq"><var>x</var> ≡ <var>r</var><sub>1</sub> (<span class="up">mod</span> <var>m</var><sub>1</sub>),  …,  <var>x</var> ≡ <var>r</var><sub><var>k</var></sub> (<span class="up">mod</span> <var>m</var><sub><var>k</var></sub>)</div>
+<p>has a solution, and any two solutions are congruent modulo <var>N</var>. In other words, there is exactly one solution between 0 and <var>N</var> − 1.</p>
+<div class="proof"><b>Why there is at most one.</b> If <var>x</var> and <var>x</var>′ are solutions, every <var>m</var><sub><var>i</var></sub> divides <var>x</var> − <var>x</var>′. The <var>m</var><sub><var>i</var></sub> have no prime factor in common, so by unique factorisation (<a href="primes.html#fta">Chapter 3</a>) their product <var>N</var> divides <var>x</var> − <var>x</var>′.<br>
+<b>Why there is one.</b> Put <var>N</var><sub><var>i</var></sub> = <var>N</var> / <var>m</var><sub><var>i</var></sub>, the product of all the other moduli. It is coprime to <var>m</var><sub><var>i</var></sub>, so it has an inverse <var>y</var><sub><var>i</var></sub> modulo <var>m</var><sub><var>i</var></sub>. Let
+<span class="eq" style="display:block"><var>x</var> = <var>r</var><sub>1</sub><var>N</var><sub>1</sub><var>y</var><sub>1</sub> + <var>r</var><sub>2</sub><var>N</var><sub>2</sub><var>y</var><sub>2</sub> + ⋯ + <var>r</var><sub><var>k</var></sub><var>N</var><sub><var>k</var></sub><var>y</var><sub><var>k</var></sub>.</span>
+Modulo <var>m</var><sub><var>j</var></sub>, every term with <var>i</var> ≠ <var>j</var> vanishes, because <var>m</var><sub><var>j</var></sub> divides <var>N</var><sub><var>i</var></sub>. The remaining term is <var>r</var><sub><var>j</var></sub><var>N</var><sub><var>j</var></sub><var>y</var><sub><var>j</var></sub> ≡ <var>r</var><sub><var>j</var></sub> · 1. So <var>x</var> ≡ <var>r</var><sub><var>j</var></sub> (<span class="up">mod</span> <var>m</var><sub><var>j</var></sub>) for every <var>j</var>.</div>
+</div>
+
+<p>There is also a proof by counting, and it is what Figure 2 shows. The <var>N</var> numbers 0, 1, …, <var>N</var> − 1 give <var>N</var> lists of remainders, and by the first half of the proof no two numbers give the same list. There are exactly <var>N</var> possible lists, so every list is taken, once.</p>
+
+<div class="box ex"><div class="h">Example: the formula for Sunzi’s puzzle</div>
+<p>Here <var>N</var> = 3 · 5 · 7 = 105. For each modulus, <var>N</var><sub><var>i</var></sub> is the product of the other two, and <var>y</var><sub><var>i</var></sub> is its inverse modulo <var>m</var><sub><var>i</var></sub> (35 ≡ 2 (<span class="up">mod</span> 3) and 2 · 2 = 4 ≡ 1, so <var>y</var><sub>1</sub> = 2; 21 ≡ 1 (<span class="up">mod</span> 5) and 15 ≡ 1 (<span class="up">mod</span> 7), so <var>y</var><sub>2</sub> = <var>y</var><sub>3</sub> = 1).</p>
+<table class="tv">
+  <thead><tr><th><var>m</var><sub><var>i</var></sub></th><th><var>r</var><sub><var>i</var></sub></th><th><var>N</var><sub><var>i</var></sub></th><th><var>y</var><sub><var>i</var></sub></th><th><var>r</var><sub><var>i</var></sub><var>N</var><sub><var>i</var></sub><var>y</var><sub><var>i</var></sub></th></tr></thead>
+  <tbody>
+    <tr><td>3</td><td>2</td><td>35</td><td>2</td><td>140</td></tr>
+    <tr><td>5</td><td>3</td><td>21</td><td>1</td><td>63</td></tr>
+    <tr><td>7</td><td>2</td><td>15</td><td>1</td><td>30</td></tr>
+  </tbody>
+</table>
+<div class="calc">x = 140 + 63 + 30 = 233 ≡ 233 − 2 · 105 = 23 (mod 105)</div>
+<p>Sunzi’s book computes exactly these three numbers, 140, 63 and 30, adds them, and subtracts 105 until the answer is small.</p>
+</div>
+
+<p>The formula is good for proofs and for repeated use with the same moduli: the numbers <var>N</var><sub><var>i</var></sub><var>y</var><sub><var>i</var></sub> can be computed once. By hand, the step-by-step method of Section 3 is usually easier. Figure 3 does both, with numbers of up to 40 digits.</p>
+
+<figure class="fig" id="fig-solve">
+  <div class="fh"><b>Figure 3.</b><span>Solve x ≡ r (mod m) for up to four conditions. Leave a row empty to drop it.</span></div>
+  <div class="rows" id="sv-rows"></div>
+  <div class="ctl">
+    <span class="seg" role="group" aria-label="Method"><button type="button" class="on" data-m="sub">Step by step</button><button type="button" data-m="formula">Formula</button></span>
+    <span class="seg" role="group" aria-label="Examples"><button type="button" data-ex="2,3;3,5;2,7">Sunzi</button><button type="button" data-ex="10,28;2,19;4,15">Julian period</button><button type="button" data-ex="3,4;5,6">3 (4), 5 (6)</button><button type="button" data-ex="1,4;2,6">1 (4), 2 (6)</button><button type="button" data-ex="123456789,1000000007;987654321,998244353">big</button></span>
+  </div>
+  <div class="calc steps" id="sv-steps"></div>
+  <div class="say" id="sv-say" aria-live="polite"></div>
+</figure>
+
+<div class="box hist"><div class="h">History</div>
+<p>Sunzi’s book gives the puzzle and its answer, 23, with the recipe above for the moduli 3, 5 and 7. A general method for any moduli appears in 1247 in the <cite>Mathematical Treatise in Nine Sections</cite> of Qin Jiushao, who called it the “great extension” method; it computes the inverses with Euclid’s algorithm. Long before that the same kind of calculation was used for calendars, which run on several cycles at once (Section 7).</p>
+</div>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="crt"></ul>
+</div>
+
+<h2 id="noncoprime"><span class="no">5</span>When the moduli share a factor</h2>
+<p>If the moduli are not coprime, the conditions can contradict each other. <var>x</var> ≡ 1 (<span class="up">mod</span> 4) says that <var>x</var> is odd, and <var>x</var> ≡ 2 (<span class="up">mod</span> 6) says that <var>x</var> is even, so no <var>x</var> satisfies both. The rule for two conditions:</p>
+
+<div class="box thm"><div class="h">Theorem</div>
+<p>The system <var>x</var> ≡ <var>a</var> (<span class="up">mod</span> <var>m</var>), <var>x</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) has a solution exactly when gcd(<var>m</var>, <var>n</var>) divides <var>a</var> − <var>b</var>. The solution is then unique modulo lcm(<var>m</var>, <var>n</var>).</p>
+<div class="proof"><b>Why.</b> The first condition says <var>x</var> = <var>a</var> + <var>m</var><var>k</var>. The second becomes <var>m</var><var>k</var> ≡ <var>b</var> − <var>a</var> (<span class="up">mod</span> <var>n</var>), a linear congruence for <var>k</var>. By Section 2 it is solvable exactly when <var>g</var> = gcd(<var>m</var>, <var>n</var>) divides <var>b</var> − <var>a</var>, and then <var>k</var> is unique modulo <var>n</var>/<var>g</var>. So <var>x</var> = <var>a</var> + <var>m</var><var>k</var> is unique modulo <var>m</var> · <var>n</var>/<var>g</var> = lcm(<var>m</var>, <var>n</var>).</div>
+</div>
+
+<div class="box ex"><div class="h">Example: x ≡ 3 (mod 4) and x ≡ 5 (mod 6)</div>
+<div class="calc">gcd(4, 6) = 2 divides 3 − 5 = −2, so there is a solution
+x = 3 + 4k:   3 + 4k ≡ 5 (mod 6)   so   4k ≡ 2 (mod 6)
+divide by 2:  2k ≡ 1 (mod 3)   so   k ≡ 2 (mod 3)
+x = 3 + 4 · 2 = 11,  unique modulo lcm(4, 6) = 12
+check: 11 = 2 · 4 + 3 = 1 · 6 + 5</div>
+</div>
+
+<p>In Figure 2 this is the case 4, 6: the walk fills only 12 of the 24 cells, the ones whose two remainders have the same parity. In Figure 3, choose “3 (4), 5 (6)” and “1 (4), 2 (6)”.</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="noncoprime"></ul>
+</div>
+
+<h2 id="pieces"><span class="no">6</span>Computing in pieces</h2>
+<p>The Chinese remainder theorem says that, for pairwise coprime moduli, a number modulo <var>N</var> and its list of remainders carry exactly the same information. Better still, the rules of <a href="modular.html#computing">Chapter 1, Section 5</a> say that sums and products can be computed remainder by remainder. So instead of one calculation modulo a big <var>N</var>, you can do several small calculations, one for each <var>m</var><sub><var>i</var></sub>, and rebuild the answer at the end.</p>
+
+<div class="box ex"><div class="h">Example: 12 · 9 modulo 35 = 5 · 7</div>
+<div class="calc">directly:      12 · 9 = 108 = 3 · 35 + 3,  so 12 · 9 ≡ 3 (mod 35)
+in pieces:     12 → (12 mod 5, 12 mod 7) = (2, 5)
+                9 → (9 mod 5, 9 mod 7)   = (4, 2)
+               (2 · 4 mod 5, 5 · 2 mod 7) = (8 mod 5, 10 mod 7) = (3, 3)
+back:          the number below 35 with remainders (3, 3) is 3</div>
+</div>
+
+<p>In the language of algebra, the ring ℤ<sub>35</sub> and the pairs ℤ<sub>5</sub> × ℤ<sub>7</sub> with componentwise operations are the same ring written in two ways; a later chapter on groups and rings returns to this. Try other numbers below.</p>
+
+<figure class="fig" id="fig-pieces">
+  <div class="fh"><b>Figure 4.</b><span>One calculation modulo N = m₁ · m₂, or two smaller ones modulo m₁ and m₂.</span></div>
+  <div class="ctl">
+    <label>m₁ <input type="number" id="pc-a" min="2" max="40" value="5"></label>
+    <label>m₂ <input type="number" id="pc-b" min="2" max="40" value="7"></label>
+    <label>x <input type="number" id="pc-x" min="0" max="1599" value="12"></label>
+    <label>y <input type="number" id="pc-y" min="0" max="1599" value="9"></label>
+    <span class="seg" role="group" aria-label="Operation"><button type="button" data-op="+">x + y</button><button type="button" class="on" data-op="*">x · y</button></span>
+  </div>
+  <div class="pc" id="pc-out"></div>
+  <div class="say" id="pc-say" aria-live="polite"></div>
+</figure>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="pieces"></ul>
+</div>
+
+<h2 id="uses"><span class="no">7</span>Where it is used</h2>
+
+<h3>Calendars: the Julian period</h3>
+<p>In 1583 the scholar Joseph Scaliger combined three cycles used in old calendars: the solar cycle of 28 years, the lunar (Metonic) cycle of 19 years and the indiction cycle of 15 years. The three numbers are pairwise coprime, so a year’s position in all three cycles fixes it within a period of 28 · 19 · 15 = 7980 years, the <b>Julian period</b>. The year AD 1 had solar cycle 10, lunar cycle 2 and indiction 4. Solving</p>
+<div class="calc">x ≡ 10 (mod 28),   x ≡ 2 (mod 19),   x ≡ 4 (mod 15)</div>
+<p>gives <var>x</var> = 4714: AD 1 was year 4714 of the period, so the period began in 4713 BC. Astronomers still count days from 1 January 4713 BC (the Julian day number). Choose “Julian period” in Figure 3.</p>
+
+<h3>Faster RSA</h3>
+<p>RSA decryption computes <var>c</var><sup><var>d</var></sup> <span class="up">mod</span> <var>n</var> with <var>n</var> = <var>p</var><var>q</var>. Whoever holds the private key knows <var>p</var> and <var>q</var>, and can compute the result modulo <var>p</var> and modulo <var>q</var> separately, with numbers half as long, and then rebuild it with the Chinese remainder theorem. This makes decryption about four times faster, and almost every RSA implementation does it. See <a href="../crypto/demos/crt.html#rsa">RSA with the CRT</a> for the two lanes worked out.</p>
+
+<h3>Computing with very large numbers</h3>
+<p>A number below <var>N</var> = <var>m</var><sub>1</sub> ⋯ <var>m</var><sub><var>k</var></sub> can be stored as its <var>k</var> remainders. Additions and multiplications then happen in each small modulus on its own, with no carries between them, so they can run in parallel; only at the end is the number rebuilt. Such residue number systems are used in computer algebra and in hardware for fast arithmetic.</p>
+
+<div class="box read"><div class="h">Read more</div>
+<ul data-refs="uses"></ul>
+</div>
+
+<h2 id="exercises"><span class="no">8</span>Exercises</h2>
+<p>Type your answer and press Check. Each exercise has a worked solution to open when you are done. The figures are allowed.</p>
+<ol class="exs" id="exs"></ol>
+
+<h2 id="summary"><span class="no">9</span>Summary and further reading</h2>
+<ul class="sum">
+  <li>If gcd(<var>a</var>, <var>n</var>) = 1, then <var>a</var><var>x</var> ≡ <var>b</var> (<span class="up">mod</span> <var>n</var>) has the single solution <var>x</var> ≡ <var>a</var><sup>−1</sup><var>b</var>.</li>
+  <li>In general, with <var>g</var> = gcd(<var>a</var>, <var>n</var>), there is a solution exactly when <var>g</var> | <var>b</var>, and then there are <var>g</var> solutions, <var>n</var>/<var>g</var> apart.</li>
+  <li>A system of congruences can be solved one condition at a time, each step being a linear congruence.</li>
+  <li>Chinese remainder theorem: for pairwise coprime moduli the system has exactly one solution modulo <var>N</var> = <var>m</var><sub>1</sub> ⋯ <var>m</var><sub><var>k</var></sub>, given by <var>x</var> = Σ <var>r</var><sub><var>i</var></sub><var>N</var><sub><var>i</var></sub><var>y</var><sub><var>i</var></sub>.</li>
+  <li>For two moduli that share a factor, a solution exists exactly when gcd(<var>m</var>, <var>n</var>) | <var>a</var> − <var>b</var>, and it is unique modulo lcm(<var>m</var>, <var>n</var>).</li>
+  <li>Calculations modulo <var>N</var> can be split into independent calculations modulo the <var>m</var><sub><var>i</var></sub>: this speeds up RSA and arithmetic with large numbers.</li>
+</ul>
+<p>Next in this series: the theorems of Fermat and Euler, and Euler’s function φ(<var>n</var>).</p>
+
+<h3>Books</h3>
+<ol class="refs" id="booklist"></ol>
+
+<nav class="pager"><a href="primes.html">← Prime numbers</a><a href="../#maths">All maths chapters →</a></nav>
+</main>
+
+<footer class="wrap">© 2026 Ali Huseynli</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const fmt=x=>{const s=String(x);const neg=s[0]==='-';const d=neg?s.slice(1):s;const g=d.length>4?d.replace(/\B(?=(\d{3})+(?!\d))/g,' '):d;return (neg?'−':'')+g};
+const clampInt=(el,lo,hi,def)=>{let v=parseInt(String(el.value).replace(/[−–]/g,'-'),10);if(!Number.isFinite(v))v=def;return Math.min(hi,Math.max(lo,v))};
+const gcd=(x,y)=>{x=Math.abs(x);y=Math.abs(y);while(y){[x,y]=[y,x%y]}return x};
+const inv=(a,m)=>{let [r0,r1,x0,x1]=[((a%m)+m)%m,m,1,0];while(r1){const q=Math.floor(r0/r1);[r0,r1]=[r1,r0-q*r1];[x0,x1]=[x1,x0-q*x1]}return r0===1?((x0%m)+m)%m:null};
+const bmod=(a,m)=>((a%m)+m)%m;
+const bgcd=(x,y)=>{if(x<0n)x=-x;if(y<0n)y=-y;while(y){[x,y]=[y,x%y]}return x};
+const binv=(a,m)=>{let r0=bmod(a,m),r1=m,x0=1n,x1=0n;while(r1){const q=r0/r1;[r0,r1]=[r1,r0-q*r1];[x0,x1]=[x1,x0-q*x1]}return r0===1n?bmod(x0,m):null};
+
+/* ---------- books ---------- */
+const BOOKS={
+  burton:'David M. Burton, <cite>Elementary Number Theory</cite>, 7th ed., McGraw-Hill, 2011.',
+  rosen:'Kenneth H. Rosen, <cite>Elementary Number Theory and Its Applications</cite>, 6th ed., Pearson, 2011.',
+  stein:'William Stein, <cite>Elementary Number Theory: Primes, Congruences, and Secrets. A Computational Approach</cite>, Springer, 2009. <a href="https://wstein.org/ent/" target="_blank" rel="noopener">Free online</a>.',
+  shoup:'Victor Shoup, <cite>A Computational Introduction to Number Theory and Algebra</cite>, 2nd ed., Cambridge University Press, 2008. <a href="https://shoup.net/ntb/" target="_blank" rel="noopener">Free online</a>.',
+  gkp:'Ronald L. Graham, Donald E. Knuth, Oren Patashnik, <cite>Concrete Mathematics</cite>, 2nd ed., Addison-Wesley, 1994.',
+  paar:'Christof Paar, Jan Pelzl, Tim Güneysu, <cite>Understanding Cryptography</cite>, 2nd ed., Springer, 2024.'
+};
+const SHORT={burton:'Burton',rosen:'Rosen',stein:'Stein',shoup:'Shoup',gkp:'Graham, Knuth, Patashnik',paar:'Paar, Pelzl, Güneysu'};
+const REFS={
+  linear:[['burton','§4.4 Linear Congruences and the Chinese Remainder Theorem'],['rosen','§4.2 Linear Congruences'],['stein','§2.1.1 Linear Equations Modulo n'],['shoup','§2.3 Solving linear congruences']],
+  general:[['burton','§4.4 Linear Congruences and the Chinese Remainder Theorem'],['rosen','§4.2 Linear Congruences'],['shoup','§2.3 Solving linear congruences']],
+  systems:[['burton','§4.4 Linear Congruences and the Chinese Remainder Theorem'],['rosen','§4.3 The Chinese Remainder Theorem']],
+  crt:[['burton','§4.4 Linear Congruences and the Chinese Remainder Theorem'],['rosen','§4.3 The Chinese Remainder Theorem'],['stein','§2.2 The Chinese Remainder Theorem'],['shoup','§2.4 The Chinese remainder theorem (Theorem 2.6) and §4.3 Computing modular inverses and Chinese remaindering'],['gkp','§4.7 Independent Residues']],
+  noncoprime:[['rosen','§4.3 The Chinese Remainder Theorem'],['shoup','§2.4 The Chinese remainder theorem']],
+  pieces:[['gkp','§4.7 Independent Residues'],['shoup','§2.4 The Chinese remainder theorem']],
+  uses:[['gkp','§4.7 Independent Residues'],['rosen','§4.3 The Chinese Remainder Theorem']]
+};
+document.querySelectorAll('[data-refs]').forEach(ul=>{ul.innerHTML=REFS[ul.dataset.refs].map(([b,s])=>'<li>'+SHORT[b]+', '+s+'</li>').join('')});
+$('booklist').innerHTML=['burton','rosen','stein','shoup','gkp'].map(k=>'<li>'+BOOKS[k]+'</li>').join('');
+
+/* ---------- Figure 1: ax ≡ b (mod n) ---------- */
+(()=>{
+  const row=$('lc-row'),say=$('lc-say');
+  function render(){
+    const a=clampInt($('lc-a'),0,999,6),b=clampInt($('lc-b'),0,999,9),n=clampInt($('lc-n'),2,40,15);
+    const B=b%n,g=gcd(a,n)||n,sols=[];
+    let h='';for(let x=0;x<n;x++){const v=(a*x)%n,hit=v===B;if(hit)sols.push(x);h+=`<div class="c${hit?' hit':''}"><small>x = ${x}</small><b>${v}</b></div>`}
+    row.innerHTML=h;
+    const E=`${a}x ≡ ${b} (mod ${n})`;let s;
+    if(B%g!==0){const vals=[];for(let v=0;v<n;v+=g)vals.push(v);
+      s=`gcd(${a}, ${n}) = ${g}, and ${g} does not divide ${b}${b!==B?' (or '+B+')':''}, so <b>${E}</b> has <span class="err">no solution</span>. The row shows why: ${a} · x <span class="up">mod</span> ${n} only takes the values ${vals.join(', ')}, the multiples of ${g}, and ${B} is not one of them.`}
+    else if(n/g===1){s=`${a} ≡ 0 and ${b} ≡ 0 modulo ${n}, so every x is a solution: all ${n} cells are green.`}
+    else if(g===1){const i=inv(a,n);
+      s=`gcd(${a}, ${n}) = 1, so ${a} has an inverse modulo ${n}: ${a}<sup>−1</sup> = <span class="a">${i}</span> (${a} · ${i} = ${a*i} ≡ 1). Multiply both sides by it: x ≡ ${i} · ${b} = ${i*b} ≡ <span class="g">${sols[0]}</span> (<span class="up">mod</span> ${n}). That is the only green cell.`}
+    else{const a2=a/g,b2=b/g,n2=n/g,i=inv(a2,n2),x0=((i*b2)%n2+n2)%n2;
+      s=`gcd(${a}, ${n}) = ${g} divides ${b}, so there are ${g} solutions. Divide everything by ${g}: ${a2===1?'':a2}x ≡ ${b2} (<span class="up">mod</span> ${n2}).`+(a2===1?'':a2%n2===1?` Since ${a2} ≡ 1 (<span class="up">mod</span> ${n2}), x ≡ ${x0} (<span class="up">mod</span> ${n2}).`:` Here ${a2}<sup>−1</sup> <span class="up">mod</span> ${n2} = ${i}, so x ≡ ${i} · ${b2} ≡ ${x0} (<span class="up">mod</span> ${n2}).`)+` Modulo ${n} that gives <span class="g">x = ${sols.join(', ')}</span>, ${n2} apart: the ${g} green cells.`}
+    if(sols.length!==(B%g===0?g:0))s+=' <span class="err">(check failed)</span>';
+    say.innerHTML=s}
+  document.querySelectorAll('#fig-lin .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y,z]=b.dataset.ex.split(',');$('lc-a').value=x;$('lc-b').value=y;$('lc-n').value=z;render()}));
+  ['lc-a','lc-b','lc-n'].forEach(id=>$(id).addEventListener('input',render));
+  render();
+})();
+
+/* ---------- Figure 2: the walk through the table of remainder pairs ---------- */
+(()=>{
+  const grid=$('wk-grid'),say=$('wk-say');let m1,m2,L,cells=[],raf=0,anim=null,sel=null;
+  function build(){
+    cancelAnimationFrame(raf);raf=0;anim=null;$('wk-play').textContent='▶ Play';sel=null;
+    m1=clampInt($('wk-a'),2,12,3);m2=clampInt($('wk-b'),2,12,5);L=m1*m2/gcd(m1,m2);
+    let h=`<thead><tr><th></th>`;for(let c=0;c<m2;c++)h+=`<th class="ch">${c}</th>`;h+='</tr></thead><tbody>';
+    for(let r=0;r<m1;r++){h+=`<tr><th class="rh">${r}</th>`;for(let c=0;c<m2;c++)h+=`<td data-r="${r}" data-c="${c}" tabindex="0"></td>`;h+='</tr>'}
+    grid.innerHTML=h+'</tbody>';grid.classList.toggle('dense',m2>8);
+    cells=[...Array(m1)].map((_,r)=>[...Array(m2)].map((_,c)=>grid.querySelector(`td[data-r="${r}"][data-c="${c}"]`)));
+    fill(L);sayEnd()}
+  function fill(upto,now){
+    for(let r=0;r<m1;r++)for(let c=0;c<m2;c++){const td=cells[r][c];td.textContent='';td.className='e'}
+    for(let x=0;x<upto;x++){const td=cells[x%m1][x%m2];td.textContent=x;td.className='f'}
+    if(now!==undefined&&now<upto)cells[now%m1][now%m2].className='now';
+    if(upto>=L)for(let r=0;r<m1;r++)for(let c=0;c<m2;c++)if(!cells[r][c].textContent){cells[r][c].textContent='·'}
+    if(sel)cells[sel[0]][sel[1]].classList.add('sel')}
+  function sayEnd(){
+    const g=gcd(m1,m2);let s;
+    if(sel){const [r,c]=sel;const x=[...Array(L).keys()].find(x=>x%m1===r&&x%m2===c);
+      s=x===undefined?`No number has remainder ${r} modulo ${m1} and remainder ${c} modulo ${m2}: the difference ${r} − ${c} = ${fmt(r-c)} is not a multiple of gcd(${m1}, ${m2}) = ${g}.`
+        :`<span class="g">x = ${x}</span>: ${x} = ${Math.floor(x/m1)} · ${m1} + ${r} and ${x} = ${Math.floor(x/m2)} · ${m2} + ${c}. The other numbers in this cell are ${x} + ${L}t, because the walk repeats every ${L} steps.`}
+    else if(g===1)s=`${m1} and ${m2} are coprime. The numbers 0 to ${m1*m2-1} fill all ${m1} · ${m2} = ${m1*m2} cells, <span class="g">each exactly once</span>, before the walk comes back to the corner: every pair of remainders belongs to exactly one x between 0 and ${m1*m2-1}.`;
+    else s=`gcd(${m1}, ${m2}) = ${g}. After lcm(${m1}, ${m2}) = ${L} steps the walk is back at the corner and repeats, so only ${L} of the ${m1*m2} cells are ever reached (the others show a dot). A cell is reached exactly when its row and column differ by a multiple of ${g}.`;
+    say.innerHTML=s}
+  function play(){
+    if(RM.matches){build();return}
+    sel=null;anim={t0:performance.now(),per:Math.min(320,6000/L)};$('wk-play').textContent='■ Stop';let last=-1;
+    const step=now=>{if(!anim)return;const k=Math.floor((now-anim.t0)/anim.per);
+      if(k!==last){last=k;fill(Math.min(k+1,L),k);if(k<L)say.innerHTML=`x = ${k} goes to row ${k%m1}, column ${k%m2}.`}
+      if(k>=L){anim=null;$('wk-play').textContent='▶ Play';fill(L);sayEnd();return}
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step)}
+  function stop(){cancelAnimationFrame(raf);raf=0;anim=null;$('wk-play').textContent='▶ Play';fill(L);sayEnd()}
+  const pick=td=>{if(anim)stop();const r=+td.dataset.r,c=+td.dataset.c;sel=sel&&sel[0]===r&&sel[1]===c?null:[r,c];fill(L);sayEnd()};
+  grid.addEventListener('click',e=>{const td=e.target.closest('td[data-r]');if(td)pick(td)});
+  grid.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const td=e.target.closest('td[data-r]');if(td){e.preventDefault();pick(td)}});
+  $('wk-play').addEventListener('click',()=>{anim?stop():play()});
+  document.querySelectorAll('#fig-walk .seg button').forEach(b=>b.addEventListener('click',()=>{const [x,y]=b.dataset.ex.split(',');$('wk-a').value=x;$('wk-b').value=y;build()}));
+  ['wk-a','wk-b'].forEach(id=>$(id).addEventListener('input',build));
+  build();
+})();
+
+/* ---------- Figure 3: solving a system ---------- */
+(()=>{
+  const rowsEl=$('sv-rows'),out=$('sv-steps'),say=$('sv-say');let method='sub';
+  const start=[['2','3'],['3','5'],['2','7'],['','']];
+  rowsEl.innerHTML=start.map((v,i)=>`<div class="r1"><span>x ≡</span><input type="text" inputmode="numeric" aria-label="Remainder ${i+1}" value="${v[0]}"><span>(mod</span><input type="text" inputmode="numeric" aria-label="Modulus ${i+1}" value="${v[1]}" style="width:150px"><span>)</span></div>`).join('');
+  const ins=[...rowsEl.querySelectorAll('input')];
+  const parse=s=>{s=s.trim().replace(/[−–]/g,'-').replace(/[\s_ ]/g,'');if(s==='')return '';if(!/^-?\d{1,40}$/.test(s))return null;return BigInt(s)};
+  function read(){const L=[];for(let i=0;i<4;i++){const r=parse(ins[2*i].value),m=parse(ins[2*i+1].value);if(r===''&&m==='')continue;if(r===null||m===null||r===''||m===''||m<2n)return{err:`Row ${i+1}: type a whole number for the remainder and a modulus of at least 2 (at most 40 digits each).`};L.push([r,m])}return{L}}
+  function render(){
+    const {L,err}=read();
+    if(err){out.textContent='';say.innerHTML=`<span class="err">${err}</span>`;return}
+    if(!L.length){out.textContent='';say.innerHTML='Type at least one condition.';return}
+    const coprime=L.every(([,m],i)=>L.every(([,n],j)=>j<=i||bgcd(m,n)===1n));
+    const fb=document.querySelector('#fig-solve .seg button[data-m="formula"]');fb.disabled=!coprime;fb.title=coprime?'':'The formula needs pairwise coprime moduli';
+    if(!coprime&&method==='formula'){method='sub';document.querySelectorAll('#fig-solve .seg button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===method))}
+    let lines=[],R=bmod(L[0][0],L[0][1]),M=L[0][1],fail=null;
+    if(method==='sub'){
+      lines.push(`x ≡ ${fmt(L[0][0])} (mod ${fmt(M)})   means   x = ${fmt(R)} + ${fmt(M)}·k`);
+      for(let i=1;i<L.length;i++){const [s,m]=L[i];const d=s-R,g=bgcd(M,m);
+        lines.push('',`condition ${i+1}: x ≡ ${fmt(s)} (mod ${fmt(m)})`,`  ${fmt(R)} + ${fmt(M)}·k ≡ ${fmt(s)}   so   ${fmt(bmod(M,m))}·k ≡ ${fmt(bmod(d,m))} (mod ${fmt(m)})`);
+        if(bmod(d,g)!==0n){fail={i,g,m,s};lines.push(`  gcd(${fmt(M)}, ${fmt(m)}) = ${fmt(g)} does not divide ${fmt(d)}: no solution`);break}
+        const m2=m/g,M2=M/g,d2=d/g;
+        if(g>1n)lines.push(`  gcd(${fmt(M)}, ${fmt(m)}) = ${fmt(g)} divides it; divide by ${fmt(g)}:  ${fmt(bmod(M2,m2))}·k ≡ ${fmt(bmod(d2,m2))} (mod ${fmt(m2)})`);
+        const iv=m2===1n?0n:binv(M2,m2),k=m2===1n?0n:bmod(d2*iv,m2);
+        if(m2!==1n)lines.push(`  inverse of ${fmt(bmod(M2,m2))} mod ${fmt(m2)} is ${fmt(iv)},  so  k ≡ ${fmt(k)} (mod ${fmt(m2)})`);
+        const Mn=M*m2;R=bmod(R+M*k,Mn);
+        lines.push(`  x = ${fmt(R)} + ${fmt(Mn)}·k   now satisfies conditions 1 to ${i+1}`);M=Mn}}
+    else{
+      const N=L.reduce((a,[,m])=>a*m,1n);let sum=0n;
+      lines.push(`N = ${L.map(([,m])=>fmt(m)).join(' · ')} = ${fmt(N)}`);
+      L.forEach(([r,m],i)=>{const Ni=N/m,y=binv(Ni,m),t=bmod(r,m)*Ni*y;sum+=t;
+        lines.push('',`i = ${i+1}:  N${'₁₂₃₄'[i]} = N/${fmt(m)} = ${fmt(Ni)}`,`        ${fmt(Ni)} mod ${fmt(m)} = ${fmt(Ni%m)},  inverse y${'₁₂₃₄'[i]} = ${fmt(y)}`,`        term ${fmt(bmod(r,m))} · ${fmt(Ni)} · ${fmt(y)} = ${fmt(t)}`)});
+      R=bmod(sum,N);M=N;
+      lines.push('',`x = ${fmt(sum)}`,`  ≡ ${fmt(R)} (mod ${fmt(N)})`)}
+    out.textContent=lines.join('\n');
+    if(fail){const {i,g,m}=fail;say.innerHTML=`<span class="err">No solution.</span> The conditions before condition ${i+1} force x ≡ ${fmt(R)} (mod ${fmt(M)}), and condition ${i+1} needs x ≡ ${fmt(fail.s)} (mod ${fmt(m)}). Both moduli are multiples of ${fmt(g)}, but the two remainders are not congruent modulo ${fmt(g)}, so they contradict each other.`;return}
+    const ok=L.every(([r,m])=>bmod(R,m)===bmod(r,m));
+    say.innerHTML=`All solutions: <span class="g">x ≡ ${fmt(R)} (mod ${fmt(M)})</span>, so the smallest one that is not negative is ${fmt(R)}. Check: `+L.map(([r,m])=>`${fmt(R)} mod ${fmt(m)} = ${fmt(bmod(R,m))}`).join(', ')+(ok?' ✓':' <span class="err">(check failed)</span>')+(L.length>1&&!coprime?` The moduli are not pairwise coprime, so the answer is unique modulo their lcm, ${fmt(M)}, not their product.`:'');}
+  ins.forEach(i=>i.addEventListener('input',render));
+  document.querySelectorAll('#fig-solve .seg button[data-m]').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;method=b.dataset.m;document.querySelectorAll('#fig-solve .seg button[data-m]').forEach(x=>x.classList.toggle('on',x===b));render()}));
+  document.querySelectorAll('#fig-solve .seg button[data-ex]').forEach(b=>b.addEventListener('click',()=>{const P=b.dataset.ex.split(';').map(p=>p.split(','));for(let i=0;i<4;i++){ins[2*i].value=P[i]?P[i][0]:'';ins[2*i+1].value=P[i]?P[i][1]:''}render()}));
+  render();
+})();
+
+/* ---------- Figure 4: computing in pieces ---------- */
+(()=>{
+  const out=$('pc-out'),say=$('pc-say');let op='*';
+  function render(){
+    const m1=clampInt($('pc-a'),2,40,5),m2=clampInt($('pc-b'),2,40,7),N=m1*m2;
+    const x=clampInt($('pc-x'),0,N-1,12)%N,y=clampInt($('pc-y'),0,N-1,9)%N;
+    if(gcd(m1,m2)!==1){out.innerHTML='';say.innerHTML=`<span class="err">${m1} and ${m2} share the factor ${gcd(m1,m2)}.</span> Computing in pieces needs coprime moduli; otherwise two different numbers below ${N} can have the same pair of remainders. Choose coprime moduli.`;return}
+    const f=(u,v,m)=>op==='+'?(u+v)%m:(u*v)%m,S=op==='+'?'+':'·';
+    const z=f(x,y,N),z1=f(x%m1,y%m1,m1),z2=f(x%m2,y%m2,m2);
+    out.innerHTML=`<table><thead><tr><th></th><th>modulo ${N}</th><th>modulo ${m1}</th><th>modulo ${m2}</th></tr></thead><tbody>
+      <tr><td class="lab">x</td><td>${x}</td><td>${x%m1}</td><td>${x%m2}</td></tr>
+      <tr><td class="lab">y</td><td>${y}</td><td>${y%m1}</td><td>${y%m2}</td></tr>
+      <tr class="res"><td class="lab">x ${S} y</td><td class="rv">${z}<span class="note">${x} ${S} ${y} = ${op==='+'?x+y:x*y}</span></td><td class="rv">${z1}<span class="note">${x%m1} ${S} ${y%m1} = ${op==='+'?x%m1+y%m1:(x%m1)*(y%m1)}</span></td><td class="rv">${z2}<span class="note">${x%m2} ${S} ${y%m2} = ${op==='+'?x%m2+y%m2:(x%m2)*(y%m2)}</span></td></tr>
+      </tbody></table>`;
+    const ok=z%m1===z1&&z%m2===z2;
+    say.innerHTML=`Left column: one calculation modulo ${N}. Right columns: two calculations, modulo ${m1} and modulo ${m2}, each with its own small numbers. They agree: ${z} <span class="up">mod</span> ${m1} = ${z1} and ${z} <span class="up">mod</span> ${m2} = ${z2}${ok?' ✓':' <span class="err">(check failed)</span>'}. To get back from the pair (${z1}, ${z2}) to ${z}, solve x ≡ ${z1} (<span class="up">mod</span> ${m1}), x ≡ ${z2} (<span class="up">mod</span> ${m2}); by the Chinese remainder theorem ${z} is the only answer below ${N}.`}
+  document.querySelectorAll('#fig-pieces .seg button').forEach(b=>b.addEventListener('click',()=>{op=b.dataset.op;document.querySelectorAll('#fig-pieces .seg button').forEach(x=>x.classList.toggle('on',x===b));render()}));
+  ['pc-a','pc-b','pc-x','pc-y'].forEach(id=>$(id).addEventListener('input',render));
+  render();
+})();
+
+/* ---------- Exercises ---------- */
+(()=>{
+  const num=s=>{s=String(s).trim().replace(/[−–]/g,'-').replace(/[\s ]/g,'');return /^-?\d+$/.test(s)?Number(s):NaN};
+  const md=(a,n)=>((a%n)+n)%n;
+  const EX=[
+    {q:'Solve 5x ≡ 3 (<span class="up">mod</span> 7). Give x between 0 and 6.',a:2,m:7,sol:'5 · 3 = 15 ≡ 1 (<span class="up">mod</span> 7), so 5<sup>−1</sup> = 3. Then x ≡ 3 · 3 = 9 ≡ 2. Check: 5 · 2 = 10 = 7 + 3.'},
+    {q:'How many solutions modulo 12 does 4x ≡ 8 (<span class="up">mod</span> 12) have?',a:4,sol:'gcd(4, 12) = 4 divides 8, so there are 4 solutions. Dividing by 4 gives x ≡ 2 (<span class="up">mod</span> 3), so modulo 12: x = 2, 5, 8, 11.'},
+    {q:'Find the smallest x ≥ 0 with 4x ≡ 6 (<span class="up">mod</span> 10).',a:4,sol:'gcd(4, 10) = 2 divides 6. Divide by 2: 2x ≡ 3 (<span class="up">mod</span> 5). 2<sup>−1</sup> <span class="up">mod</span> 5 = 3, so x ≡ 9 ≡ 4 (<span class="up">mod</span> 5). Modulo 10 the solutions are 4 and 9; the smallest is 4. Check: 4 · 4 = 16 ≡ 6.'},
+    {q:'Does 9x ≡ 4 (<span class="up">mod</span> 12) have a solution?',yn:true,a:'no',sol:'No. gcd(9, 12) = 3, and 3 does not divide 4. Indeed 9x <span class="up">mod</span> 12 is always 0, 3, 6 or 9.'},
+    {q:'Find the smallest positive x with x ≡ 1 (<span class="up">mod</span> 2) and x ≡ 2 (<span class="up">mod</span> 3).',a:5,sol:'x = 1 + 2k and 1 + 2k ≡ 2 (<span class="up">mod</span> 3), so 2k ≡ 1, k ≡ 2 (<span class="up">mod</span> 3). Then x = 1 + 2 · 2 = 5, and all solutions are 5 + 6t.'},
+    {q:'Find the smallest positive x with x ≡ 2 (<span class="up">mod</span> 5) and x ≡ 3 (<span class="up">mod</span> 7).',a:17,sol:'x = 2 + 5k, and 2 + 5k ≡ 3 (<span class="up">mod</span> 7) gives 5k ≡ 1. Since 5 · 3 = 15 ≡ 1, k ≡ 3. So x = 2 + 15 = 17, unique modulo 35. Check: 17 = 3 · 5 + 2 = 2 · 7 + 3.'},
+    {q:'A basket of eggs: taken out 2, 3, 4, 5 or 6 at a time, one egg is always left; taken out 7 at a time, none is left. What is the smallest possible number of eggs?',a:301,sol:'Leaving 1 for each of 2, 3, 4, 5, 6 means x ≡ 1 (<span class="up">mod</span> lcm(2, 3, 4, 5, 6) = 60). So x = 1 + 60k, and we need 1 + 60k ≡ 0 (<span class="up">mod</span> 7). 60 ≡ 4, so 4k ≡ −1 ≡ 6 (<span class="up">mod</span> 7), and since 4 · 5 = 20 ≡ 6, k ≡ 5. Then x = 1 + 300 = 301 = 43 · 7.'},
+    {q:'Does the system x ≡ 1 (<span class="up">mod</span> 4), x ≡ 2 (<span class="up">mod</span> 6) have a solution?',yn:true,a:'no',sol:'No. gcd(4, 6) = 2 does not divide 1 − 2 = −1. In words: the first condition makes x odd, the second makes it even.'},
+    {q:'Which number x between 0 and 34 has x <span class="up">mod</span> 5 = 4 and x <span class="up">mod</span> 7 = 6?',a:34,sol:'Both conditions say x ≡ −1: −1 ≡ 4 (<span class="up">mod</span> 5) and −1 ≡ 6 (<span class="up">mod</span> 7). So x ≡ −1 (<span class="up">mod</span> 35), that is, x = 34.'},
+    {q:'Compute 23 · 17 <span class="up">mod</span> 35 by working modulo 5 and modulo 7 separately.',a:6,sol:'23 → (3, 2) and 17 → (2, 3). Multiply in each place: (3 · 2 <span class="up">mod</span> 5, 2 · 3 <span class="up">mod</span> 7) = (1, 6). The number below 35 that is 1 modulo 5 and 6 modulo 7 is 6. Check: 23 · 17 = 391 = 11 · 35 + 6.'}
+  ];
+  const ol=$('exs');
+  EX.forEach((x,i)=>{
+    const li=document.createElement('li');li.className='ex-q';
+    const inp=x.yn?`<select aria-label="Answer to exercise ${i+1}"><option value="">choose…</option><option value="yes">yes</option><option value="no">no</option></select>`:`<input type="text" inputmode="numeric" aria-label="Answer to exercise ${i+1}" autocomplete="off">`;
+    li.innerHTML=`<p class="t">${x.q}</p><div class="in">${inp}<button type="button" class="btn">Check</button><span class="fb" aria-live="polite"></span></div><details><summary>Show the solution</summary><div>${x.sol}</div></details>`;
+    const f=li.querySelector('input,select'),fb=li.querySelector('.fb');
+    const check=()=>{const v=f.value;let ok,hint='';
+      if(v.trim()===''){fb.className='fb no';fb.textContent='Type an answer first.';return}
+      if(x.yn)ok=v===x.a;
+      else{ok=num(v)===x.a;if(!ok&&x.m&&Number.isFinite(num(v))&&md(num(v),x.m)===x.a)hint='Almost: your number works, but the answer must be between 0 and '+(x.m-1)+'.'}
+      fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'✓ Correct':hint||'✗ Not yet. Try again, or open the solution.'};
+    li.querySelector('.btn').addEventListener('click',check);
+    f.addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+    ol.appendChild(li)});
+})();
+</script>
+</body>
+</html>
